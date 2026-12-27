@@ -1,0 +1,1122 @@
+/* ============================================================
+   청양 강수덕 — 앱 UI · 상태 관리 (app.js)
+   단일 파일, 의존: data.js · engine.js · readings.js · chat.js
+   ============================================================ */
+(function () {
+  'use strict';
+  const R = SD.R, C = SD.C;
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const esc = R.esc;
+
+  const NOTICE = '사주 풀이는 출생 시각(시주)·야자시·절기 경계·진태양시 기준 및 해석 관법에 따라 다른 곳과 차이가 있을 수 있습니다. 본 서비스는 전통 명리학을 바탕으로 한 참고·오락용 해석을 제공하며, 의료·법률·투자 등 중요한 결정의 근거로 사용할 수 없습니다. 개인별 결과의 정확성이나 미래 사건의 발생을 보장하지 않습니다.';
+
+  const MEM = {};
+  const store = {
+    get(k, def) { try { const v = localStorage.getItem(k); return v === null ? (MEM[k] !== undefined ? MEM[k] : def) : v; } catch (e) { return MEM[k] !== undefined ? MEM[k] : def; } },
+    set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { MEM[k] = String(v); } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { delete MEM[k]; } },
+    getJSON(k, def) { try { const v = this.get(k, null); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
+    setJSON(k, o) { this.set(k, JSON.stringify(o)); }
+  };
+
+  // ---------- 메뉴 ----------
+  const MENUS = [
+    { id: 'today', seal: '一', title: '할매가 봐주는 오늘의 운세', key: null },
+    { id: 'lifetime', seal: '二', title: '내가 타고난 평생 팔자', key: 'life' },
+    { id: 'year', seal: '三', title: '올해 들어오는 복 (2026 병오 · 2027 정미)', key: 'year' },
+    { id: 'money', seal: '四', title: '내 팔자에 돈복은 얼마나 있나', key: 'money' },
+    { id: 'love', seal: '五', title: '내 인연은 어디에 있나', key: 'love' },
+    { id: 'match', seal: '六', title: '둘이 함께 살 팔자인가', key: 'match' },
+    { id: 'business', seal: '七', title: '장사와 사업의 흐름', key: 'business' },
+    { id: 'family', seal: '八', title: '자식복과 가족운', key: null },
+    { id: 'daeun', seal: '九', title: '앞으로 10년의 대운', key: 'daeun' },
+    { id: 'dream', seal: '十', title: '할매의 꿈풀이', key: null },
+    { id: 'letters', seal: '信', title: '할매의 편지함', key: null }
+  ];
+
+  const LOCK_ITEMS = {
+    life: ['네 살을 흔드는 정확한 해와 달 — 2026~2027 꺾이는 달', '평생 돈복의 흐름 — 목돈이 들어오는 해와 샐 해', '피해야 할 인연 유형과 들어오는 시기', '용신·기신·공합·신살·지장간까지 장부 뒷장 전체', '10년 대운 타임라인과 황금기 처방'],
+    money: ['평생 돈의 흐름 — 목돈이 들어오는 해', '네게 맞는 돈 버는 방식과 업종', '재물 3계명 — 절대 하지 말 것'],
+    love: ['끌리는 사람 · 붙는 사람', '조심할 유형 — 네가 데이는 패턴', '인연이 들어오는 시기', '결혼·재혼·동거 — 할매의 처방'],
+    match: ['돈과 현실 — 누가 벌고 누가 새나', '말과 다툼 — 어디서 터지나', '오래 사는 법 — 처방 세 줄'],
+    business: ['현금흐름과 계약 — 새는 자리', '동업과 사람 — 누구를 곁에 둬야 하나', '지금 2026~2027 — 계속해도 되나', '업종과 확장 시기'],
+    daeun: ['앞으로 10년 — 꺾이는 해·잡아야 할 해', '대운 처방 — 언제 벌고 언제 버틸고'],
+    year: ['2027 월별 흐름 — 조심할 달·잡을 달', '2026~2027 처방 — 무엇을 잡고 무엇을 놓나'],
+    life_one: ['평생 팔자 장부 — 용신·합충·공망·신살·명암·황금기']
+  };
+
+  const PRODUCTS = [
+    { key: 'life', name: '한 번에 다 열기 · 평생 장부 전체', price: '19,900원', desc: '평생 팔자·재물·인연·사업·궁합·대운·올해의 복 — 장부 전부 + 독대 질문 무제한 + 광고 제거', hero: true }
+  ];
+  const PROD_BY_KEY = {}; PRODUCTS.forEach(p => PROD_BY_KEY[p.key] = p);
+
+  const REL2MATCH = { '가족': 'family', '연인': 'love', '지인': 'friend', '동료': 'partner' };
+
+  // ---------- 상태 ----------
+  const state = {
+    onboarded: false,
+    people: [],
+    activeId: null,
+    tab: 'fu',
+    fu: { view: 'board' },
+    ent: {},
+    tickets: 0,
+    invite: { code: '', count: 0, used: [] },
+    readLetters: [],
+    letterSettings: { daily: true, term: true, birth: true, warn: true },
+    chartCache: {},
+    ob: { gender: 'F', cal: 'solar' },
+    form: { gender: 'F', cal: 'solar', relation: '가족' },
+    match: { rel: 'love', pick: null, chartB: null, relUsed: null },
+    dream: { lastQuery: '', result: null, history: [] },
+    chatMsgs: [], chatPending: false, chatDraft: '',
+    delArm: null, resetArm: false,
+    sheet: null,
+    lastSummary: '',
+    scrollTop: false
+  };
+
+  // ---------- 기본 도구 ----------
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $('#toast'); if (!t) return;
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+  function uid(prefix) { return prefix + '_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
+  function personLabel(p) { return p.name ? p.name : (p.relation === '나' ? '나' : p.relation); }
+  function fmtBirth(p) {
+    const calTxt = p.cal === 'solar' ? '양력' : p.cal === 'leap' ? '음력(윤달)' : '음력';
+    const t = p.time >= 0 ? SD.HOUR_LABELS[p.time].split(' ')[0] : '시 모름';
+    return `${calTxt} ${p.y}.${String(p.m).padStart(2, '0')}.${String(p.d).padStart(2, '0')} · ${t} · ${p.gender === 'F' ? '여자' : '남자'}`;
+  }
+  function activePerson() { return state.people.find(p => p.id === state.activeId) || state.people[0] || null; }
+  function getChartById(id) {
+    const p = state.people.find(x => x.id === id); if (!p) return null;
+    const key = JSON.stringify([p.id, p.gender, p.cal, p.y, p.m, p.d, p.time, p.name, p.relation]);
+    if (state.chartCache[key]) return state.chartCache[key];
+    const ch = SD.analyze({ id: p.id, name: p.name || '', label: personLabel(p), relation: p.relation, gender: p.gender, cal: p.cal, y: p.y, m: p.m, d: p.d, time: p.time });
+    state.chartCache[key] = ch;
+    return ch;
+  }
+  function activeChart() { return getChartById(state.activeId); }
+
+  // ---------- 저장 ----------
+  function loadAll() {
+    state.onboarded = store.get('ksd.onboarded', '0') === '1';
+    state.people = store.getJSON('ksd.people.index', []);
+    state.activeId = store.get('ksd.activeId', null);
+    state.ent = store.getJSON('ksd.ent', {});
+    state.tickets = Number(store.get('ksd.tickets', '0')) || 0;
+    state.invite = store.getJSON('ksd.invite', { code: '', count: 0, used: [] });
+    state.readLetters = store.getJSON('ksd.letters.read', []);
+    state.letterSettings = Object.assign({ daily: true, term: true, birth: true, warn: true }, store.getJSON('ksd.letter.settings', {}));
+    state.dream.history = store.getJSON('ksd.dream.history', []);
+    if (!state.people.find(p => p.id === state.activeId)) state.activeId = state.people[0] ? state.people[0].id : null;
+  }
+  function saveIndex() { store.setJSON('ksd.people.index', state.people); store.set('ksd.activeId', state.activeId || ''); }
+  function saveEnt() { store.setJSON('ksd.ent', state.ent); }
+  function saveTickets() { store.set('ksd.tickets', String(state.tickets)); }
+  function saveInvite() { store.setJSON('ksd.invite', state.invite); }
+
+  // ---------- 자격 ----------
+  function isLife() { return !!state.ent.life; }
+  function isUnlocked(key) { if (!key) return true; if (key === 'life') return !!state.ent.life || !!state.ent.life_one; return !!state.ent.life || !!state.ent[key]; }
+  function unlockKey(key) {
+    if (key === 'adfree') { state.ent.adfree = true; saveEnt(); return; }
+    if (key === 'q3') { addTickets(3); return; }
+    if (key === 'q10') { addTickets(10); return; }
+    state.ent[key] = true; saveEnt();
+  }
+  function addTickets(n) { state.tickets += n; saveTickets(); }
+
+  // ---------- 초대 ----------
+  function ensureInvite() {
+    if (!state.invite.code) {
+      const seedStr = state.people.map(p => p.y + p.m + p.d + p.name).join('|') + Date.now();
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const h = R.hashStr(seedStr + Math.random());
+      let code = ''; let v = h;
+      for (let i = 0; i < 4; i++) { code += chars[v % chars.length]; v = Math.floor(v / chars.length) + i * 7; }
+      state.invite.code = '수덕-' + code;
+      saveInvite();
+    }
+    return state.invite.code;
+  }
+  function inviteSuccessTest() {
+    ensureInvite();
+    state.invite.count = (state.invite.count || 0) + 1;
+    saveInvite();
+    addTickets(1);
+    toast('친구 1명이 내 초대 코드를 입력했소 — 무료 독대 질문권 +1개! (프로토타입 테스트)');
+    render(); if (state.sheet) renderSheet();
+  }
+  function applyInvite() {
+    const inp = $('#invite-input'); const raw = inp ? inp.value.trim() : '';
+    if (!raw) { toast('받은 초대 코드를 적어 봐라.'); return; }
+    const norm = raw.toUpperCase().replace(/\s+/g, '');
+    if (!/^[A-Z0-9가-힣-]{4,16}$/.test(norm)) { toast('그건 초대 코드 꼴이 아니구먼. 다시 확인해 보소.'); return; }
+    if (norm === state.invite.code.toUpperCase().replace(/\s+/g, '')) { toast('그건 네 초대 코드다. 남한테 주는 거여.'); return; }
+    if (state.invite.used.includes(norm)) { toast('이미 넣은 코드다. 한 번만 받는다.'); return; }
+    state.invite.used.push(norm);
+    saveInvite();
+    addTickets(1);
+    toast('초대 코드를 받았소 — 무료 독대 질문권 +1개!');
+    render();
+  }
+
+  // ---------- 부트 ----------
+  function populateTimeSelect() {
+    const opts = ['<option value="-1">모름</option>'];
+    SD.HOUR_LABELS.forEach((l, i) => opts.push(`<option value="${i}">${l}</option>`));
+    const sel = $('#ob-time'); if (sel) sel.innerHTML = opts.join('');
+  }
+  function boot() {
+    populateTimeSelect();
+    loadAll();
+    if (state.onboarded && state.people.length) showShell();
+    else showSplash();
+    bindEvents();
+  }
+  function showSplash() { $('#splash').classList.remove('hidden'); $('#shell').classList.add('hidden'); }
+  function showShell() { $('#splash').classList.add('hidden'); $('#shell').classList.remove('hidden'); ensureInvite(); render(); }
+
+  // ---------- 온보딩 ----------
+  function setObField(field, val) {
+    state.ob[field] = val;
+    renderObSegs();
+  }
+  function renderObSegs() {
+    $$('#ob-gender button').forEach(b => b.classList.toggle('on', b.dataset.val === state.ob.gender));
+    $$('#ob-cal button').forEach(b => b.classList.toggle('on', b.dataset.val === state.ob.cal));
+  }
+  function parseDateInput(v) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '').trim());
+    if (!m) return null;
+    const y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1930 || y > 2030 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    return { y, m: mo, d };
+  }
+  function validateBirth(dateStr, cal) {
+    const dt = parseDateInput(dateStr);
+    if (!dt) return { ok: false, msg: '생년월일을 골라 봐라. (1930~2030년 사이)' };
+    if (cal !== 'solar') {
+      if (dt.d > 30) return { ok: false, msg: '음력은 29일이나 30일까지만 있소.' };
+      const row = LUNAR_TBL[dt.y]; if (!row) return { ok: false, msg: '그 해 음력 자료가 장부에 없구먼.' };
+      const months = SD.getYearMonths(dt.y);
+      if (!months.some(m => m.m === dt.m && (cal === 'leap' ? m.isLeap : !m.isLeap))) {
+        return { ok: false, msg: cal === 'leap' ? `${dt.y}년 음력 ${dt.m}월엔 윤달이 없소.` : `그 해 음력 ${dt.m}월이 장부에 없구먼.` };
+      }
+    }
+    return { ok: true, dt };
+  }
+  function submitOnboard() {
+    const dateStr = $('#ob-date').value;
+    const v = validateBirth(dateStr, state.ob.cal);
+    if (!v.ok) { toast(v.msg); return; }
+    const name = ($('#ob-name').value || '').trim().slice(0, 12);
+    const time = Number($('#ob-time').value);
+    const p = { id: uid('p'), name, relation: '나', gender: state.ob.gender, cal: state.ob.cal, y: v.dt.y, m: v.dt.m, d: v.dt.d, time, createdAt: Date.now() };
+    state.people = [p];
+    state.activeId = p.id;
+    state.onboarded = true;
+    store.set('ksd.onboarded', '1');
+    saveIndex();
+    store.setJSON('ksd.person.' + p.id, p);
+    if (store.get('ksd.tickets', null) === null) { state.tickets = 3; saveTickets(); }
+    ensureInvite();
+    state.tab = 'fu'; state.fu = { view: 'board' };
+    showShell();
+    toast('할매가 기둥을 폈다. "어허… 이 팔자 좀 보소."');
+  }
+
+  // ---------- 탭 / 셸 ----------
+  function render() {
+    if (!state.people.length) { showSplash(); return; }
+    renderTopbar();
+    renderTabbar();
+    renderView();
+  }
+  function renderTopbar() {
+    const p = activePerson(); if (!p) return;
+    $('#topbar').innerHTML = `
+      <img class="topbar-avatar" src="sudeok-avatar.jpg" alt="강수덕 할매">
+      <div>
+        <div class="topbar-name">청양 강수덕</div>
+        <div class="topbar-sub">칠갑산 자락에서 읽어온 쉰일곱 해의 팔자</div>
+      </div>
+      <button type="button" class="topbar-person" data-action="open-switch" aria-label="사주 장부 전환">
+        <b>${esc(personLabel(p))}</b>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>`;
+  }
+  function renderTabbar() {
+    $$('#tabbar .tabbtn').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
+  }
+  function renderView() {
+    const view = $('#view');
+    view.className = 'view' + (state.tab === 'chat' ? ' chat-view' : '');
+    if (state.tab === 'fu') view.innerHTML = renderFu();
+    else if (state.tab === 'chat') view.innerHTML = renderChat();
+    else view.innerHTML = renderMe();
+    afterRender();
+  }
+  function afterRender() {
+    if (state.tab === 'chat') { window.scrollTo(0, document.body.scrollHeight); return; }
+    if (state.scrollTop) { window.scrollTo(0, 0); state.scrollTop = false; }
+  }
+
+  // ============================================================
+  // 풀이 탭
+  // ============================================================
+  function renderFu() {
+    const f = state.fu;
+    if (f.view === 'reading') return renderReading(f.menu);
+    if (f.view === 'matchForm') return renderMatchForm();
+    if (f.view === 'letters') return renderLetters();
+    if (f.view === 'letter') return renderLetter(f.letterId);
+    if (f.view === 'dream') return renderDream();
+    return renderBoard();
+  }
+  function stripHtml(h) { return String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+  // ---------- 소반 ----------
+  function menuTeaser(id, ch) {
+    try {
+      if (id === 'today') { const r = R.today(ch); return r.teaser; }
+      if (id === 'lifetime') { const r = R.lifetime(ch); return r.teaser; }
+      if (id === 'year') { const r = R.year(ch); return r.teaser; }
+      if (id === 'money') { const r = R.money(ch); return r.teaser; }
+      if (id === 'love') { const r = R.love(ch); return r.teaser; }
+      if (id === 'match') return `상대를 고르면 두 사람의 팔자를 여섯 장부로 맞춰 본다. ${ch.years[2027].score >= 55 ? '올해·내년 사이에 붙는 인연인지도 본다.' : ''}`;
+      if (id === 'business') { const r = R.business(ch); return r.teaser; }
+      if (id === 'family') { const r = R.family(ch); return r.teaser; }
+      if (id === 'daeun') { const r = R.daeun(ch); return r.teaser; }
+      if (id === 'dream') return '뱀·돼지·죽은 사람… 꿈에 나온 것을 적으면 할매가 네 기운에 비춰 풀어 준다.';
+      if (id === 'letters') { const ls = C.buildLetters(ch, new Date()); const un = ls.filter(l => !state.readLetters.includes(l.id)).length; return `오늘의 편지 · 절기 편지 · 생일 편지 — ${un ? '새 편지 ' + un + '통' : '모두 읽었다'}`; }
+    } catch (e) { return ''; }
+    return '';
+  }
+
+  function renderBoard() {
+    const ch = activeChart(); const p = activePerson();
+    const fs = R.firstSight(ch);
+    let html = '';
+
+    // ==== 할매의 첫눈 진단 (무료 맛보기) ====
+    html += `<section class="card" id="first-sight">
+      <div class="first-sight-head">
+        <span class="seal">初</span>
+        <div>
+          <div class="fs-title">${esc(fs.title)}<span class="fs-free-badge">무료 맛보기</span></div>
+          <div class="fs-sub">${esc(fs.sub)} · ${esc(personLabel(p))}</div>
+        </div>
+      </div>`;
+    fs.blocks.forEach(b => {
+      html += `<div class="blk"><h3 class="blk-h">${esc(b.h)}</h3><div class="blk-b">${b.body}</div></div>`;
+    });
+    if (!isLife()) {
+      html += lockZone('life', 'board', ch);
+    } else {
+      html += `<div class="unlocked-banner">✦ 장부가 활짝 열려 있소 — 평생 팔자 장부를 끝까지 볼 수 있다.</div>
+        <button type="button" class="btn-more" data-action="open-menu" data-id="lifetime">평생 팔자 장부 펼쳐 보기</button>`;
+    }
+    html += `</section>`;
+
+    // ==== 할매의 풀이 소반 ====
+    html += `<div class="sec-title">할매의 풀이 소반</div>
+      <div class="board-menu-tip">궁금한 장부를 펼쳐 보소. <b>오늘의 운세·자식·가족·꿈풀이·편지함</b>은 공짜여.</div>
+      <div class="menu-list">`;
+    MENUS.forEach(m => {
+      let statusCls = 'free', statusTxt = '무료';
+      if (m.key) {
+        if (isUnlocked(m.key)) { statusCls = 'open'; statusTxt = '열림'; }
+        else { statusCls = 'lock'; statusTxt = '잠금'; }
+      }
+      const teaser = esc(menuTeaser(m.id, ch));
+      html += `<button type="button" class="menu-card" data-action="open-menu" data-id="${m.id}">
+        <span class="menu-seal">${m.seal}</span>
+        <span class="menu-main">
+          <span class="menu-title">${esc(m.title)}</span>
+          <span class="menu-teaser">${teaser}</span>
+        </span>
+        <span class="menu-status ${statusCls}">${statusTxt}</span>
+      </button>`;
+    });
+    html += `</div>`;
+
+    // 광고 자리 (광고 제거 구독 시 사라짐)
+    if (!state.ent.adfree) {
+      html += `<div class="ad-slot">
+        <span class="ad-tag">광고</span>
+        <div><b>칠갑산 구기자 · 청양 청국장 (예시 광고 자리)</b>할매 방 문턱에 앉는 협찬 한 줄. 광고 제거 구독을 켜면 이 자리가 사라진다.</div>
+      </div>`;
+    } else {
+      html += `<p class="muted" style="font-size:12px;text-align:center;margin-top:14px">광고 없이 보는 중 · 광고 제거 구독</p>`;
+    }
+    return html;
+  }
+
+  function lockZone(key, ctx, ch) {
+    ch = ch || activeChart();
+    // 블러 미리보기 — 실제 프리미엄 본문 일부를 잘라 쓴다
+    let peekText = '';
+    try {
+      let src = '';
+      if (ctx === 'board') {
+        const lt = R.lifetime(ch);
+        src = lt.blocks.filter(b => b.premium).map(b => stripHtml(b.body)).join(' ');
+      } else if (key === 'match') {
+        const mr = R.match(ch, state.match.chartB, state.match.relUsed || state.match.rel || 'love');
+        src = mr.blocks.filter(b => b.premium).map(b => stripHtml(b.body)).join(' ');
+      } else {
+        const r = getReading(key === 'life' ? 'lifetime' : key, ch);
+        src = r.blocks.filter(b => b.premium).map(b => stripHtml(b.body)).join(' ');
+      }
+      peekText = src.slice(0, 700);
+    } catch (e) { peekText = ''; }
+    const items = LOCK_ITEMS[key === 'life' ? (ctx === 'board' ? 'life' : 'life_one') : key] || LOCK_ITEMS.life;
+    return `<div class="locked-zone">
+      <div class="locked-peek" aria-hidden="true">${esc(peekText)}</div>
+      <div class="lock-card">
+        <div class="lock-seal">封</div>
+        <div class="lock-title">여기서부터는 할매의 장부 뒷장</div>
+        <ul class="lock-list">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <button type="button" class="btn-more" data-action="open-paywall" data-item="life">한 번에 다 열기 · 19,900원</button>
+        <div class="lock-price">단품 없이 딱 한 번 결제로 전부 열립니다</div>
+        <div class="lock-sub">평생 팔자 · 재물 · 인연 · 사업 · 궁합 · 대운 · 올해의 복 · 독대 무제한</div>
+      </div>
+    </div>`;
+  }
+
+  function getReading(menuId, ch) {
+    switch (menuId) {
+      case 'today': return R.today(ch);
+      case 'lifetime': return R.lifetime(ch);
+      case 'year': return R.year(ch);
+      case 'money': return R.money(ch);
+      case 'love': return R.love(ch);
+      case 'business': return R.business(ch);
+      case 'family': return R.family(ch);
+      case 'daeun': return R.daeun(ch);
+      case 'match': return R.match(ch, state.match.chartB, state.match.relUsed || state.match.rel || 'love');
+      default: return null;
+    }
+  }
+  const ASK_BY_MENU = {
+    today: '오늘 조심할 게 뭐여?', lifetime: '내 팔자에서 제일 조심할 점이 뭐여?', year: '올해 조심할 달이 언제여?',
+    money: '내 돈은 왜 자꾸 새는 겨?', love: '내 인연은 언제 들어와?', match: '지금 대운에 뭘 해야 하나?',
+    business: '사업해도 돼?', family: '자식 걱정', daeun: '지금 대운에 뭘 해야 하나?'
+  };
+
+  // ---------- 풀이 본문 ----------
+  function renderReading(menuId) {
+    const ch = activeChart();
+    if (menuId === 'match' && !state.match.chartB) return renderMatchForm();
+    const r = getReading(menuId, ch);
+    if (!r) return renderBoard();
+    state.lastSummary = r.summary || '';
+    const key = r.premiumKey;
+    const unlocked = !key || isUnlocked(key);
+    const icon = (MENUS.find(m => m.id === menuId) || {}).seal || '';
+    let html = `<div class="rd-head">
+      <button type="button" class="rd-back" data-action="rd-back">← 소반</button>
+      <div class="rd-title-wrap">
+        <div class="rd-title">${esc(r.title)}</div>
+        <div class="rd-sub">${esc(r.sub || '')}</div>
+      </div>
+      <span class="seal">${icon}</span>
+    </div>`;
+    html += `<div class="lead">${r.lead}</div>`;
+
+    if (menuId === 'lifetime') {
+      // 평생 팔자 상단에 첫눈 진단을 다시 — 무료 후크
+      const fs = R.firstSight(ch);
+      let fsHtml = `<div class="sec-title">할매가 첫눈에 본 기운 — 귀인과 살</div>`;
+      fs.blocks.forEach(b => {
+        fsHtml += `<div class="blk"><h3 class="blk-h">${esc(b.h)}</h3><div class="blk-b">${b.body}</div></div>`;
+      });
+      html += fsHtml + `<div class="sec-title">평생 팔자 — 장부 본문</div>`;
+    }
+
+    // 무료 블록
+    r.blocks.filter(b => !b.premium).forEach(b => {
+      html += `<div class="blk"><h3 class="blk-h">${esc(b.h)}</h3><div class="blk-b">${b.body}</div></div>`;
+    });
+    // 프리미엄 블록
+    const prem = r.blocks.filter(b => b.premium);
+    if (prem.length) {
+      if (unlocked) {
+        html += `<div class="unlocked-banner">✦ 장부 뒷장이 열려 있소 — 끝까지 읽어 봐라.</div>`;
+        prem.forEach(b => {
+          html += `<div class="blk"><h3 class="blk-h">${esc(b.h)}<span class="open-badge">열린 장부</span></h3><div class="blk-b">${b.body}</div></div>`;
+        });
+      } else {
+        html += lockZone(key, 'menu', ch);
+      }
+    }
+
+    // 처방 한 줄
+    if (r.rx) html += `<div class="card" style="margin-top:16px"><div class="sec-title" style="margin-top:0">할매의 한 줄 처방</div><p class="rxline" style="margin-top:0">${esc(r.rx)}</p></div>`;
+
+    // 하단 버튼
+    html += `<div style="display:flex;gap:8px;margin-top:12px">
+      <button type="button" class="btn-ghost" data-action="show-summary">요약 보기</button>
+      <button type="button" class="btn-ghost btn-wood" data-action="ask-chat" data-q="${esc(ASK_BY_MENU[menuId] || '내 팔자 어때?')}">할매한테 더 묻기</button>
+    </div>`;
+    if (menuId === 'match') html += `<button type="button" class="btn-ghost" style="margin-top:8px" data-action="open-match-form">다른 상대와 궁합 보기</button>`;
+    if (menuId === 'lifetime' && !unlocked) html += `<p class="muted" style="font-size:11.5px;text-align:center;margin-top:12px">이 장부는 참고와 오락을 위한 전통 명리학 풀이입니다.</p>`;
+    return html;
+  }
+
+  // ---------- 궁합 입력 ----------
+  function renderMatchForm() {
+    const ch = activeChart();
+    const others = state.people.filter(p => p.id !== state.activeId);
+    const m = state.match;
+    if (!m.pick) m.pick = others.length ? others[0].id : 'new';
+    let html = `<div class="rd-head">
+      <button type="button" class="rd-back" data-action="rd-back">← 소반</button>
+      <div class="rd-title-wrap"><div class="rd-title">둘이 함께 살 팔자인가</div><div class="rd-sub">상대의 생년월일시를 일러 주면 여섯 장부로 맞춰 본다</div></div>
+      <span class="seal">六</span>
+    </div>`;
+    html += `<div class="card">
+      <div class="field">
+        <div class="field-label">상대 고르기 <small>장부에 적힌 사람이거나 새로 입력</small></div>
+        <div class="pick-person">
+          ${others.map(p => `<button type="button" data-action="match-pick" data-id="${p.id}" class="${m.pick === p.id ? 'on' : ''}">${esc(personLabel(p))} (${esc(p.relation)})</button>`).join('')}
+          <button type="button" data-action="match-pick" data-id="new" class="${m.pick === 'new' ? 'on' : ''}">＋ 새로 입력</button>
+        </div>
+      </div>`;
+    if (m.pick === 'new') {
+      html += `<div class="field"><div class="field-label">상대 이름 <small>안 써도 된다</small></div>
+          <input class="inp" id="mf-name" type="text" maxlength="12" placeholder="이름 또는 별칭 (선택)" value="${esc(m.newName || '')}"></div>
+        <div class="row2">
+          <div class="field"><div class="field-label">성별</div>
+            <div class="seg" id="mf-gender">
+              <button type="button" data-action="mf-set" data-field="gender" data-val="F" class="${m.newGender === 'M' ? '' : 'on'}">여자</button>
+              <button type="button" data-action="mf-set" data-field="gender" data-val="M" class="${m.newGender === 'M' ? 'on' : ''}">남자</button>
+            </div></div>
+          <div class="field"><div class="field-label">달력</div>
+            <div class="seg three" id="mf-cal">
+              <button type="button" data-action="mf-set" data-field="cal" data-val="solar" class="${(m.newCal || 'solar') === 'solar' ? 'on' : ''}">양력</button>
+              <button type="button" data-action="mf-set" data-field="cal" data-val="lunar" class="${m.newCal === 'lunar' ? 'on' : ''}">음력</button>
+              <button type="button" data-action="mf-set" data-field="cal" data-val="leap" class="${m.newCal === 'leap' ? 'on' : ''}">윤달</button>
+            </div></div>
+        </div>
+        <div class="row2">
+          <div class="field"><div class="field-label">생년월일</div><input class="inp" id="mf-date" type="date" min="1930-01-01" max="2030-12-31" value="${esc(m.newDate || '')}"></div>
+          <div class="field"><div class="field-label">태어난 시</div><select class="inp" id="mf-time">${timeOptions(m.newTime === undefined ? -1 : m.newTime)}</select></div>
+        </div>`;
+    }
+    html += `<div class="field">
+        <div class="field-label">어떤 사이인가</div>
+        <div class="match-rel" id="mf-rel">
+          ${[['love', '연인 · 부부'], ['friend', '친구 · 동료'], ['partner', '동업자'], ['family', '가족 · 부모자식']].map(([v, t]) => `<button type="button" data-action="match-rel" data-v="${v}" class="${m.rel === v ? 'on' : ''}">${t}</button>`).join('')}
+        </div>
+      </div>
+      <button type="button" class="btn-primary" data-action="match-go">할매한테 두 팔자 맞춰 보기</button>
+    </div>
+    <p class="muted" style="font-size:12px">궁합은 두 사람의 원국(일간·일지·오행·십성·신살)을 실제로 맞춰 본 풀이입니다. 앞 세 장부는 공짜, 뒤 세 장부(돈·말다툼·처방)는 장부를 열면 보인다.</p>`;
+    return html;
+  }
+  function timeOptions(sel) {
+    return ['<option value="-1">모름</option>'].concat(SD.HOUR_LABELS.map((l, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${l}</option>`)).join('');
+  }
+
+  // ---------- 편지함 ----------
+  function renderLetters() {
+    const ch = activeChart();
+    const letters = C.buildLetters(ch, new Date());
+    const unread = letters.filter(l => !state.readLetters.includes(l.id)).length;
+    let html = `<div class="rd-head">
+      <button type="button" class="rd-back" data-action="rd-back">← 소반</button>
+      <div class="rd-title-wrap"><div class="rd-title">할매의 편지함</div><div class="rd-sub">오늘 · 절기 · 생일 · 대운 — 할매가 네게 남긴 쪽지 ${unread ? '· 새 편지 ' + unread + '통' : ''}</div></div>
+      <span class="seal">信</span>
+    </div>`;
+    letters.forEach(l => {
+      const un = !state.readLetters.includes(l.id);
+      const stampCls = l.kind === 'term' ? 'term' : l.kind === 'birth' ? 'birth' : l.kind === 'warn' ? 'warn' : '';
+      html += `<button type="button" class="letter-item" data-action="open-letter" data-id="${esc(l.id)}">
+        <span class="letter-stamp ${stampCls}">${esc(l.stamp || '信')}</span>
+        <span class="letter-main">
+          <span class="letter-kind">${esc(l.kindLabel)}</span>
+          <span class="letter-title">${esc(l.title)}</span>
+          <span class="letter-teaser">${esc(l.teaser)}</span>
+          <span class="letter-date">${esc(l.dateLabel)}</span>
+        </span>
+        ${un ? '<span class="letter-new">새 편지</span>' : ''}
+      </button>`;
+    });
+    html += `<div class="card" style="margin-top:14px">
+      <div class="sec-title" style="margin-top:0">편지 알림 설정 <span class="proto-tag">프로토타입</span></div>
+      ${[['daily', '매일 아침 — 오늘의 편지'], ['term', '절기마다 — 절기 편지'], ['birth', '생일달 — 생일 편지'], ['warn', '조심할 해 — 경고 편지']].map(([k, t]) => `
+        <div class="toggle-row"><span>${t}</span><button type="button" class="sw ${state.letterSettings[k] ? 'on' : ''}" data-action="toggle-letter" data-k="${k}" aria-label="${t} 알림"></button></div>`).join('')}
+      <p class="muted" style="font-size:11.5px;margin-top:8px">정식 앱에서는 이 설정대로 푸시 알림이 간다. 지금은 프로토타입이라 편지함에만 모아 보여 준다.</p>
+    </div>`;
+    return html;
+  }
+  function renderLetter(id) {
+    const ch = activeChart();
+    const letters = C.buildLetters(ch, new Date());
+    const l = letters.find(x => x.id === id);
+    if (!l) return renderLetters();
+    if (!state.readLetters.includes(id)) { state.readLetters.push(id); store.setJSON('ksd.letters.read', state.readLetters); }
+    const stampCls = l.kind === 'term' ? 'term' : l.kind === 'birth' ? 'birth' : l.kind === 'warn' ? 'warn' : '';
+    let html = `<div class="rd-head">
+      <button type="button" class="rd-back" data-action="letters-back">← 편지함</button>
+      <div class="rd-title-wrap"><div class="rd-title">${esc(l.title)}</div><div class="rd-sub">${esc(l.kindLabel)} · ${esc(l.dateLabel)}</div></div>
+      <span class="letter-stamp ${stampCls}">${esc(l.stamp || '信')}</span>
+    </div>
+    <article class="letter-paper">
+      <div class="lp-date">${esc(l.dateLabel)}</div>
+      <div class="lp-title">${esc(l.title)}</div>
+      ${l.paras.map(p => `<p>${p}</p>`).join('')}
+      <div class="lp-sign">— 칠갑산 자락에서, 강수덕</div>
+    </article>
+    <button type="button" class="btn-ghost" style="margin-top:12px" data-action="letters-back">편지함으로 돌아가기</button>`;
+    return html;
+  }
+
+  // ---------- 꿈풀이 ----------
+  const DREAM_CHIPS = ['뱀', '돼지', '똥', '물', '불', '죽은 사람', '아기', '이빨 빠지는 꿈', '쫓기는 꿈', '돈 줍는 꿈', '결혼', '시험', '물고기', '고양이', '개', '비', '눈', '하늘을 날다', '머리 자르는 꿈', '이사', '청소', '귀신'];
+  function renderDream() {
+    const d = state.dream;
+    let html = `<div class="rd-head">
+      <button type="button" class="rd-back" data-action="rd-back">← 소반</button>
+      <div class="rd-title-wrap"><div class="rd-title">할매의 꿈풀이</div><div class="rd-sub">꿈에 나온 것을 적어 봐라 — 전통 해몽에 네 원국 기운을 얹어 풀어 준다</div></div>
+      <span class="seal">十</span>
+    </div>
+    <div class="card">
+      <div class="dream-form">
+        <input id="dream-input" type="text" maxlength="40" placeholder="예: 뱀에게 물렸다, 돈을 줍다가 도망갔다" value="${esc(d.lastQuery || '')}">
+        <button type="button" data-action="dream-go">풀어 보기</button>
+      </div>
+      <div class="dream-chips">${DREAM_CHIPS.map(c => `<button type="button" data-action="dream-chip" data-q="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    </div>`;
+    if (d.result) html += `<div class="card">${d.result}</div>`;
+    if (d.history.length) {
+      html += `<div class="sec-title">최근에 물어본 꿈</div><div class="dream-chips">${d.history.map(q => `<button type="button" data-action="dream-chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
+    }
+    html += `<p class="muted" style="font-size:11.5px;text-align:center;margin-top:14px">꿈풀이는 참고와 오락을 위한 전통 해몽입니다.</p>`;
+    return html;
+  }
+  function dreamGo(q) {
+    const ch = activeChart();
+    const query = (q !== undefined ? q : ($('#dream-input') ? $('#dream-input').value : '')).trim();
+    if (!query) { toast('꿈에 뭐가 나왔는지 한 마디 적어 봐라.'); return; }
+    const r = C.dream(ch, query);
+    state.dream.lastQuery = query;
+    state.dream.result = r.html;
+    state.dream.history = [query].concat(state.dream.history.filter(x => x !== query)).slice(0, 6);
+    store.setJSON('ksd.dream.history', state.dream.history);
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  // ============================================================
+  // 대화 탭 — 할매와 독대하기
+  // ============================================================
+  function chatStorageKey() { return 'ksd.chat.' + state.activeId; }
+  function loadChat() {
+    const msgs = store.getJSON(chatStorageKey(), null);
+    if (msgs && msgs.length) { state.chatMsgs = msgs; return; }
+    const ch = activeChart();
+    const g = C.chatGreeting(ch);
+    state.chatMsgs = [{ role: 'grandma', html: g.map(p => `<p>${p}</p>`).join('') }];
+    store.setJSON(chatStorageKey(), state.chatMsgs);
+  }
+  function saveChat() { store.setJSON(chatStorageKey(), state.chatMsgs); }
+  function pushMsg(role, html) { state.chatMsgs.push({ role, html, t: Date.now() }); if (state.chatMsgs.length > 80) state.chatMsgs = state.chatMsgs.slice(-80); saveChat(); }
+
+  function renderChat() {
+    const ch = activeChart();
+    if (!state.chatMsgs.length || state.chatMsgsKey !== state.activeId) { state.chatMsgsKey = state.activeId; state.chatMsgs = []; loadChat(); }
+    const unlimited = isLife();
+    const tickets = state.tickets;
+    let html = '';
+    // 질문권 바
+    if (unlimited) {
+      html += `<div class="ticket-bar">✦ 평생 장부 열림 — <b>독대 무제한</b><span class="tb-right"><button type="button" data-action="open-paywall" data-item="life">장부 안내</button></span></div>`;
+    } else {
+      html += `<div class="ticket-bar">무료 독대 질문권 <b>${tickets}개</b> 남음
+        <span class="tb-right"><button type="button" data-action="open-invite">친구 초대 +1</button><button type="button" data-action="open-paywall" data-item="q3">질문권</button></span></div>`;
+    }
+    // 대화
+    html += `<div class="chat" id="chat-list">`;
+    state.chatMsgs.forEach(m => {
+      html += `<div class="msg md ${m.role}">${m.role === 'grandma' ? '<small class="who">강수덕 할매</small>' : ''}${m.html}</div>`;
+    });
+    if (state.chatPending) html += `<div class="msg md grandma typing">할매가 장부를 넘기는 중…</div>`;
+    html += `</div>`;
+    // 질문 칩
+    if (!state.chatPending) {
+      const chips = C.chatChips(ch);
+      html += `<div class="chips">${chips.map(c => `<button type="button" class="chip" data-action="chat-chip" data-q="${esc(c.q)}">${esc(c.label)}</button>`).join('')}</div>`;
+    }
+    html += `<div class="pad-for-input"></div>`;
+    // 입력줄 or 소진 안내
+    if (unlimited || tickets > 0) {
+      html += `<div class="chat-input">
+        <input id="chat-input" type="text" maxlength="120" placeholder="할매한테 물어볼 것을 적어라" value="${esc(state.chatDraft || '')}">
+        <button type="button" data-action="chat-send" ${state.chatPending ? 'disabled' : ''}>보내기</button>
+      </div>`;
+    } else {
+      html += `<div class="exhausted">
+        <p>무료 독대 질문권을 다 썼구먼. 그래도 할매는 여기 앉아 있다 — 친구를 부르거나 질문권을 챙기든가.</p>
+        <div class="ex-btns">
+          <button type="button" class="ex-invite" data-action="open-invite">친구 초대하고 무료 질문 1개 받기</button>
+          <button type="button" class="ex-pay" data-action="open-paywall" data-item="q3">질문권·장부 결제 보기</button>
+        </div>
+        <button type="button" class="ex-test" data-action="invite-success-test">[테스트] 친구가 내 초대 코드를 입력했어요 — 질문권 +1</button>
+      </div>`;
+    }
+    return html;
+  }
+
+  function chatSend(forced) {
+    const ch = activeChart();
+    const inp = $('#chat-input');
+    const q = String(forced !== undefined ? forced : (inp ? inp.value : '')).trim();
+    if (!q) { toast('뭘 물어보려고 그러는 겨? 한 마디 적어 봐라.'); return; }
+    if (state.chatPending) return;
+    const unlimited = isLife();
+    if (!unlimited && state.tickets <= 0) {
+      toast('무료 독대 질문권을 다 썼소. 친구를 초대하거나 질문권을 보소.');
+      render(); return;
+    }
+    if (!unlimited) { state.tickets -= 1; saveTickets(); }
+    pushMsg('user', esc(q).replace(/\n/g, '<br>'));
+    state.chatDraft = '';
+    state.chatPending = true;
+    renderView();
+    setTimeout(() => {
+      let r;
+      try { r = C.chatReply(ch, q); }
+      catch (e) { r = { paras: ['어허, 장부가 꼬였구먼. 한 번 더 물어 봐라.'] }; }
+      pushMsg('grandma', r.paras.map(p => `<p>${p}</p>`).join(''));
+      state.chatPending = false;
+      renderView();
+    }, 460);
+  }
+
+  // ============================================================
+  // 내 정보 탭 — 나의 사주 장부
+  // ============================================================
+  function renderMe() {
+    const p = activePerson(), ch = activeChart();
+    let html = '';
+
+    // 프로필
+    const s = ch.saju;
+    html += `<div class="card">
+      <div class="profile-card">
+        <img class="profile-avatar" src="sudeok-avatar.jpg" alt="강수덕 할매">
+        <div style="flex:1;min-width:0">
+          <div class="profile-name">${esc(personLabel(p))} <span class="muted" style="font-size:12px;font-weight:400">· ${esc(p.relation)}</span></div>
+          <div class="profile-sub">${esc(fmtBirth(p))}</div>
+          <div class="profile-sub">${esc(R.gz(s.d))}일주 · ${SD.ANIMALS[s.y.b]}띠 · ${ch.prof.strength} · 지금 ${ch.curDaeun.age}~${ch.curDaeun.age + 9}세 대운</div>
+        </div>
+      </div>
+    </div>`;
+
+    // 사주 장부
+    html += `<div class="sec-title">나의 사주 장부 <span class="muted" style="font-size:12px;font-family:var(--sans);font-weight:400">· ${state.people.length}명</span></div>
+      <div class="card" id="ledger-card">`;
+    state.people.forEach(pp => {
+      const pc = getChartById(pp.id);
+      const active = pp.id === state.activeId;
+      const arming = state.delArm === pp.id;
+      html += `<div class="ledger-row ${active ? 'active' : ''}">
+        <span class="ledger-id">${esc(personLabel(pp).slice(0, 1))}</span>
+        <div class="ledger-main">
+          <div class="ledger-name">${esc(personLabel(pp))}${pp.relation !== '나' ? `<span class="rel">${esc(pp.relation)}</span>` : '<span class="rel">나</span>'}${active ? ' <span class="rel" style="background:var(--burgundy);color:#F6EEE0;border-color:var(--burgundy)">보는 중</span>' : ''}</div>
+          <div class="ledger-meta">${esc(R.gz(pc.saju.d))}일주 · ${SD.ANIMALS[pc.saju.y.b]}띠 · ${pc.prof.strength} · ${pc.curDaeun.age}세 대운</div>
+        </div>
+        <div class="ledger-btns">
+          ${active ? '' : `<button type="button" data-action="set-active" data-id="${pp.id}">이 장부 보기</button>`}
+          ${state.people.length > 1 ? `<button type="button" class="del ${arming ? 'arm' : ''}" data-action="${arming ? 'del-person' : 'ask-del'}" data-id="${pp.id}">${arming ? '정말 지우기' : '삭제'}</button>` : ''}
+        </div>
+      </div>`;
+    });
+    html += `<button type="button" class="btn-ghost" style="margin-top:10px" data-action="add-person-open">＋ 사람 추가 — 가족 · 지인 사주도 장부에 적어 둔다</button>
+      </div>`;
+
+    // 관계 지도 요약
+    const others = state.people.filter(x => x.id !== state.activeId);
+    html += `<div class="sec-title">관계 지도 요약</div><div class="card">`;
+    if (!others.length) {
+      html += `<p class="muted" style="font-size:13.5px">아직 장부에 다른 사람이 없다. <b>사람 추가</b>로 가족·지인의 사주를 적어 두면, 나와의 궁합까지 여기 적어 준다.</p>`;
+    } else {
+      html += `<div class="rel-map">`;
+      others.forEach(o => {
+        const oc = getChartById(o.id);
+        const rel = REL2MATCH[o.relation] || 'friend';
+        let sc = ''; try { sc = R.match(ch, oc, rel).score; } catch (e) { sc = '-'; }
+        html += `<div class="rel-row"><span>${esc(personLabel(o))}</span><span class="muted">${esc(R.gz(oc.saju.d))} · ${esc(rel === 'family' ? '가족' : rel === 'love' ? '연인' : rel === 'partner' ? '동업' : '친구')}</span><span class="rel-score">${sc}점</span></div>`;
+      });
+      html += `</div>`;
+      html += `<button type="button" class="btn-ghost btn-wood" style="margin-top:10px" data-action="open-match-form">궁합 장부 펼치기</button>`;
+    }
+    html += `</div>`;
+
+    // 친구 초대
+    const code = ensureInvite();
+    html += `<div class="sec-title">친구 초대하기</div>
+      <div class="card">
+        <p style="font-size:13.5px">친구가 내 초대 코드를 넣으면 — <b>나도, 친구도 무료 독대 질문권 +1개</b>씩 받는다.</p>
+        <div class="invite-code">${esc(code)}</div>
+        <div class="invite-row">
+          <button type="button" class="btn-sm solid" data-action="copy-code">초대 코드 복사</button>
+          <button type="button" class="btn-sm green" data-action="open-invite">초대장 보기</button>
+        </div>
+        <p style="font-size:13px;margin:12px 0 4px">받은 초대 코드 입력</p>
+        <div class="invite-row">
+          <input class="inp" id="invite-input" type="text" maxlength="16" placeholder="친구에게 받은 코드">
+          <button type="button" class="btn-sm solid" data-action="apply-invite">등록</button>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:8px">지금까지 초대 성공 <b>${state.invite.count || 0}명</b> · 내 무료 독대 질문권 <b>${state.tickets}개</b></div>
+        <button type="button" class="test-btn" data-action="invite-success-test">[테스트] 친구 1명이 내 코드를 입력했어요 — 질문권 +1</button>
+      </div>`;
+
+    // 프리미엄 보고서
+    html += `<div class="sec-title">프리미엄 보고서</div>
+      <div class="premium-card">
+        <div class="pc-top">
+          <span class="seal">封</span>
+          <div><div class="pc-title">청양 강수덕 평생 장부 풀이</div><div class="pc-price">한 번에 다 열기 · 19,900원</div></div>
+        </div>
+        <p style="font-size:13px;color:var(--ink-2);line-height:1.65">할매가 오십칠 해 장부에 적어 온 것 — 네 타고난 기운(귀인·살), 평생 팔자, 재물·인연·사업·궁합·대운·올해의 복을 끝까지 펼쳐 본다.</p>
+        <ul class="lock-list">${LOCK_ITEMS.life.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        ${isLife()
+        ? `<button type="button" class="btn-more" data-action="open-menu" data-id="lifetime">열린 장부 보기</button>`
+        : `<button type="button" class="btn-more" data-action="open-paywall" data-item="life">더 알아보기 · 장부 미리보기</button>
+           <p class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">미리보기 → 더 알아보기 → 잠금 해제 (프로토타입)</p>`}
+      </div>`;
+
+    // 설정
+    html += `<div class="sec-title">장부 설정</div>
+      <div class="card">
+        <div class="toggle-row"><span>쌓인 장부 <small class="muted">(사람 ${state.people.length}명 · 질문권 ${state.tickets}개)</small></span><span class="muted" style="font-size:12px">${isLife() ? '평생 장부 열림' : Object.keys(state.ent).filter(k => state.ent[k]).length ? '일부 장부 열림' : '무료 이용 중'}</span></div>
+        <button type="button" class="btn-ghost" style="margin-top:10px;color:var(--burgundy)" data-action="${state.resetArm ? 'reset-confirm' : 'reset-arm'}">${state.resetArm ? '정말 전부 지우겠소? 한 번 더 누르면 장부가 비워진다' : '장부 데이터 초기화'}</button>
+      </div>`;
+
+    // 고지
+    html += `<p class="notice" style="margin-top:18px"><span class="notice-title">안내 — </span>${NOTICE}</p>
+      <p class="muted" style="font-size:11px;text-align:center;margin-top:10px">청양 강수덕 · 1단계 프로토타입 v0.1 · 칠갑산 자락에서</p>`;
+    return html;
+  }
+
+  // ============================================================
+  // 바텀시트
+  // ============================================================
+  function openSheet(obj) {
+    state.sheet = obj;
+    renderSheet();
+    $('#sheet').classList.remove('hidden');
+    $('#sheet-backdrop').classList.remove('hidden');
+  }
+  function closeSheet() {
+    state.sheet = null;
+    $('#sheet').classList.add('hidden');
+    $('#sheet-backdrop').classList.add('hidden');
+    $('#sheet').innerHTML = '';
+  }
+  function renderSheet() {
+    const sh = state.sheet; if (!sh) return;
+    const box = $('#sheet');
+    let html = '<div class="sheet-handle"></div>';
+    if (sh.type === 'paywall') { html += paywallHTML(sh.item); }
+    else if (sh.type === 'invite') { html += inviteSheetHTML(); }
+    else if (sh.type === 'addPerson') { html += addPersonHTML(); }
+    else if (sh.type === 'switch') { html += switchHTML(); }
+    else if (sh.type === 'summary') { html += `<div class="sheet-title">풀이 요약</div><div class="sheet-sub">길게 눌러 복사하소</div><div class="prod" style="user-select:all;-webkit-user-select:all;word-break:break-all;font-size:13.5px;line-height:1.7">${esc(sh.text)}</div><button type="button" class="sheet-x" data-action="sheet-close">닫기</button>`; }
+    box.innerHTML = html;
+  }
+
+  function prodCard(p, opts) {
+    opts = opts || {};
+    const owned = p.key === 'adfree' ? state.ent.adfree : isUnlocked(p.key);
+    return `<div class="prod ${opts.hero ? 'hero' : ''}">
+      <div class="prod-head"><span class="prod-name">${esc(p.name)}</span><span class="prod-price">${esc(p.price)}</span></div>
+      <div class="prod-desc">${esc(p.desc)}</div>
+      <button type="button" class="btn-ghost ${opts.hero ? 'solid' : ''}" data-action="purchase" data-key="${p.key}">${opts.btn || (owned ? '이미 열려 있소' : '[테스트] 열어 보기')}</button>
+    </div>`;
+  }
+  function paywallHTML() {
+    const hero = PROD_BY_KEY.life;
+    let h = `<div class="sheet-title">청양 강수덕 평생 장부</div>
+      <div class="sheet-sub">복잡한 단품 없이 딱 한 번, 19,900원으로 장부 전부와 독대 무제한까지 열립니다 <span class="proto-tag">프로토타입 테스트용</span></div>`;
+    h += prodCard(hero, { hero: true, btn: state.ent.life ? '평생 장부 — 이미 열려 있소' : '[테스트] 한 번에 다 열기 · 19,900원' });
+    h += `<div class="sec-title">구매 코드 등록</div>
+      <div class="code-row"><input id="code-input" type="text" maxlength="20" placeholder="예: 수덕평생 (테스트 코드)"><button type="button" class="btn-sm solid" data-action="redeem-code">등록</button></div>
+      <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>
+      <p class="pay-note">프로토타입 화면이라 실제 결제·청구는 이뤄지지 않소.<br>정식 출시 때는 App Store · Play 스토어 인앱결제(PG)와 연결된다.</p>`;
+    return h;
+  }
+  function inviteSheetHTML() {
+    const code = ensureInvite();
+    return `<div class="sheet-title">친구 초대하기</div>
+      <div class="sheet-sub">친구가 이 코드를 넣으면 — 나도, 친구도 <b>무료 독대 질문권 +1개</b></div>
+      <div class="invite-code">${esc(code)}</div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn-sm solid" style="flex:1" data-action="copy-code">초대 코드 복사</button>
+        <button type="button" class="btn-sm green" style="flex:1" data-action="copy-invite-text">초대 문구 복사</button>
+      </div>
+      <p class="muted" style="font-size:12px;margin-top:10px;text-align:center">“칠갑산 강수덕 할매한테 사주 봤어. 내 초대 코드 <b>${esc(code)}</b> 넣으면 너도 나도 무료 독대 질문 1개씩 받는다.”</p>
+      <div class="card" style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;font-size:13.5px"><span>지금까지 초대 성공</span><b>${state.invite.count || 0}명</b></div>
+        <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-top:4px"><span>내 무료 독대 질문권</span><b>${state.tickets}개</b></div>
+      </div>
+      <button type="button" class="test-btn" data-action="invite-success-test">[테스트] 친구 1명이 내 초대 코드를 입력했어요 — 질문권 +1</button>
+      <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>
+      <p class="pay-note">프로토타입 테스트용 버튼이다. 정식 출시 때는 친구가 코드를 넣으면 양쪽에 자동으로 질문권이 들어간다.</p>`;
+  }
+  function addPersonHTML() {
+    const f = state.form;
+    return `<div class="sheet-title">사람 추가</div>
+      <div class="sheet-sub">가족 · 지인 사주를 장부에 적어 두면 언제든 꺼내 본다</div>
+      <div class="field"><div class="field-label">부르는 이름 <small>안 써도 된다</small></div>
+        <input class="inp" id="ap-name" type="text" maxlength="12" placeholder="이름 또는 별칭 (선택)">
+      </div>
+      <div class="field"><div class="field-label">어떤 사이인가</div>
+        <div class="seg" id="ap-rel">
+          ${[['가족', '가족'], ['지인', '지인'], ['연인', '연인'], ['동료', '동료']].map(([v, t]) => `<button type="button" data-action="ap-set" data-field="relation" data-val="${v}" class="${f.relation === v ? 'on' : ''}">${t}</button>`).join('')}
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field"><div class="field-label">성별</div>
+          <div class="seg" id="ap-gender">
+            <button type="button" data-action="ap-set" data-field="gender" data-val="F" class="${f.gender === 'F' ? 'on' : ''}">여자</button>
+            <button type="button" data-action="ap-set" data-field="gender" data-val="M" class="${f.gender === 'M' ? 'on' : ''}">남자</button>
+          </div></div>
+        <div class="field"><div class="field-label">달력</div>
+          <div class="seg three" id="ap-cal">
+            <button type="button" data-action="ap-set" data-field="cal" data-val="solar" class="${f.cal === 'solar' ? 'on' : ''}">양력</button>
+            <button type="button" data-action="ap-set" data-field="cal" data-val="lunar" class="${f.cal === 'lunar' ? 'on' : ''}">음력</button>
+            <button type="button" data-action="ap-set" data-field="cal" data-val="leap" class="${f.cal === 'leap' ? 'on' : ''}">윤달</button>
+          </div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><div class="field-label">생년월일</div><input class="inp" id="ap-date" type="date" min="1930-01-01" max="2030-12-31"></div>
+        <div class="field"><div class="field-label">태어난 시</div><select class="inp" id="ap-time">${timeOptions(-1)}</select></div>
+      </div>
+      <button type="button" class="btn-primary" data-action="add-person-submit">장부에 적기</button>
+      <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>`;
+  }
+  function switchHTML() {
+    let h = `<div class="sheet-title">사주 장부 전환</div><div class="sheet-sub">볼 사람을 고르시오</div>`;
+    state.people.forEach(p => {
+      const pc = getChartById(p.id);
+      h += `<button type="button" class="prod" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left" data-action="set-active" data-id="${p.id}">
+        <span class="ledger-id">${esc(personLabel(p).slice(0, 1))}</span>
+        <span style="flex:1"><span class="prod-name">${esc(personLabel(p))}</span> <span class="muted" style="font-size:12px">${esc(p.relation)}</span><br><span class="muted" style="font-size:12px">${esc(R.gz(pc.saju.d))}일주 · ${SD.ANIMALS[pc.saju.y.b]}띠</span></span>
+        ${p.id === state.activeId ? '<span class="menu-status open">보는 중</span>' : ''}
+      </button>`;
+    });
+    h += `<button type="button" class="btn-ghost" data-action="add-person-open" style="margin-top:6px">＋ 사람 추가</button>
+      <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>`;
+    return h;
+  }
+
+  // ---------- 구매 / 코드 ----------
+  function purchase(key) {
+    unlockKey(key);
+    if (key === 'adfree') { toast('광고 제거 구독이 켜졌소 (프로토타입 · 실제 청구 없음)'); closeSheet(); render(); return; }
+    if (key === 'q3') { toast('독대 질문권 3개가 들어왔소 (프로토타입 · 실제 청구 없음)'); closeSheet(); render(); if (state.sheet) renderSheet(); return; }
+    if (key === 'q10') { toast('독대 질문권 10개가 들어왔소 (프로토타입 · 실제 청구 없음)'); closeSheet(); render(); return; }
+    const name = (PROD_BY_KEY[key] || {}).name || '장부';
+    toast(`${name} — 잠금이 풀렸소. 이제 끝까지 볼 수 있다. (프로토타입 · 실제 청구 없음)`);
+    closeSheet();
+    render();
+  }
+  function redeemCode() {
+    const inp = $('#code-input');
+    const v = (inp ? inp.value : '').trim().toUpperCase();
+    if (!v) { toast('구매 코드를 적어 봐라.'); return; }
+    if (v === '수덕평생' || v === 'SUDEOK' || v === 'SUDEOK-ALL' || v === '수덕' || v === 'TEST') {
+      state.ent.life = true; saveEnt();
+      toast('평생 장부 코드가 확인됐소 — 장부 전체가 열렸다.');
+      closeSheet(); render();
+    } else { toast('그 코드는 할매 장부에 없구먼. 다시 확인해 보소.'); }
+  }
+  function copyText(txt) {
+    toast('아래 글자를 길게 눌러 복사해 주시오: ' + txt);
+  }
+
+  // ============================================================
+  // 이벤트
+  // ============================================================
+  function bindEvents() {
+    document.addEventListener('click', onClick);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target && e.target.id === 'chat-input') { e.preventDefault(); chatSend(); }
+      if (e.key === 'Enter' && e.target && e.target.id === 'dream-input') { e.preventDefault(); dreamGo(); }
+      if (e.key === 'Enter' && e.target && e.target.id === 'invite-input') { e.preventDefault(); applyInvite(); }
+    });
+  }
+
+  function onClick(e) {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const a = el.dataset.action;
+
+    // ---- 온보딩 ----
+    if (a === 'ob-set') { setObField(el.dataset.field, el.dataset.val); return; }
+    if (a === 'ob-submit') { submitOnboard(); return; }
+
+    // ---- 탭 ----
+    if (a === 'tab') {
+      const t = el.dataset.tab;
+      if (t === state.tab && t === 'fu' && state.fu.view !== 'board') { state.fu = { view: 'board' }; }
+      state.tab = t;
+      if (t === 'fu') state.fu = { view: 'board' };
+      state.delArm = null; state.resetArm = false;
+      state.scrollTop = true;
+      render();
+      return;
+    }
+
+    // ---- 상단 ----
+    if (a === 'open-switch') { openSheet({ type: 'switch' }); return; }
+
+    // ---- 소반 / 메뉴 ----
+    if (a === 'open-menu') {
+      const id = el.dataset.id;
+      state.delArm = null;
+      if (id === 'repeat') return;
+      if (id === 'match') { state.fu = { view: 'matchForm' }; }
+      else if (id === 'dream') { state.fu = { view: 'dream' }; }
+      else if (id === 'letters') { state.fu = { view: 'letters' }; }
+      else { state.fu = { view: 'reading', menu: id }; }
+      state.scrollTop = true;
+      render();
+      return;
+    }
+    if (a === 'rd-back') { state.fu = { view: 'board' }; state.scrollTop = true; render(); return; }
+    if (a === 'letters-back') { state.fu = { view: 'letters' }; state.scrollTop = true; render(); return; }
+    if (a === 'show-summary') { openSheet({ type: 'summary', text: state.lastSummary || '' }); return; }
+    if (a === 'ask-chat') {
+      state.fu = { view: 'board' };
+      state.tab = 'chat';
+      state.chatDraft = el.dataset.q || '';
+      state.scrollTop = true;
+      render();
+      const inp = $('#chat-input'); if (inp) { inp.focus(); }
+      return;
+    }
+
+    // ---- 페이월 ----
+    if (a === 'open-paywall') { openSheet({ type: 'paywall', item: el.dataset.item || 'life' }); return; }
+    if (a === 'sheet-close') { closeSheet(); return; }
+    if (a === 'purchase') { purchase(el.dataset.key); return; }
+    if (a === 'redeem-code') { redeemCode(); return; }
+
+    // ---- 궁합 ----
+    if (a === 'open-match-form') { state.fu = { view: 'matchForm' }; state.scrollTop = true; render(); return; }
+    if (a === 'match-rel') { state.match.rel = el.dataset.v; state.match.pick = state.match.pick; renderView(); return; }
+    if (a === 'match-pick') {
+      state.match.pick = el.dataset.id;
+      saveMatchDraftFromForm();
+      renderView(); return;
+    }
+    if (a === 'mf-set') {
+      saveMatchDraftFromForm();
+      if (el.dataset.field === 'gender') state.match.newGender = el.dataset.val;
+      if (el.dataset.field === 'cal') state.match.newCal = el.dataset.val;
+      renderView(); return;
+    }
+    if (a === 'match-go') { doMatch(); return; }
+
+    // ---- 편지 ----
+    if (a === 'open-letter') { state.fu = { view: 'letter', letterId: el.dataset.id }; state.scrollTop = true; render(); return; }
+    if (a === 'toggle-letter') { const k = el.dataset.k; state.letterSettings[k] = !state.letterSettings[k]; store.setJSON('ksd.letter.settings', state.letterSettings); renderView(); return; }
+
+    // ---- 꿈 ----
+    if (a === 'dream-go') { dreamGo(); return; }
+    if (a === 'dream-chip') { dreamGo(el.dataset.q); return; }
+
+    // ---- 대화 ----
+    if (a === 'chat-chip') { chatSend(el.dataset.q); return; }
+    if (a === 'chat-send') { chatSend(); return; }
+    if (a === 'open-invite') { openSheet({ type: 'invite' }); return; }
+    if (a === 'invite-success-test') { inviteSuccessTest(); return; }
+    if (a === 'copy-code') { copyText(ensureInvite(), '초대 코드를 복사했소: ' + ensureInvite()); return; }
+    if (a === 'copy-invite-text') { const c = ensureInvite(); copyText(`칠갑산 강수덕 할매한테 사주 봤어. 내 초대 코드 ${c} 넣으면 너도 나도 무료 독대 질문 1개씩 받는다.`, '초대 문구를 복사했소.'); return; }
+    if (a === 'apply-invite') { applyInvite(); return; }
+
+    // ---- 내 정보 ----
+    if (a === 'set-active') { state.activeId = el.dataset.id; saveIndex(); state.chatMsgs = []; state.chatMsgsKey = null; state.fu = { view: 'board' }; closeSheet(); state.scrollTop = true; render(); toast(personLabel(activePerson()) + ' 장부를 폈다.'); return; }
+    if (a === 'ask-del') { state.delArm = el.dataset.id; renderView(); return; }
+    if (a === 'del-person') {
+      const id = el.dataset.id;
+      state.people = state.people.filter(p => p.id !== id);
+      store.del('ksd.person.' + id); store.del('ksd.chat.' + id);
+      if (state.activeId === id) state.activeId = state.people[0] ? state.people[0].id : null;
+      state.delArm = null; state.chatMsgs = []; state.chatMsgsKey = null;
+      saveIndex();
+      if (!state.people.length) { state.onboarded = false; store.set('ksd.onboarded', '0'); showSplash(); return; }
+      render(); toast('장부에서 지웠소.'); return;
+    }
+    if (a === 'add-person-open') { state.form = { gender: 'F', cal: 'solar', relation: '가족' }; openSheet({ type: 'addPerson' }); return; }
+    if (a === 'ap-set') {
+      state.form[el.dataset.field] = el.dataset.val;
+      $$('#ap-rel button').forEach(b => b.classList.toggle('on', b.dataset.val === state.form.relation));
+      $$('#ap-gender button').forEach(b => b.classList.toggle('on', b.dataset.val === state.form.gender));
+      $$('#ap-cal button').forEach(b => b.classList.toggle('on', b.dataset.val === state.form.cal));
+      return;
+    }
+    if (a === 'add-person-submit') {
+      const v = validateBirth($('#ap-date').value, state.form.cal);
+      if (!v.ok) { toast(v.msg); return; }
+      const p = { id: uid('p'), name: ($('#ap-name').value || '').trim().slice(0, 12), relation: state.form.relation, gender: state.form.gender, cal: state.form.cal, y: v.dt.y, m: v.dt.m, d: v.dt.d, time: Number($('#ap-time').value), createdAt: Date.now() };
+      state.people.push(p); saveIndex(); store.setJSON('ksd.person.' + p.id, p);
+      closeSheet(); render(); toast(personLabel(p) + ' — 장부에 적었소.');
+      return;
+    }
+    if (a === 'reset-arm') { state.resetArm = true; renderView(); return; }
+    if (a === 'reset-confirm') {
+      try { Object.keys(localStorage).filter(k => k.indexOf('ksd.') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      state.onboarded = false; state.people = []; state.activeId = null; state.ent = {}; state.tickets = 0; state.invite = { code: '', count: 0, used: [] }; state.readLetters = []; state.chatMsgs = []; state.chartCache = {}; state.dream = { lastQuery: '', result: null, history: [] };
+      state.resetArm = false;
+      showSplash();
+      toast('장부를 비웠소.');
+      return;
+    }
+  }
+
+  // ---------- 궁합 계산 ----------
+  function saveMatchDraftFromForm() {
+    const m = state.match;
+    if ($('#mf-name')) m.newName = $('#mf-name').value;
+    if ($('#mf-date')) m.newDate = $('#mf-date').value;
+    if ($('#mf-time')) m.newTime = Number($('#mf-time').value);
+    if (!m.newGender) m.newGender = 'F';
+    if (!m.newCal) m.newCal = 'solar';
+  }
+  function doMatch() {
+    const m = state.match;
+    let chartB;
+    if (m.pick === 'new') {
+      saveMatchDraftFromForm();
+      const cal = m.newCal || 'solar';
+      const v = validateBirth(m.newDate, cal);
+      if (!v.ok) { toast(v.msg); return; }
+      const person = { id: 'guest', name: (m.newName || '').trim().slice(0, 12), label: (m.newName || '').trim() || '상대', relation: '지인', gender: m.newGender || 'F', cal, y: v.dt.y, m: v.dt.m, d: v.dt.d, time: Number(isNaN(m.newTime) ? -1 : m.newTime) };
+      chartB = SD.analyze(person);
+    } else {
+      chartB = getChartById(m.pick);
+    }
+    if (!chartB) { toast('상대를 골라 봐라.'); return; }
+    m.chartB = chartB;
+    m.relUsed = m.rel || 'love';
+    state.fu = { view: 'reading', menu: 'match' };
+    state.scrollTop = true;
+    render();
+  }
+
+  // ---------- 시작 ----------
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
