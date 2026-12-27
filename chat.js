@@ -111,7 +111,7 @@
     const c = ch.prof.counts, m = ch.money, prof = ch.prof, ys = ch.yongsin;
     const leak = m.rows.filter(r => r.delta < 0).sort((a, b) => a.delta - b.delta)[0];
     const p = [];
-    p.push(`네 돈그릇은 <b>${m.score}점(등급 ${m.grade})</b>이여. ${c.재성 === 0 ? '원국에 재성이 없어서 돈이 손안에 머무는 통로가 안 뚫려 있다.' : `재성이 ${c.재성}개 있으니 돈 냄새는 맡는다.`} ${c.식상 >= 2 ? `식상이 ${c.식상}개라 재주로 벌 줄도 안다.` : ''}`);
+    p.push(`네 돈그릇은 <b>${m.score}점 · ${R.scoreBand(m.score).label}</b>(등급 ${m.grade} · ${R.scoreBand(m.score).desc})이여. ${c.재성 === 0 ? '원국에 재성이 없어서 돈이 손안에 머무는 통로가 안 뚫려 있다.' : `재성이 ${c.재성}개 있으니 돈 냄새는 맡는다.`} ${c.식상 >= 2 ? `식상이 ${c.식상}개라 재주로 벌 줄도 안다.` : ''}`);
     if (leak) p.push(`그런데 새는 구멍이 확실하다 — <b>${leak.why}</b>. ${c.비겁 >= 2 ? '사람에게 먼저 샌다. 동업·보증·빌려주기는 종이 없이는 절대 하지 마라.' : c.식상 >= 3 ? '흥이 오르면 지갑이 먼저 열린다. 쇼핑·과시·모임에서 나가는 돈을 한 달만 적어 봐라.' : '들어온 돈을 그대로 두지 말고 24시간 안에 쪼개라 — 쓸 돈·묶을 돈·잃어도 될 돈.'}`);
     else p.push(`딱히 큰 구멍은 없다. 대신 들어오는 구멍도 좁다 — 한 우물을 깊게 파는 수밖에 없다.`);
     const g = yrsAddr(ch);
@@ -122,7 +122,7 @@
   function ansBiz(ch) {
     const c = ch.prof.counts, B = ch.biz, y26 = ch.seun[2026], y27 = ch.seun[2027];
     const p = [];
-    p.push(`사업 체질은 <b>${B.score}점</b>이여. ${c.관성 === 0 ? '관성이 없어서 접는 재주가 없다 — 시작은 잘 하는데 손절을 못 한다.' : c.관성 >= 3 ? '관성이 세서 규율은 좋지만, 남을 못 견디고 혼자 짐을 진다.' : '접는 기준은 있으니 숫자로 선을 그어 두면 된다.'}`);
+    p.push(`사업 체질은 <b>${B.score}점 · ${R.scoreBand(B.score).label}</b>이여. ${c.관성 === 0 ? '관성이 없어서 접는 재주가 없다 — 시작은 잘 하는데 손절을 못 한다.' : c.관성 >= 3 ? '관성이 세서 규율은 좋지만, 남을 못 견디고 혼자 짐을 진다.' : '접는 기준은 있으니 숫자로 선을 그어 두면 된다.'}`);
     if (c.비겁 >= 3) p.push(`그리고 <b>비겁이 ${c.비겁}개</b>다. 동업은 네 팔자에 제일 나쁜 선택이여. 사람 들이지 말고 혼자 해라.`);
     else p.push(`사람을 쓸 때는 “정”이 아니라 “시스템”으로 굴려라. 감정이 섞이면 반드시 돈 문제가 된다.`);
     p.push(`지금 <b>2026 병오년 ${y26.score}점</b>, 내년 <b>2027 정미년 ${y27.score}점</b>이여. ${y26.score >= 58 ? '올해는 밀어붙일 만하다.' : '올해는 지키는 해다. 확장·차용은 피해라.'} ${y27.score >= 62 ? '내년은 잡아야 할 해 — 새 계약·점포·상품을 내년에 맞춰라.' : y27.score >= 48 ? '내년은 평년 — 기존 고객을 단단히 묶어라.' : '내년은 꺾이는 해 — 확장 금지, 기존 판만 지켜라.'}`);
@@ -138,7 +138,8 @@
     const hits = ch.years.filter(y => y.year >= 2027 && y.year <= 2032 && (TEN_GROUP[y.tenS] === starGroup || TEN_GROUP[y.tenB] === starGroup || y.hits.yuk.includes('일지') || y.hits.banhap.includes('일지')));
     if (hits.length) p.push(`인연이 들어오는 해는 <b>${hits.slice(0, 3).map(y => y.year + '년 ' + gz(y)).join(', ')}</b>이여. ${hits[0].hits.yuk.includes('일지') ? '그 해 일지에 합이 걸려 사람이 붙는다.' : '그 해 이성 별이 직접 들어온다.'}`);
     else p.push(`내년·내후년엔 이성 별이 직접 들어오진 않는다. 소개보다 일·배움 자리에서 천천히 붙는 쪽이 맞다.`);
-    p.push(`그 양반이 니 인연인지 묻기 전에 — <b>니가 그 양반한테 사람대접은 받고 사는지부터 봐.</b>`);
+    p.push(`인연운은 <b>${ch.love.score}점 · ${R.scoreBand(ch.love.score).label}</b>이여. 그 양반이 니 인연인지 묻기 전에 — <b>니가 그 양반한테 사람대접은 받고 사는지부터 봐.</b>`);
+    const gwL2 = R.gaewoon(ch); p.push(`개운 한 줄 — ${gwL2.line}`);
     return p;
   }
   function ansChild(ch) {
@@ -146,7 +147,7 @@
     const childStar = isF ? '식상' : '관성';
     const n = c[childStar];
     const p = [];
-    p.push(`네 자식 별은 <b>${isF ? '식상' : '관성'} ${n}개</b>이여. ${n >= 2 ? '인연은 깊다. 자식이 제 주관이 뚜렷하고 재주가 살아 있다.' : n === 1 ? '한 명에게 정이 다 쏠린다 — 그 한 명에게 기대가 무거워지지 않게 네 삶을 따로 가져라.' : '원국엔 자식 별이 없어 운에서 들어온다.'}`);
+    p.push(`네 자식·가족운은 <b>${ch.fam.score}점 · ${R.scoreBand(ch.fam.score).label}</b>이여. 자식 별은 <b>${isF ? '식상' : '관성'} ${n}개</b>이여. ${n >= 2 ? '인연은 깊다. 자식이 제 주관이 뚜렷하고 재주가 살아 있다.' : n === 1 ? '한 명에게 정이 다 쏠린다 — 그 한 명에게 기대가 무거워지지 않게 네 삶을 따로 가져라.' : '원국엔 자식 별이 없어 운에서 들어온다.'}`);
     if (ch.gongmang.hits.includes('시지')) p.push(`시지가 <b>공망</b>이여. 자식·노후 기대에 매달리면 허망하다. 노후 자산은 따로 챙겨 둬라.`);
     p.push(`자식 걱정을 그만큼 했으면 인제 자식도 니 걱정을 좀 해야 되는 거 아녀? 네가 편해야 자식도 편해진다.`);
     return p;
@@ -166,14 +167,15 @@
     const p = [];
     p.push(`네 사주에서 제일 얇은 기운은 <b>${weak}</b>이여. ${R.HEALTH_WEAK[weak]} ${oh[over] >= 3 ? `그리고 <b>${over}</b>가 넘쳐서 ${R.HEALTH_OVER[over]}` : ''}`);
     p.push(`${ch.gongmang.hits.length ? '공망이 걸린 자리도 함께 챙겨 봐야 한다. ' : ''}술·밤·화를 멀리하고 <b>${ch.yongsin.yong}</b> 기운이 붙는 음식·운동·시간을 가까이 해라.`);
+    const gwH = R.gaewoon(ch); p.push(`개운 한 줄 — ${gwH.line}`);
     return p;
   }
   function ansDaeun(ch) {
     const cur = ch.curDaeun, best = ch.bestDaeun, c = ch.prof.counts;
     const p = [];
-    p.push(`지금 네가 서 있는 건 <b>${cur.age}~${cur.age + 9}세 ${gz(cur)} 대운</b> — ${cur.tenS}·${cur.tenB}, ${cur.score}점이여. ${R._internal.daeunTag[cur.tenS]}.`);
+    p.push(`지금 네가 서 있는 건 <b>${cur.age}~${cur.age + 9}세 ${gz(cur)} 대운</b> — ${cur.tenS}·${cur.tenB}, <b>${cur.score}점 · ${R.scoreBand(cur.score).label}</b>(${R.scoreBand(cur.score).desc})이여. ${R._internal.daeunTag[cur.tenS]}.`);
     p.push(`${cur.score >= 70 ? '이건 잡아야 할 판이다. 벌이고 키우고 내 이름을 걸어라.' : cur.score >= 55 ? '나쁘지 않은 판이다. 큰 승부보다 내 전문성·신용을 다지는 쪽으로 써라.' : '버텨야 할 판이다. 무리한 확장·차용·투자는 금지. 몸과 기존 판만 지켜라.'} ${cur.tenS === '겁재' || cur.tenB === '겁재' || cur.tenS === '비견' ? '비겁이 들어온 대운이라 사람한테 돈이 샌다. 보증·동업·빌려주기는 절대 하지 마라.' : ''}`);
-    p.push(`평생 제일 좋은 대운은 <b>${best.age}~${best.age + 9}세(${best.year}년~) ${gz(best)}</b>, ${best.score}점이여. ${R._internal.daeunBluntLine(ch, best)}`);
+    p.push(`평생 제일 좋은 대운은 <b>${best.age}~${best.age + 9}세(${best.year}년~) ${gz(best)}</b>, ${best.score}점 · ${R.scoreBand(best.score).label}이여. ${R._internal.daeunBluntLine(ch, best)}`);
     return p;
   }
   function ansMonth(ch) {
@@ -191,8 +193,8 @@
   function ansYear(ch) {
     const y26 = ch.seun[2026], y27 = ch.seun[2027], tg = ch.tojeong;
     const p = [];
-    p.push(`<b>2026 병오년 ${y26.score}점</b> — ${R.describeSeunHook(y26, ch)}. ${y26.samjae ? `삼재(${y26.samjae.phase})가 걸려 있다. ` : ''}${y26.nine ? '아홉수 해다. 마음이 자꾸 흔들린다. ' : ''}`);
-    p.push(`<b>2027 정미년 ${y27.score}점</b> — ${R.describeSeunHook(y27, ch)}. ${y27.isGuiin ? '천을귀인이 들어온다. ' : ''}${y27.samjae ? `${y27.samjae.phase} — 삼재다. 몸과 서류를 조심해라. ` : ''}${y27.nine ? `세는나이 ${y27.age}세, 아홉수다. ` : ''}`);
+    p.push(`<b>2026 병오년 ${y26.score}점 · ${R.scoreBand(y26.score).label}</b> — ${R.describeSeunHook(y26, ch)}. ${y26.samjae ? `삼재(${y26.samjae.phase})가 걸려 있다. ` : ''}${y26.nine ? '아홉수 해다. 마음이 자꾸 흔들린다. ' : ''}`);
+    p.push(`<b>2027 정미년 ${y27.score}점 · ${R.scoreBand(y27.score).label}</b> — ${R.describeSeunHook(y27, ch)}. ${y27.isGuiin ? '천을귀인이 들어온다. ' : ''}${y27.samjae ? `${y27.samjae.phase} — 삼재다. 몸과 서류를 조심해라. ` : ''}${y27.nine ? `세는나이 ${y27.age}세, 아홉수다. ` : ''}`);
     p.push(`2027 토정비결은 <b>${tg.code}괘</b>다. ${TOJEONG_SANG[tg.sang]} ${TOJEONG_JUNG[tg.jung]} ${TOJEONG_HA[tg.ha]}`);
     return p;
   }
@@ -394,20 +396,46 @@
     return map[cat] || head + '꿈은 네 팔자 기운을 그대로 비춘다.';
   }
 
+  function dreamGood(d, ch) {
+    const map = {
+      money: '재물·돈의 꿈은 “들어올 조짐”이다. 작은 돈이라도 들어오면 그 신호를 놓치지 말고 기록해 둬라 — 기록이 다음 돈을 부른다.',
+      people: '사람이 나오는 꿈은 인연이 움직인다는 신호다. 오늘 누가 연락을 해 오면 그 사람 말을 끝까지 들어 봐라.',
+      fear: '불안한 꿈은 네가 미리 위험을 감지하는 촉이 살아 있다는 뜻이다 — 그 촉으로 한 가지만 준비해 두면 오히려 복이 된다.',
+      change: '변화 꿈은 새 판이 먼저 움직인다는 조짐이다 — 작은 것 하나만 바꿔 봐라(옷 색깔, 가는 길, 한 끼).',
+      family: '가족이 나오는 꿈은 너를 감싸는 기운이 있다는 뜻이다 — 오늘 가족에게 짧게라도 연락해 봐라.',
+      health: '몸이 나오는 꿈은 몸이 보내는 고마운 신호다 — 밥·물·잠 셋 중 하나만 오늘 챙기면 바로 나아진다.',
+      luck: '길조 꿈은 복이 들어오는 문턱이다 — 오늘 기분 좋게 웃고, 그 복을 남에게 한 번 나눠 줘라.',
+      loss: '정리하는 꿈은 안에 쌓인 것을 비우라는 뜻 — 필요 없는 물건 하나를 버리면 기운이 트인다.',
+      power: '힘을 내는 꿈은 네 승부처의 배짱이 살아 있다는 신호다 — 오늘 해야 할 일 하나를 끝까지 해내라.'
+    };
+    return map[d.cat] || '꿈은 네 안에 있는 힘을 비추는 거울이다.';
+  }
+
   function dream(ch, query) {
     const q = String(query || '').replace(/\s+/g, ' ').trim();
     const qNoSpace = q.replace(/\s+/g, '');
     if (!q) return { ok: false, title: '', html: '' };
+    const gw = R.gaewoon(ch);
     const matched = DREAMS.filter(d => d.k.some(k => qNoSpace.includes(k.replace(/\s+/g, ''))));
     if (!matched.length) {
-      const html = `<p class="fs-open">“허허, 그런 꿈은 할매 장부에 아직 없구먼.”</p><p>장부에 없어도 꿈은 다 뜻이 있다 — 꿈에서 <b>누가 나왔는지, 무엇을 했는지, 끝이 좋았는지</b>를 한두 마디만 더 적어 봐라. 예를 들어 “뱀에게 물렸다”, “돈을 줍다가 도망갔다”처럼.</p><p>${dreamLayer(ch, 'fear')}</p><p class="muted">할매의 꿈 장부는 날마다 늘어난다. 더 자세한 꿈 풀이도 곧 채워 넣을 것이다.</p>`;
+      const layer = dreamLayer(ch, 'fear');
+      const html = `<p class="fs-open">“허허, 그런 꿈은 할매 장부에 아직 없구먼.”</p><p>장부에 없어도 꿈은 다 뜻이 있다 — 꿈에서 <b>누가 나왔는지, 무엇을 했는지, 끝이 좋았는지</b>를 한두 마디만 더 적어 봐라. 예를 들어 “뱀에게 물렸다”, “돈을 줍다가 도망갔다”처럼.</p><p class="hl-good"><b>좋은 조짐 —</b> 꿈을 기억하고 있다는 건 그만큼 네 촉이 살아 있다는 뜻이다. 꿈을 적어 두는 습관만으로도 밤의 불안이 반으로 줄어든다.</p><p>${layer}</p>${R.easyBoxFor(layer, { max: 3, lead: '꿈 이야기' })}<p class="gaewoon-line"><b>오늘의 개운 한 줄 —</b> ${gw.line}</p><p class="muted">할매의 꿈 장부는 날마다 늘어난다. 더 자세한 꿈 풀이도 곧 채워 넣을 것이다.</p>`;
       return { ok: false, title: q.slice(0, 20), html };
     }
     let html = '';
     matched.slice(0, 2).forEach((d, i) => {
-      html += `<div class="dream-res ${i === 0 ? '' : 'sub'}">\n        <div class="dream-name">${i === 0 ? '꿈에 나온 것 — ' : '겹쳐 나온 것 — '}<b>${d.name}</b> <em>${CAT_LABEL[d.cat] || ''}</em></div>\n        <p><b>전통 해몽 —</b> ${d.trad}</p>\n        <p class="hit">${dreamLayer(ch, d.cat)}</p>\n        <p class="warn-t">⚠ ${d.warn}</p>\n      </div>`;
+      const layer = dreamLayer(ch, d.cat);
+      html += `<div class="dream-res ${i === 0 ? '' : 'sub'}">
+        <div class="dream-name">${i === 0 ? '꿈에 나온 것 — ' : '겹쳐 나온 것 — '}<b>${d.name}</b> <em>${CAT_LABEL[d.cat] || ''}</em></div>
+        <p><b>전통 해몽 —</b> ${d.trad}</p>
+        <p class="hl-good"><b>좋은 조짐 —</b> ${dreamGood(d, ch)}</p>
+        <p class="hit">${layer}</p>
+        <p class="warn-t">⚠ ${d.warn} 그래도 이것만 알아 두면 꿈이 겁이 아니라 안내가 된다.</p>
+        ${R.easyBoxFor(d.trad + ' ' + layer, { max: 4, lead: '꿈 이야기' })}
+        <p class="gaewoon-line"><b>오늘의 개운 한 줄 —</b> ${gw.line}</p>
+      </div>`;
     });
-    html += `<p class="muted">꿈은 밤에 네가 참아 온 것을 뒤집어 보여 주는 거울이여. 꿈이 나쁘다고 겁먹지 말고, 꿈이 좋다고 들뜨지도 마라 — 꿈보다 네가 낮에 하는 짓이 팔자를 바꾼다.<br>※ 지금은 할매의 손때 묻은 해몽 장부로 직접 본다.</p>`;
+    html += `<div class="dream-how"><b>꿈을 복으로 살려 쓰는 법 —</b> 꿈은 밤에 네가 참아 온 것을 뒤집어 보여 주는 거울이여. 꿈이 나쁘다고 겁먹지 말고, 꿈이 좋다고 들뜨지도 마라 — 꿈보다 네가 낮에 하는 짓이 팔자를 바꾼다. 오늘 한 가지: <b>${R.EL_GAEWOON[gw.primary].habit.split(',')[0]}</b>.<br>※ 지금은 할매의 손때 묻은 해몽 장부로 직접 본다.</div>`;
     return { ok: true, title: matched[0].name, html };
   }
 
@@ -480,10 +508,17 @@
       `오늘도 이 산골엔 해가 늦게 든다. 늦게 드는 해도 결국 든다 — 너도 그렇다.`,
       `아침 밥은 먹었는가. 굶고 나서는 아무 일도 안 풀린다.`
     ], seed);
+    const gwL = R.gaewoon(ch);
+    const geL = R.EL_GAEWOON[gwL.primary];
+    const todayObj = R.today(ch, now);
     const dailyBody = [
       dLead,
       `오늘은 <b>${gz({ s: dgz.s, b: dgz.b })}일</b>이여. 하늘은 ${tenS}, 땅은 ${tenB}가 들어온 날이다. ${tenS === '상관' ? '입이 먼저 나가는 날이다. 옳은 말도 오늘만큼은 반만 해라.' : tenS === '편재' || tenS === '정재' ? '돈 냄새가 나는 날이다. 굴러온 돈은 잡되, 나가는 돈은 하루 묵혀라.' : tenS === '편관' || tenS === '정관' ? '위에서 누르는 날이다. 정면으로 받아치지 말고 순서대로 하나만 해라.' : tenS === '식신' ? '배와 마음이 편한 날이다. 사람에게 잘해 준 게 그대로 돌아온다.' : tenS === '편인' || tenS === '정인' ? '생각이 깊어지는 날이다. 밤에 혼자 꼬아 생각하지 마라.' : '내 기운이 세지는 날이다. 남 눈치 보지 말고 내 일에 집중해라.'}`,
+      `무슨 소린고 하니 — 하늘의 <b>${tenS}</b>는 “${R.TEN_MEAN[tenS].split('—')[1].trim()}”이라는 뜻이고, 땅의 <b>${tenB}</b>는 “${R.TEN_MEAN[tenB].split('—')[1].trim()}”이라는 뜻이여. 오늘은 이 두 기운이 너한테 같이 들어온 날이다.`,
+      `오늘의 점수는 <b>${todayObj.score}점 · ${R.scoreBand(todayObj.score).label}</b>(${R.bandNote(todayObj.score)}) — 보통 55~65점대가 평균 기준선이여.`,
       `그리고 ${prof.strengthKey === '약' ? '네 일간이 신약하니 오늘은 무리하지 마라 — 점심은 따뜻한 걸로.' : prof.strengthKey === '강' ? '네 기운이 세니 오늘 한 번은 남에게 양보해 봐라 — 그게 복이다.' : '오늘은 균형이 잡힌 날이니 한 가지에 집중해라.'} ${c.상관 >= 1 ? '말은 짧게, 숨은 길게.' : ''}`,
+      `오늘의 당근 — ${todayObj.teaser ? '오늘은 ' + todayObj.mood + '이여. ' : ''}잘될 일은 잘된다고 믿어라. 오늘 <b>${tenS === '상관' ? '말을 반만 하는 것' : tenS === '편재' || tenS === '정재' ? '굴러온 돈을 확인하는 것' : tenS === '편관' || tenS === '정관' ? '순서대로 하나만 하는 것' : '내 일에 집중하는 것'}</b> 하나만 해내면 오늘은 이긴 날이다.`,
+      `오늘의 개운 — ${gwL.line} 밥상엔 ${geL.food.split(',')[0]} 한 가지, 옷엔 ${geL.color} 하나만 곁들여라.`,
       `할매가 오늘 한 마디만 붙인다 — <b>${pick(['“서두르지 마라. 오늘 거둘 건 오늘 다 거두지 않아도 된다.”', '“남한테 잘해 줘라. 오늘 준 만큼은 반드시 돌아온다.”', '“잘 먹고 일찍 자라. 네가 편해야 자식도 편하다.”'], seed + 3)}</b>`
     ];
 
@@ -505,6 +540,9 @@
         paras: [
           `${term.name}이 지났구나. ${TERM_LETTERS[term.name] || ''}`,
           termChartNote(ch, term.name),
+          `무슨 소린고 하니 — 절기는 해가 도는 길목에 세운 24개의 눈금이여. 지금은 ${term.name} 눈금을 지난 때이고, 계절의 기운(${TERM_EL[term.name] || '토'})이 네 사주 위에 얹혀 있는 것이다.`,
+          `이 절기의 당근 — ${termChartNote(ch, term.name).includes('용신') ? '지금 절기 기운이 네 편이니 미뤄 둔 일을 하나는 지금 꺼내라.' : '어떤 절기도 지나가고, 지나간 계절은 반드시 다음 계절을 데려온다 — 조급해할 이유가 없다.'}`,
+          `개운 한 줄 — ${gwL.line}`,
           `절기는 하늘의 시계다. 사람도 제 시계가 따로 있어서 — 하늘이 아무리 바빠도 네 씨앗은 제때에만 튼다. 조급해하지 마라.`
         ], stamp: term.name
       });
@@ -522,6 +560,9 @@
         `${s.solar.m}월 ${s.solar.d}일. ${season}의 ${dm.img}가 세상에 나온 날이여. 이 날 태어난 너를 만나기까지 할매가 오십칠 해를 공부했다.`,
         `네 일주는 <b>${gz(s.d)}</b>, 일지는 <b>${SD.getTenGod(ds, BRANCH_MAIN_STEM[s.d.b])}</b>. ${dm.inner}`,
         `${dm.rx} 한 살 더 먹는다고 팔자도 사람도 갑자기 바뀌지 않는다. 다만 한 해 동안 어디를 <b>${prof.strengthKey === '약' ? '덜 혹사' : '덜 고집'}했는지가 그 한 해를 바꾼다.`,
+        `오늘의 당근 — ${R.envyLine(ch)}`,
+        `무슨 소린고 하니 — 일주는 태어난 날의 기둥이고, 일지는 그날의 땅 글자(${SD.getTenGod(ds, BRANCH_MAIN_STEM[s.d.b])})여. 이름보다 오래 따라다니는 네 성격표이자 배우자 자리다.`,
+        `개운 한 줄 — ${gwL.line}`,
         `생일날엔 밥 한 공기만 남기지 말고 꼭 챙겨 먹어라. 내가 아는 사람 중에 생일날 굶는 사람은 운도 굶는다.${isBirthMonth ? ' 이달이다 — 미리 생일 축하한다.' : ''}`
       ], stamp: '생일'
     });
@@ -551,7 +592,9 @@
         paras: [
           `할매가 미리 말해 둔다. <b>2027 정미년</b>은 네게 ${y27.score}점짜리 해여. ${R.describeSeunHook(y27, ch)}.`,
           `${y27.hits.chung.length ? '충이 걸린 해엔 이사·계약·관계가 흔들린다. 큰 결정은 2028년으로 넘겨라.' : ''} ${y27.gongmangHit ? '공망이 들어온 해엔 기대한 수익·회수가 반도 못 온다. 투자·대출 금지.' : ''} ${y27.samjae ? `${y27.samjae.phase} — 삼재다. 몸과 서류를 조심해라.` : ''} ${y27.nine ? '아홉수 해다. 마음이 흔들리면 큰 결정을 하지 마라.' : ''}`,
-          `그래도 겁먹지 마라. 꺾이는 해는 “접으라”고 알려 주는 해다. 그 해에 지키면, 다음 해에 크게 오른다.`
+          `그래도 겁먹지 마라. 꺾이는 해는 “접으라”고 알려 주는 해다. 그 해에 지키면, 다음 해에 크게 오른다.`,
+          `그래서 이것만 피하면 훨씬 크게 먹는다 — 큰 지출·보증·차용·충동 이직만 미루고, 매달 한 번 장부를 펴서 새는 돈을 확인해라.`,
+          `개운 한 줄 — ${gwL.line}`
         ], stamp: '경고'
       });
     }

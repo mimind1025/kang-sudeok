@@ -52,7 +52,7 @@
   };
 
   const PRODUCTS = [
-    { key: 'life', name: '한 번에 다 열기 · 평생 장부 전체', price: '19,900원', desc: '평생 팔자·재물·인연·사업·궁합·대운·올해의 복 — 장부 전부 + 독대 질문 무제한 + 광고 제거', hero: true }
+    { key: 'life', name: '한 번에 다 열기 · 평생 장부 전체', price: '9,900원', desc: '평생 팔자·재물·인연·사업·궁합·대운·올해의 복 — 장부 전부 + 독대 질문 무제한 + 광고 제거', hero: true }
   ];
   const PROD_BY_KEY = {}; PRODUCTS.forEach(p => PROD_BY_KEY[p.key] = p);
 
@@ -405,6 +405,7 @@
   // ============================================================
   function renderFu() {
     const f = state.fu;
+    if (f.view === 'story') return renderStory();
     if (f.view === 'reading') return renderReading(f.menu);
     if (f.view === 'matchForm') return renderMatchForm();
     if (f.view === 'letters') return renderLetters();
@@ -413,6 +414,33 @@
     return renderBoard();
   }
   function stripHtml(h) { return String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+  // 모든 풀이 블록 공통 렌더 — 본문 아래에 「무슨 소린고 하니…」 쉬운 풀이 박스를 자동으로 붙인다
+  function blkHTML(b, badgeHTML) {
+    let extra = '';
+    if (b.easy && typeof b.easy === 'string') extra = b.easy;
+    else if (b.easy !== false && R.easyBoxFor) extra = R.easyBoxFor(b.body || '', { max: 4 });
+    return `<div class="blk"><h3 class="blk-h">${esc(b.h)}${badgeHTML || ''}</h3><div class="blk-b">${b.body}</div>${extra}</div>`;
+  }
+
+  function renderStory() {
+    state.activeReadingId = 'story';
+    let html = detailSticky({ title: '청양 강수덕은 누구인가', sub: '칠갑산 자락에서 읽어온 쉰일곱 해의 팔자', backLabel: '목록', backAction: 'story-back', seal: '德' });
+    html += R.storyHTML();
+    html += detailFoot('today');
+    return html;
+  }
+  function storyBannerHTML(compact) {
+    return `<button type="button" class="story-banner${compact ? ' compact' : ''}" data-action="open-story">
+      <img class="story-banner-img" src="sudeok-avatar.jpg" alt="강수덕 할매">
+      <span class="story-banner-main">
+        <span class="story-banner-kicker">칠갑산 자락 · 1942년생 · 명리 쉰일곱 해</span>
+        <span class="story-banner-title">청양 강수덕은 누구인가</span>
+        <span class="story-banner-sub">${compact ? '1942년 소녀 시절부터 쉰일곱 해 장부까지 — 할매 이야기' : '시외버스를 갈아타고 찾아오던 산골 할매의 이야기 — 눌러서 펼쳐 보기'}</span>
+      </span>
+      <span class="story-banner-arrow">→</span>
+    </button>`;
+  }
 
   // ---------- 소반 ----------
   function menuTeaser(id, ch) {
@@ -437,6 +465,9 @@
     const fs = R.firstSight(ch);
     let html = '';
 
+    // ==== 홈 상단 — 할매 스토리 배너 ====
+    html += storyBannerHTML(false);
+
     // ==== 할매의 첫눈 진단 (무료 맛보기) ====
     html += `<section class="card" id="first-sight">
       <div class="first-sight-head">
@@ -446,9 +477,7 @@
           <div class="fs-sub">${esc(fs.sub)} · ${esc(personLabel(p))}</div>
         </div>
       </div>`;
-    fs.blocks.forEach(b => {
-      html += `<div class="blk"><h3 class="blk-h">${esc(b.h)}</h3><div class="blk-b">${b.body}</div></div>`;
-    });
+    fs.blocks.forEach(b => { html += blkHTML(b); });
     if (!isLife()) {
       html += lockZone('life', 'board', ch);
     } else {
@@ -516,7 +545,7 @@
         <div class="lock-seal">封</div>
         <div class="lock-title">여기서부터는 할매의 장부 뒷장</div>
         <ul class="lock-list">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        <button type="button" class="btn-more" data-action="open-paywall" data-item="life">한 번에 다 열기 · 19,900원</button>
+        <button type="button" class="btn-more" data-action="open-paywall" data-item="life">한 번에 다 열기 · 9,900원</button>
         <div class="lock-price">단품 없이 딱 한 번 결제로 전부 열립니다</div>
         <div class="lock-sub">평생 팔자 · 재물 · 인연 · 사업 · 궁합 · 대운 · 올해의 복 · 독대 무제한</div>
       </div>
@@ -560,25 +589,19 @@
     if (menuId === 'lifetime') {
       // 평생 팔자 상단에 첫눈 진단을 다시 — 무료 후크
       const fs = R.firstSight(ch);
-      let fsHtml = `<div class="sec-title">할매가 첫눈에 본 기운 — 귀인과 살</div>`;
-      fs.blocks.forEach(b => {
-        fsHtml += `<div class="blk"><h3 class="blk-h">${esc(b.h)}</h3><div class="blk-b">${b.body}</div></div>`;
-      });
+      let fsHtml = `<div class="sec-title">할매가 첫눈에 본 기운 — 귀인과 살 · 당근</div>`;
+      fs.blocks.filter(b => !b.isPersona).forEach(b => { fsHtml += blkHTML(b); });
       html += fsHtml + `<div class="sec-title">평생 팔자 — 장부 본문</div>`;
     }
 
     // 무료 블록
-    r.blocks.filter(b => !b.premium).forEach(b => {
-      html += `<div class="blk"><h3 class="blk-h">${esc(b.h)}</h3><div class="blk-b">${b.body}</div></div>`;
-    });
+    r.blocks.filter(b => !b.premium).forEach(b => { html += blkHTML(b); });
     // 프리미엄 블록
     const prem = r.blocks.filter(b => b.premium);
     if (prem.length) {
       if (unlocked) {
         html += `<div class="unlocked-banner">✦ 장부 뒷장이 열려 있소 — 끝까지 읽어 봐라.</div>`;
-        prem.forEach(b => {
-          html += `<div class="blk"><h3 class="blk-h">${esc(b.h)}<span class="open-badge">열린 장부</span></h3><div class="blk-b">${b.body}</div></div>`;
-        });
+        prem.forEach(b => { html += blkHTML(b, '<span class="open-badge">열린 장부</span>'); });
       } else {
         html += lockZone(key, 'menu', ch);
       }
@@ -843,6 +866,9 @@
       </div>
     </div>`;
 
+    // 할매 이야기
+    html += storyBannerHTML(true);
+
     // 사주 장부
     html += `<div class="sec-title">나의 사주 장부 <span class="muted" style="font-size:12px;font-family:var(--sans);font-weight:400">· ${state.people.length}명</span></div>
       <div class="card" id="ledger-card">`;
@@ -907,7 +933,7 @@
       <div class="premium-card">
         <div class="pc-top">
           <span class="seal">封</span>
-          <div><div class="pc-title">청양 강수덕 평생 장부 풀이</div><div class="pc-price">한 번에 다 열기 · 19,900원</div></div>
+          <div><div class="pc-title">청양 강수덕 평생 장부 풀이</div><div class="pc-price">한 번에 다 열기 · 9,900원</div></div>
         </div>
         <p style="font-size:13px;color:var(--ink-2);line-height:1.65">할매가 오십칠 해 장부에 적어 온 것 — 네 타고난 기운(귀인·살), 평생 팔자, 재물·인연·사업·궁합·대운·올해의 복을 끝까지 펼쳐 본다.</p>
         <ul class="lock-list">${LOCK_ITEMS.life.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -968,9 +994,9 @@
   }
   function paywallHTML() {
     const hero = PROD_BY_KEY.life;
-    let h = `<div class="sheet-title">청양 강수덕 평생 장부</div>
-      <div class="sheet-sub">복잡한 단품 없이 딱 한 번, 19,900원으로 장부 전부와 독대 무제한까지 열립니다 <span class="proto-tag">프로토타입 테스트용</span></div>`;
-    h += prodCard(hero, { hero: true, btn: state.ent.life ? '평생 장부 — 이미 열려 있소' : '[테스트] 한 번에 다 열기 · 19,900원' });
+    let h = `<div class="sheet-title">한 번에 다 열기 · 9,900원</div>
+      <div class="sheet-sub">복잡한 단품 없이 딱 한 번, 9,900원으로 장부 전부와 독대 무제한까지 열립니다 <span class="proto-tag">프로토타입 테스트용</span></div>`;
+    h += prodCard(hero, { hero: true, btn: state.ent.life ? '평생 장부 — 이미 열려 있소' : '[테스트] 한 번에 다 열기 · 9,900원' });
     h += `<div class="sec-title">구매 코드 등록</div>
       <div class="code-row"><input id="code-input" type="text" maxlength="20" placeholder="예: 수덕평생 (테스트 코드)"><button type="button" class="btn-sm solid" data-action="redeem-code">등록</button></div>
       <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>
@@ -1127,6 +1153,42 @@
     if (a === 'open-menu') { openMenuById(el.dataset.id); return; }
     if (a === 'next-menu') { openMenuById(el.dataset.id); return; }
     if (a === 'rd-back') { goBoard(); return; }
+
+    // ---- 할매 스토리 ----
+    if (a === 'open-story') {
+      state.storyFrom = state.tab === 'me' ? 'me' : 'fu';
+      state.tab = 'fu';
+      state.fu = { view: 'story' };
+      state.activeReadingId = 'story';
+      state.scrollTop = true;
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (a === 'story-back') {
+      state.activeReadingId = null;
+      state.tab = state.storyFrom === 'me' ? 'me' : 'fu';
+      state.fu = { view: 'board' };
+      state.scrollTop = true;
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (a === 'story-splash-open') {
+      const box = $('#ob-story-full');
+      if (box) {
+        box.innerHTML = `<div class="story-topbar"><button type="button" class="rd-sticky-back" data-action="story-splash-close">← 첫 화면으로</button></div>` + R.storyHTML();
+        box.classList.remove('hidden');
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
+    }
+    if (a === 'story-splash-close') {
+      const box = $('#ob-story-full');
+      if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+      const f = $('#ob-form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     if (a === 'letters-back') { state.activeReadingId = 'letters'; state.fu = { view: 'letters' }; state.scrollTop = true; render(); window.scrollTo(0, 0); return; }
     if (a === 'show-summary') { openSheet({ type: 'summary', text: state.lastSummary || '' }); return; }
     if (a === 'ask-chat') {

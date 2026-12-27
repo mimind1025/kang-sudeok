@@ -613,3 +613,151 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
 .crisis-clue{font-size:13.5px;line-height:1.72;color:var(--ink-2);margin:0 0 7px;}
 .crisis-rx{font-family:var(--serif);font-size:14.5px;line-height:1.65;color:var(--walnut);border-left:3px solid var(--burgundy);padding:3px 0 3px 10px;margin:4px 0 0;}
 .crisis-card.break .crisis-rx{border-left-color:var(--olive);}
+
+/* ============================================================
+   7대 업그레이드 — 쉬운 풀이 · 점수 기준선 게이지 · 당근 · 개운법 · 스토리
+   ============================================================ */
+/* 「무슨 소린고 하니…」 쉬운 풀이 박스 */
+.easy-box{margin:8px 0 2px;padding:9px 11px 8px;border-radius:10px;background:rgba(78,89,66,.07);border:1px dashed rgba(78,89,66,.42);}
+.easy-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
+.easy-mark{font-family:var(--serif);font-size:13.5px;font-weight:700;color:var(--olive-2);letter-spacing:.03em;}
+.easy-lead{font-size:11px;color:var(--muted);}
+.easy-list{list-style:none;padding:0;margin:0;font-size:13px;line-height:1.65;color:var(--ink-2);}
+.easy-list li{margin:0 0 3px;padding-left:11px;position:relative;}
+.easy-list li::before{content:'·';position:absolute;left:1px;color:var(--olive);font-weight:900;}
+.easy-list b{color:var(--olive-2);}
+
+/* 점수 기준선 게이지 */
+.gauge{margin:8px 0 12px;padding:11px 12px 9px;border-radius:11px;border:1px solid var(--line);background:rgba(255,252,246,.62);}
+.gauge-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.gauge-num{font-family:var(--serif);font-size:27px;line-height:1;color:var(--walnut);}
+.gauge-num small{font-size:12px;color:var(--muted);margin-left:2px;}
+.gauge-band{font-family:var(--serif);font-size:14.5px;font-weight:700;color:var(--walnut);}
+.gauge-band em{font-style:normal;font-weight:400;font-size:11.5px;color:var(--muted);}
+.gauge.top .gauge-band{color:#8A6428;}
+.gauge.high .gauge-band{color:var(--olive-2);}
+.gauge.mid .gauge-band{color:var(--walnut-2);}
+.gauge.low .gauge-band{color:#8C5A2F;}
+.gauge.warn .gauge-band{color:var(--burgundy);}
+.g-grade{margin-left:auto;font-family:var(--serif);font-size:13px;font-weight:700;color:var(--burgundy);border:1px solid rgba(107,45,54,.4);border-radius:6px;padding:0 6px;line-height:1.5;white-space:nowrap;}
+.gauge-track{position:relative;height:12px;border-radius:7px;background:rgba(61,43,34,.1);margin:16px 0 2px;}
+.gauge-fill{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,#8E5A45,#6B2D36);}
+.gauge.top .gauge-fill{background:linear-gradient(90deg,#B89454,#8A6428);}
+.gauge.high .gauge-fill{background:linear-gradient(90deg,#7C8F63,#4E5942);}
+.gauge.mid .gauge-fill{background:linear-gradient(90deg,#96725A,#6B4936);}
+.gauge.low .gauge-fill{background:linear-gradient(90deg,#A9855B,#8C5A2F);}
+.gauge.warn .gauge-fill{background:linear-gradient(90deg,#8E4652,#6B2D36);}
+.gauge-zone{position:absolute;left:55%;width:10%;top:0;bottom:0;background:rgba(78,89,66,.2);border-left:1px dashed rgba(78,89,66,.55);border-right:1px dashed rgba(78,89,66,.55);}
+.gauge-base{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px solid var(--olive-2);}
+.gauge-base b{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);font-family:var(--sans);font-size:9.5px;font-weight:600;color:var(--olive-2);white-space:nowrap;}
+.gauge-scale{position:relative;height:13px;margin-top:3px;font-size:9.5px;color:var(--muted);}
+.gauge-scale span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;}
+.gauge-scale span:nth-child(1){left:0;transform:none;}
+.gauge-scale span:nth-child(2){left:40%;}
+.gauge-scale span:nth-child(3){left:55%;}
+.gauge-scale span:nth-child(4){left:70%;}
+.gauge-scale span:nth-child(5){left:80%;}
+.gauge-scale span:nth-child(6){left:100%;transform:translateX(-100%);}
+.gauge-note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:3px;}
+.gauge.compact{padding:7px 9px 6px;margin:6px 0 3px;}
+.gauge.compact .gauge-num{font-size:19px;}
+.gauge.compact .gauge-band{font-size:12px;}
+.gauge.compact .gauge-track{height:9px;margin:5px 0 2px;}
+.gauge.compact .gauge-base{top:-3px;bottom:-3px;}
+.gauge.compact .gauge-note{font-size:10.5px;margin-top:2px;}
+
+/* 한 줄 인라인 게이지 (1인/동업/조직) */
+.tri-row{flex-wrap:wrap;}
+.tri-row .igauge{position:relative;flex:1 1 60px;display:inline-block;height:9px;border-radius:6px;background:rgba(61,43,34,.1);}
+.tri-row .igauge i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#8E5A45,#6B2D36);}
+.tri-row .igauge u{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px solid var(--olive-2);text-decoration:none;}
+.tri-row .igauge.top i{background:linear-gradient(90deg,#B89454,#8A6428);}
+.tri-row .igauge.high i{background:linear-gradient(90deg,#7C8F63,#4E5942);}
+.tri-row .igauge.warn i{background:linear-gradient(90deg,#8E4652,#6B2D36);}
+.tri-row .ig-num{flex:0 0 auto;text-align:right;font-family:var(--serif);font-size:14px;}
+.tri-row .ig-band{flex:0 0 auto;font-style:normal;font-size:10.5px;color:var(--muted);}
+
+/* 확실한 당근 카드 */
+.carrot-card{margin:6px 0 4px;padding:13px 13px 11px;border-radius:13px;border:1px solid rgba(154,118,66,.5);background:linear-gradient(180deg,#FBF1D8,#F3E3BC);box-shadow:inset 0 0 0 1px rgba(255,250,235,.6),0 4px 12px rgba(154,118,66,.14);}
+.carrot-top{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;}
+.carrot-seal{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:linear-gradient(180deg,#B89454,#8A6428);color:#FBF4E2;font-family:var(--serif);font-size:17px;font-weight:700;box-shadow:inset 0 0 0 2px rgba(251,244,226,.4);}
+.carrot-kicker{font-size:11px;letter-spacing:.08em;color:#7A5A26;font-weight:600;}
+.carrot-title{font-family:var(--serif);font-size:16.5px;color:var(--walnut);line-height:1.4;}
+.carrot-list{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.7;color:var(--ink-2);}
+.carrot-list li{position:relative;padding-left:14px;margin:0 0 4px;}
+.carrot-list li::before{content:'✦';position:absolute;left:0;top:0;color:#9A7642;font-size:11px;}
+.carrot-list b{color:var(--walnut);}
+.carrot-tail{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(154,118,66,.5);font-family:var(--serif);font-size:14.5px;line-height:1.7;color:var(--walnut);}
+
+/* 개운법 — 부족한 기운 채우기 · 센 살 다루기 */
+.gw-card{margin:8px 0 10px;padding:11px 12px;border-radius:11px;border:1px solid rgba(78,89,66,.32);background:rgba(78,89,66,.06);}
+.gw-title{font-family:var(--serif);font-size:15.5px;font-weight:700;color:var(--olive-2);margin-bottom:6px;line-height:1.45;}
+.gw-title em{font-style:normal;font-size:11.5px;font-weight:400;color:var(--muted);}
+.gw-el{display:inline-block;padding:0 7px;border-radius:6px;color:#F7F2E4;font-size:13px;background:var(--olive);}
+.gw-el.el-목{background:var(--el-mok);} .gw-el.el-화{background:var(--el-hwa);} .gw-el.el-토{background:var(--el-to);} .gw-el.el-금{background:var(--el-geum);} .gw-el.el-수{background:var(--el-su);}
+.gw-list{list-style:none;margin:0;padding:0;font-size:13.5px;line-height:1.68;}
+.gw-list li{margin:0 0 3px;display:flex;gap:6px;align-items:baseline;}
+.gw-list b{flex:0 0 72px;color:var(--olive-2);font-weight:600;}
+.gw-reduce{font-size:13.5px;line-height:1.7;margin:6px 0 8px;padding:8px 10px;border-radius:9px;background:rgba(107,45,54,.06);border:1px dashed rgba(107,45,54,.35);}
+.gw-sal{margin:8px 0;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(255,252,246,.6);}
+.gw-sal-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:4px;font-size:13px;}
+.gw-sal-head b{font-family:var(--serif);color:var(--walnut);}
+.gw-sal p{font-size:13.5px;line-height:1.7;margin:0;}
+.gw-teaser{margin:4px 0;padding:10px 11px;border-radius:10px;border:1px solid rgba(78,89,66,.3);background:rgba(78,89,66,.06);}
+.gw-teaser-row{font-size:13.5px;line-height:1.65;margin-bottom:6px;}
+.gw-tag{display:inline-block;margin-right:6px;padding:0 6px;border-radius:4px;background:var(--olive-2);color:#F3EFE2;font-size:11px;font-weight:600;vertical-align:1px;}
+.gaewoon-line{font-family:var(--serif);font-size:14.5px;line-height:1.7;color:var(--walnut);margin:6px 0 8px;padding:8px 10px;border-left:3px solid var(--olive);background:rgba(78,89,66,.07);border-radius:0 8px 8px 0;}
+
+/* 스토리 배너 · 「청양 강수덕은 누구인가」 */
+.story-banner{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 12px;margin-bottom:12px;border-radius:14px;border:1px solid var(--line-2);background:linear-gradient(180deg,#F8F1E2,#EFE3CC);box-shadow:0 4px 12px rgba(48,30,16,.08);min-height:60px;}
+.story-banner:active{background:#EFE4D0;}
+.story-banner-img{flex:0 0 auto;width:48px;height:48px;border-radius:50%;object-fit:cover;border:1.5px solid var(--walnut-2);}
+.story-banner-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.story-banner-kicker{font-size:10.5px;color:var(--burgundy);font-weight:600;letter-spacing:.03em;}
+.story-banner-title{font-family:var(--serif);font-size:17px;color:var(--walnut);font-weight:700;line-height:1.35;}
+.story-banner-sub{font-size:12px;color:var(--muted);line-height:1.45;}
+.story-banner-arrow{flex:0 0 auto;font-family:var(--serif);font-size:18px;color:var(--burgundy);}
+.story-banner.compact{margin-top:2px;background:linear-gradient(180deg,#FAF4E7,#F2E8D4);}
+.story-page{padding-top:4px;}
+.story-topbar{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:5;display:flex;margin-bottom:10px;}
+.story-hero{padding:16px 14px 14px;border-radius:14px;border:1px solid var(--line-2);background:linear-gradient(180deg,#F8F1E2,#EADCC2);margin-bottom:12px;text-align:center;}
+.story-kicker{font-size:11px;letter-spacing:.1em;color:var(--burgundy);font-weight:600;}
+.story-title{font-family:var(--serif);font-size:24px;color:var(--walnut);letter-spacing:.06em;margin:4px 0 2px;line-height:1.3;}
+.story-sub{font-size:12px;color:var(--muted);}
+.story-quote{font-family:var(--serif);font-size:16.5px;line-height:1.75;color:var(--walnut);margin:10px 0 6px;}
+.story-hero .story-quote{margin-bottom:0;}
+.story-body{font-size:15px;line-height:1.85;}
+.story-body p{margin:0 0 11px;}
+.story-h{font-family:var(--serif);font-size:17px;color:var(--walnut);margin:20px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line-2);}
+.story-body .story-quote{border-left:3px solid var(--burgundy);padding:3px 0 3px 11px;}
+
+/* 온보딩 스토리 접기 */
+.ob-story{margin:0 0 16px;border:1px solid var(--line-2);border-radius:12px;background:rgba(252,248,240,.7);overflow:hidden;}
+.ob-story summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:10px 13px;cursor:pointer;}
+.ob-story summary::-webkit-details-marker{display:none;}
+.ob-story-sum-main{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--walnut);letter-spacing:.02em;}
+.ob-story-sum-sub{font-size:11px;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:1px 8px;white-space:nowrap;}
+.ob-story[open] .ob-story-sum-sub{background:var(--walnut);color:#F4EBDC;border-color:var(--walnut);}
+.ob-story-body{padding:2px 13px 12px;font-size:13.5px;line-height:1.8;color:var(--ink-2);border-top:1px dashed var(--line);}
+.ob-story-body p{margin:8px 0 0;}
+.ob-story-more{width:100%;min-height:44px;margin-top:10px;border-radius:10px;border:1px solid #5E2530;background:linear-gradient(180deg,#7B3541,#5E2530);color:#FBF5EA;font-family:var(--serif);font-size:14px;}
+
+/* 내 팔자 유형 — MBTI식 12종 배지 카드 */
+.persona-card{margin:6px 0 12px;padding:15px 14px 13px;border-radius:15px;border:1.5px solid #7A5A2C;background:linear-gradient(160deg,#4A2F2A 0%,#3D2B22 55%,#2E3A26 100%);color:#F7F0E2;box-shadow:0 10px 24px rgba(48,30,16,.28),inset 0 0 0 1px rgba(247,240,226,.14);position:relative;overflow:hidden;}
+.persona-card::after{content:'';position:absolute;inset:5px;border:1px solid rgba(247,240,226,.16);border-radius:10px;pointer-events:none;}
+.persona-kicker{font-family:var(--serif);font-size:11.5px;letter-spacing:.16em;color:#E2C286;text-align:center;position:relative;z-index:1;}
+.persona-main{display:flex;align-items:center;gap:12px;margin:10px 0 8px;position:relative;z-index:1;}
+.persona-stamp{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:12px;background:linear-gradient(180deg,#C9A15D,#9A7434);color:#2E2118;font-family:var(--serif);font-size:28px;font-weight:800;box-shadow:inset 0 0 0 2px rgba(46,33,24,.25),0 4px 12px rgba(0,0,0,.3);}
+.persona-name-wrap{flex:1;min-width:0;}
+.persona-name{font-family:var(--serif);font-size:24px;font-weight:800;line-height:1.25;letter-spacing:.02em;color:#FBF3E0;text-shadow:0 2px 6px rgba(0,0,0,.3);}
+.persona-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;}
+.persona-tags span{font-size:11.5px;font-weight:600;color:#F1DCB0;background:rgba(226,194,134,.14);border:1px solid rgba(226,194,134,.4);border-radius:999px;padding:1px 8px;letter-spacing:.01em;}
+.persona-sum{font-family:var(--serif);font-size:15.5px;line-height:1.7;color:#F5EBD8;margin:2px 0 8px;position:relative;z-index:1;}
+.persona-stage{font-size:13px;line-height:1.6;color:#EFE3CB;margin:0 0 6px;position:relative;z-index:1;}
+.persona-stage b{display:inline-block;margin-right:6px;padding:0 6px;border-radius:4px;background:#C9A15D;color:#2E2118;font-size:11px;font-weight:700;vertical-align:1px;}
+.persona-why{font-size:11.5px;line-height:1.6;color:rgba(245,235,216,.78);margin:0;padding-top:7px;border-top:1px dashed rgba(247,240,226,.22);position:relative;z-index:1;}
+.persona-why b{color:#F1DCB0;}
+
+/* 꿈풀이 하단 안내 */
+.dream-how{font-size:13px;line-height:1.7;color:var(--ink-2);margin-top:12px;padding:10px 11px;border-radius:10px;background:rgba(78,89,66,.07);border:1px dashed rgba(78,89,66,.4);}
+.dream-how b{color:var(--olive-2);}

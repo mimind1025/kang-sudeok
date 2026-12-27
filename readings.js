@@ -200,7 +200,7 @@
     return h;
   }
   function scoreMeter(score, grade) {
-    return `<div class="scorebox"><div class="scorenum">${score}<small>점</small></div><div class="scorebar">${meter(score)}</div><div class="scoregrade">등급 <b>${grade || ''}</b></div></div>`;
+    return gaugeHTML(score, { grade: grade || '', note: grade ? `등급 ${grade} — 이 점수가 평균 기준선에서 어디쯤인지 보면 된다.` : '' });
   }
   function rowsHas(rows, kw) { return rows.some(r => r.why.includes(kw)); }
   function deltaOf(rows, kw) { const r = rows.find(x => x.why.includes(kw)); return r ? r.delta : 0; }
@@ -263,10 +263,14 @@
     const cliff = `지금 <b>2026 병오년</b>은 ${y26desc}.<br>그리고 내년 <b>2027 정미년</b>은 ${y27desc}.<br><span class="fs-cliff">특히 <b>${badMonth27.label}</b>, 그 달에 네 기둥의 <b>${badMonth27.hit}</b> — 이 자리가 정면으로 흔들린다.</span> 그 달에 무슨 일이 벌어지는지 — 할매가 장부에 다 적어 놨다.`;
 
     const fsBlocks = [
-      { h: '① 눈을 보니 — 겉과 속이 이렇게 다르다', body: dual },
-      { h: '② 돈 — 어디서 모이고 어디로 새냐', body: `<p class="fs-p">${moneyLine}</p>` },
-      { h: '③ 사람 — 네가 데이는 이유', body: `<p class="fs-p">${loveLine}</p>` },
-      { h: '④ 2026~2027 — 네 자리를 흔드는 때', body: `<p class="fs-p">${cliff}</p>`, cliff: true }
+      { h: '① 눈을 보니 — 겉과 속이 이렇게 다르다', body: dual,
+        easy: easyBoxHTML([{ n: '겉과 속', t: '사람은 밖으로 보이는 얼굴과 안에서 애쓰는 얼굴이 달라. 겉이 이렇다고 속도 그렇다는 소리가 아니다.' }, { n: dm.title.split('·')[0].trim(), t: '태어난 날 하늘 글자(일간)의 성격표 — ' + dm.img + ' 같은 결이라는 뜻.' }].concat(easyItemsFor(dual, 2))) },
+      { h: '② 돈 — 어디서 모이고 어디로 새냐', body: `<p class="fs-p">${moneyLine}</p>` + gaugeHTML(ch.money.score, { grade: ch.money.grade, note: '돈그릇 점수가 평균 기준선(55~65점대)에서 어디쯤인지 보면 된다.' }),
+        easy: easyBoxFor(moneyLine, { max: 3, lead: '돈 이야기' }) },
+      { h: '③ 사람 — 네가 데이는 이유', body: `<p class="fs-p">${loveLine}</p>` + gaugeHTML(ch.love.score, { note: '인연운 점수가 평균 기준선에서 어디쯤인지 보면 된다.' }),
+        easy: easyBoxFor(loveLine, { max: 3, lead: '인연 이야기' }) },
+      { h: '④ 2026~2027 — 네 자리를 흔드는 때', body: `<p class="fs-p">${cliff}</p>`, cliff: true,
+        easy: easyBoxFor(cliff, { max: 3, lead: '해·달 이야기' }) }
     ];
     const chHook = crisisHookBlock(ch);
     if (chHook) fsBlocks.push(chHook);
@@ -443,15 +447,32 @@
 
     const summary = `[${y}년 ${m}월 ${dd}일 ${dow}요일 · ${gz({ s: tS, b: tB })}일] ${tenS}·${tenB} · ${sc}점 (${mood})`;
 
+    // ── 7대 업그레이드: 당근 · 개운법 · 하루 예시
+    const gw = gaewoon(ch);
+    const ge = EL_GAEWOON[gw.primary];
+    const todayCarrot = carrotCard(ch, { kicker: '오늘의 당근', headline: `${m}월 ${dd}일 — 오늘 확실히 챙길 복`, items: [
+      { t: '오늘 들어온 기운', b: `하늘 ${tenS} · 땅 ${tenB} — ${td.good} 쪽에서 복이 들어온다.` },
+      isGuiin ? { t: '천을귀인', b: '막혀 있던 일에 누가 손을 내민다 — 부탁할 게 있으면 오늘 꺼내라.' } : null,
+      yuk.length ? { t: '합이 걸린 날', b: '사람이 붙고 일이 붙는다 — 먼저 손 내밀면 크게 돌아온다.' } : null,
+      elToday === ch.yongsin.yong ? { t: `용신 ${ch.yongsin.yong}의 날`, b: '네가 쓸 기운이 오늘 들어왔다 — 미뤄 둔 일 하나는 오늘 질러라.' } : null,
+      { t: '오늘의 개운', b: `${ge.color} 색 소품 하나, ${ge.dir} 쪽 자리, 숫자 ${ge.num} — ${ge.habit.split(',')[0]}.` }
+    ].filter(Boolean), tail: `할매가 오늘 주는 당근 — 잘될 일은 잘된다고 믿어라. <b>${td.good}</b> 하나만 제대로 해내면 오늘은 이긴 날이여.` });
+    const todayGaewoon = `<div class="gw-card"><div class="gw-title"><span class="gw-el el-${gw.primary}">${gw.primary}</span> ${ge.name} 기운 — 오늘의 밥상·습관</div><ul class="gw-list"><li><b>오늘 한 잔</b> ${ge.food.split(',').slice(0, 2).join(', ')}</li><li><b>오늘 한 가지</b> ${ge.habit}</li><li><b>오늘 입을 색</b> ${ge.color}</li><li><b>오늘 들를 곳</b> ${ge.dir} 방향 · ${ge.hobby.split(',')[0]}</li></ul></div><p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p>`;
+    const dayFlow = `<ul><li><b>아침 —</b> ${HOUR_GOOD[luckyEl]}에 중요한 연락·약속을 잡아라. “${tenS === '상관' ? '오늘은 옳은 말도 반만.' : '천천히, 하나씩.'}” 하고 시작하면 하루가 쉬워진다.</li><li><b>낮 —</b> ${td.good} 하나에만 집중. 눈에 보이는 굴러온 돈·호의는 조건부터 확인해라.</li><li><b>저녁 —</b> ${td.bad}는 오늘 하지 말고 내일로. 잠들기 전 걱정 세 줄을 종이에 적어 내려놓고 불을 꺼라.</li></ul>`;
+
     return {
       no: 1, seal: '一', id: 'today', title: '할매가 봐주는 오늘의 운세',
       sub: `${y}년 ${m}월 ${dd}일 (${dow}) · ${gz(SD.getYearGanzhi(y))}년 ${gz(mgz)}월 ${gz({ s: tS, b: tB })}일`,
       teaser: `${mood} (${sc}점) — ${lead.replace(/<[^>]+>/g, '').slice(0, 46)}…`,
       lead, score: sc, mood,
       blocks: [
+        { h: '오늘의 운세 — 몇 점인고 하니', body: gaugeHTML(sc, { grade: mood, note: `오늘 흐름을 점수로 본 것 — 기준선은 보통 55~65점대.` }), easy: false },
+        { h: '⓪ 오늘의 당근 — 확실히 챙길 복', body: todayCarrot, easy: false },
         { h: '오늘의 기운', body: b1 },
-        { h: '오늘 조심할 것', body: b2 },
-        { h: '오늘 써먹을 것', body: b3 }
+        { h: '오늘 조심할 것 — 이것만 피하면 크게 먹는다', body: b2 + `<p class="hl-good"><b>그래도 —</b> 조심할 것 하나만 피하면 오늘의 복은 그대로 들어온다. ${td.good}에 힘을 실어라.</p>` },
+        { h: '오늘 써먹을 것', body: b3 },
+        { h: '오늘 하루는 이렇게 흘러간다 — 아침·낮·저녁', body: dayFlow },
+        { h: '오늘의 밥상과 개운 한 줄 — 부족한 기운 채우기', body: todayGaewoon, easy: false }
       ],
       rx, summary
     };
@@ -564,11 +585,17 @@
 
     // ---- 황금기
     const bd = ch.bestDaeun;
-    const goldText = `<p>평생을 통틀어 운이 제일 열리는 10년은 <b>${bd.age}~${bd.age + 9}세(${bd.year}년 무렵 시작) ${gz(bd)} 대운</b>, 점수 <b>${bd.score}점</b>이다. ${daeunBluntLine(ch, bd)}</p>
-      <p>지금 현재 대운은 <b>${ch.curDaeun.age}~${ch.curDaeun.age + 9}세 ${gz(ch.curDaeun)} (${ch.curDaeun.tenS}/${ch.curDaeun.tenB}, ${ch.curDaeun.score}점)</b> — ${ch.curDaeun.score >= 60 ? '나쁘지 않은 판이니 여기서 실력을 쌓아라.' : '버티는 판이니 무리한 확장은 접어라.'}</p>`;
+    const goldText = `<p>평생을 통틀어 운이 제일 열리는 10년은 <b>${bd.age}~${bd.age + 9}세(${bd.year}년 무렵 시작) ${gz(bd)} 대운</b>이다. ${daeunBluntLine(ch, bd)}</p>
+      ${gaugeHTML(bd.score, { note: `평생 대운 중 제일 좋은 ${bd.age}~${bd.age + 9}세 ${gz(bd)} 대운 점수.` })}
+      <p>지금 현재 대운은 <b>${ch.curDaeun.age}~${ch.curDaeun.age + 9}세 ${gz(ch.curDaeun)} (${ch.curDaeun.tenS}/${ch.curDaeun.tenB})</b> — ${ch.curDaeun.score >= 60 ? '나쁘지 않은 판이니 여기서 실력을 쌓아라.' : '버티는 판이니 무리한 확장은 접어라.'}</p>
+      ${gaugeHTML(ch.curDaeun.score, { note: `지금 서 있는 ${ch.curDaeun.age}~${ch.curDaeun.age + 9}세 대운 점수.` })}`;
 
     // ---- 평생 총평 (premium)
-    const finale = `<p>${finaleBlunt(ch)}</p>`;
+    const finale = `<p>${finaleBlunt(ch)}</p><p class="hit">${envyLine(ch)}</p>`;
+
+    // ---- 당근 · 개운법 (7대 업그레이드)
+    const gw = gaewoon(ch);
+    const carrotLt = carrotCard(ch, { items: chartStrengths(ch, 6), tail: envyLine(ch) });
 
     // ---- 기운이 부딪칠 때(충돌 조합) · 인생의 큰 고비
     const comboAll = allCombos(ch).slice(0, 6);
@@ -585,7 +612,9 @@
       teaser: `${dm.title} · ${prof.strength} · 용신 ${ys.yong}`,
       lead,
       blocks: [
-        { h: '사주 원국표', body: pillarBoard(ch), raw: true },
+        { h: '내 팔자 유형 — 할매가 붙여 준 이름', body: personaCardHTML(ch), easy: false, isPersona: true },
+        { h: '⓪ 먼저 당근 — 타고난 복과 강점', body: carrotLt, easy: false },
+        { h: '사주 원국표', body: pillarBoard(ch), raw: true, easy: false },
         { h: '할매의 첫눈 — 한 줄 총평', body: coreOne },
         { h: '오행 분포 — 넘치는 것과 빈 것', body: ohBars(ch) + ohText },
         { h: '십성 분포와 궁성 — 어느 자리에 누가 앉았나', body: tenBars(ch) + tenText },
@@ -599,6 +628,8 @@
         { h: '성격의 명암 — 밝은 면과 어두운 면', body: charText, premium: true },
         { h: '평생 건강 — 먼저 무너지는 자리', body: healthText, premium: true },
         { h: '인생의 황금기 — 10년 대운', body: goldText, premium: true },
+        { h: '부족한 기운 채우는 비결 — 생활 개운법', body: gw.elHtml, premium: true },
+        { h: '센 살 이겨내는 팁 — 복으로 돌려 쓰는 법', body: gw.salHtml, premium: true },
         { h: '할매의 평생 총평', body: finale, premium: true }
       ],
       rx: dm.rx,
@@ -1055,6 +1086,11 @@
     const pickList = (filtered.length ? filtered : list).slice(0, limit || 2);
     return { list: pickList, html: combosHTML(pickList) };
   }
+  function easyCombo(c, lead) {
+    const src = [c.name, c.symptom, c.good, c.warn, c.rx].join(' ');
+    const plain = { n: '한마디로', t: (String(c.name || '').split('—')[0]).trim() + (c.tag ? ' (' + c.tag + ')' : '') + ' 이야기 — ' + c.rx };
+    return easyBoxHTML([plain].concat(easyItemsFor(src, 3)), lead || '');
+  }
   function combosHTML(list, opts) {
     opts = opts || {};
     if (!list || !list.length) return '';
@@ -1062,10 +1098,11 @@
       <article class="clash-card">
         <div class="clash-head"><span class="clash-no">${opts.startNo ? opts.startNo + i : i + 1}</span><h4>${esc(c.name)}</h4></div>
         <div class="clash-ev">${(c.evidence || []).map(e => `<span class="clash-chip">${esc(e)}</span>`).join('')}</div>
+        <p class="clash-p"><span class="clash-lab good">먼저 좋은 점 · 이렇게 살려 써라</span>${c.good}</p>
         <p class="clash-p"><span class="clash-lab bad">현실 증상</span>${c.symptom}</p>
-        ${opts.compact ? '' : `<p class="clash-p"><span class="clash-lab good">좋은 말 · 살려 쓰는 법</span>${c.good}</p>`}
-        <p class="clash-p"><span class="clash-lab bad">뼈 때리는 경고</span>${c.warn}</p>
+        ${opts.compact ? '' : `<p class="clash-p"><span class="clash-lab bad">조심할 점 · 이것만 피하면 훨씬 크게 먹는다</span>${c.warn}</p>`}
         <p class="clash-rx"><b>할매 한 줄 —</b> ${c.rx}</p>
+        ${easyCombo(c)}
       </article>`).join('') + `</div>`;
   }
 
@@ -1271,7 +1308,8 @@
       <h4 class="crisis-title">${esc(c.name)}</h4>
       <p class="crisis-sym">${c.symptom}</p>
       ${c.clue ? `<p class="crisis-clue">${c.clue}</p>` : ''}
-      <p class="crisis-rx"><b>할매 처방 —</b> ${c.rx}</p>
+      <p class="crisis-rx"><b>할매 처방 —</b> ${c.rx} <span class="hl-good">이것만 피하면 훨씬 크게 먹는다.</span></p>
+      ${easyBoxHTML([{ n: '한마디로', t: ev.status === 'past' ? '그때 그 10년 판이 지나가며 이런 일이 있었다는 이야기.' : '앞으로 그 10년 판이 들어오면 이런 일이 생길 수 있다는 미리보기.' }].concat(easyItemsFor(c.symptom + ' ' + (c.clue || '') + ' ' + c.rx, 3)))}
     </article>`;
   }
   function renderBreakCard(ev, ch) {
@@ -1282,6 +1320,7 @@
       <h4 class="crisis-title">${esc(c.name)}</h4>
       <p class="crisis-sym">${c.symptom}</p>
       <p class="crisis-rx"><b>할매 처방 —</b> ${c.rx}</p>
+      ${easyBoxHTML([{ n: '한마디로', t: '네가 제일 쓸 기운(용신)을 싣고 오는 10년 판 — 막힌 물꼬가 트이고 사람과 돈이 붙는 때.' }].concat(easyItemsFor(c.symptom, 2)))}
     </article>`;
   }
   function plainClip(html, maxLen) {
@@ -1306,19 +1345,22 @@
     const body = `<p class="fs-open">${open}</p>
       <p class="fs-p">그중에 할매 눈에 딱 걸리는 판이 하나 있네 — <b>${whenTxt}</b>, <b>${esc(cp.name)}</b>.</p>
       <p class="fs-p hit">${cp.symptom}</p>
-      <p class="fs-p">${ev.status === 'past' ? '그 판을 어떻게 버텨 냈는지가 지금의 너를 만들었어.' : '이 판이 오기 전에 미리 알아 두면 피해 갈 것도 있다.'} 나머지 고비가 몇 개 더 걸리고, 앞으로 어느 판에 뚫리고 어느 판에 조심해야 하는지 — 할매가 장부 뒷장에 다 적어 놨다.</p>`;
-    return { h: '⑤ 할매 눈에 걸린 인생의 큰 고비 — 한 조각', body };
+      <p class="fs-p">${ev.status === 'past' ? '그 판을 어떻게 버텨 냈는지가 지금의 너를 만들었어.' : '이 판이 오기 전에 미리 알아 두면 피해 갈 것도 있다.'} 나머지 고비가 몇 개 더 걸리고, 앞으로 어느 판에 뚫리고 어느 판에 조심해야 하는지 — 할매가 장부 뒷장에 다 적어 놨다.</p>
+      <p class="fs-p"><b class="hl-good">그래도 걱정 말어라 —</b> 이 판만 미리 알아 두면 피해 갈 것도 있고, 지나간 판이라면 네가 얼마나 버텨 냈는지를 먼저 알아 줘라. 그래서 이것만 피하면 훨씬 크게 먹는다.</p>`;
+    return { h: '⑤ 할매 눈에 걸린 인생의 큰 고비 — 한 조각', body,
+      easy: easyBoxHTML([{ n: '한마디로', t: '대운(10년 판)이 네 기둥의 한 자리와 부딪쳐서 삶의 판이 흔들리는 때를 말한다 — 그 판을 미리 알고 피하면 훨씬 덜 아프다.' }].concat(easyItemsFor(cp.symptom + ' ' + cp.rx, 2)), '') };
   }
   function comboHookBlock(ch) {
     const list = allCombos(ch);
     if (!list.length) return null;
     const top = list[0];
     const body = `<p class="fs-p">네 원국에서 제일 세게 부딪치는 기운 하나만 콕 집어 보자면 — <b>${esc(top.name)}</b>이여.</p>
-      <p class="fs-p hit">${top.symptom}</p>
-      <p class="fs-p"><b class="warn-t">⚠ ${top.warn}</b></p>
+      <p class="fs-p">${top.symptom}</p>
+      <p class="fs-p"><b class="hl-good">먼저 좋은 점 —</b> ${top.good}</p>
+      <p class="fs-p"><b class="warn-t">조심할 점 — ${top.warn}</b> 그래도 이것만 피하면 훨씬 크게 먹는다.</p>
       <p class="fs-rx"><b>할매 한 줄 —</b> ${top.rx}</p>
       <p class="fs-p muted">이 판에서 부딪치는 조합이 몇 개 더 있는디, 그건 장부 뒷장에 하나하나 풀어 놨다.</p>`;
-    return { h: '⑥ 기운이 부딪칠 때 — 제일 센 충돌 하나', body };
+    return { h: '⑥ 기운이 부딪칠 때 — 제일 센 충돌 하나', body, easy: easyCombo(top) };
   }
 
   // 평생 팔자용 — 지나온 고비 / 앞으로 올 고비와 뚫리는 판
@@ -1358,9 +1400,10 @@
     [[na, aTop], [nb, bTop]].forEach(([who, c]) => {
       if (!c) return;
       html += `<article class="clash-card"><div class="clash-head"><span class="clash-no">${esc(who.slice(0, 1))}</span><h4>${esc(who)} — ${esc(c.name)}</h4></div>
+        <p class="clash-p"><span class="clash-lab good">먼저 좋은 점 · 이렇게 살려 써라</span>${c.good}</p>
         <p class="clash-p"><span class="clash-lab bad">현실 증상</span>${c.symptom}</p>
-        <p class="clash-p"><span class="clash-lab bad">뼈 때리는 경고</span>${c.warn}</p>
-        <p class="clash-rx"><b>할매 한 줄 —</b> ${c.rx}</p></article>`;
+        <p class="clash-p"><span class="clash-lab bad">조심할 점 · 이것만 피하면 훨씬 크게 먹는다</span>${c.warn}</p>
+        <p class="clash-rx"><b>할매 한 줄 —</b> ${c.rx}</p>${easyCombo(c)}</article>`;
     });
     html += `</div>`;
     const A = cha.saju, B = chb.saju;
@@ -1425,8 +1468,22 @@
       parts.push(`<p>네 기둥엔 돕는 귀인이 안 보인다. <b>귀인 없이 혼자 버틴 사주</b>여. 그래서 남한테 기대질 못하고 부탁 한 번 제대로 못 해 봤다. 살이 흔들릴 때마다 잡아 줄 사람도 없어서, 네가 제 살을 제 손으로 눌러 왔을 것이다.</p>`);
     }
     parts.push(`<p class="fs-hook">이 살과 귀인이 <b>어느 해에 깨어나고 어느 달에 네 자리를 치는지</b> — 할매가 장부에 다 적어 놨다. 아래부터 천천히 읽어 봐라.</p>`);
-    const forceBlock = { h: '할매가 첫눈에 본 기운 — 귀인과 살', body: parts.join(''), raw: true };
-    return { ...body, blocks: [forceBlock].concat(body.blocks) };
+    const forceBlock = { h: '할매가 첫눈에 본 기운 — 귀인과 살', body: parts.join(''), raw: true,
+      easy: easyBoxHTML([{ n: '귀인·살', t: '귀인은 “막힐 때 손 잡아 주는 복”, 살(煞)은 “사람을 흔드는 센 기운”이야. 살이 있어도 귀인이 같이 있으면 그 살을 이겨 내는 판이 된다.' }].concat(easyItemsFor(parts.join(' '), 4))) };
+    const s0 = ch.saju, c0 = ch.prof.counts, ys0 = ch.yongsin, dm0 = DM[s0.d.s];
+    const carrotItems = [{ t: '타고난 무기', b: dm0.weapon + ' — ' + dm0.title.split('·')[0].trim() + '의 결.' }];
+    if (topGui && GUIIN_STORY[topGui.name]) carrotItems.push({ t: topGui.name, b: GUIIN_STORY[topGui.name].short });
+    const picks = [['식상', '입과 손의 재주'], ['재성', '돈 냄새 맡는 눈'], ['인성', '배움의 복'], ['관성', '맡기면 해내는 책임감'], ['비겁', '굽실거리지 않는 독립심']].filter(x => c0[x[0]] >= 1).sort((a, b) => c0[b[0]] - c0[a[0]]);
+    if (picks.length) carrotItems.push({ t: picks[0][1] + ' (' + picks[0][0] + ' ' + c0[picks[0][0]] + ')', b: '이 기운이 네 팔자에서 가장 세게 깔린 타고난 재산이다.' });
+    if (topSal && SAL_GAEWOON[topSal.name] && ['도화살', '홍염살', '역마살', '화개살', '괴강살', '양인살', '백호대살'].includes(topSal.name)) carrotItems.push({ t: topSal.name + '의 복', b: SAL_GAEWOON[topSal.name].tip.split('.')[0] + '.' });
+    carrotItems.push({ t: '쓸 기운 ' + ys0.yong, b: ys0.yong + ' 기운이 들어오는 해·사람·옷 색·방향이 네 편에 선다.' });
+    const personaBlock = { h: '내 팔자 유형 — 할매가 붙여 준 이름', body: personaCardHTML(ch), easy: false, isPersona: true };
+    const carrotBlock = { h: '⓪ 먼저 당근 — 할매가 네 팔자에서 제일 부러운 것', body: carrotCard(ch, { items: carrotItems.slice(0, 5), tail: envyLine(ch) }), easy: false };
+    const gw = gaewoon(ch);
+    const gwBlock = { h: '⑦ 오늘부터 해볼 개운 한 가지 — 부족한 기운 채우기 & 센 살 다루기', body: gw.teaserHtml, easy: false };
+    const blocks = [personaBlock, carrotBlock, forceBlock].concat(body.blocks);
+    blocks.push(gwBlock);
+    return { ...body, persona: personaType(ch), blocks: blocks };
   }
 
   // ---------- 십성 위치 찾기 ----------
@@ -1559,14 +1616,35 @@
     </ol>`;
 
     const summary = `[청양 강수덕 · 올해 들어오는 복] 2026 ${y26.score}점 · 2027 ${y27.score}점 · 토정비결 ${tg.code}괘 · 조심할 달 ${ws27.label}`;
+
+    // ── 7대 업그레이드: 점수 판 · 당근 · 실생활 예시 · 개운 한 줄
+    const gw = gaewoon(ch);
+    const ge = EL_GAEWOON[gw.primary];
+    const scoreBoard = `<p>2026·2027 두 해를 평균 기준선(보통 55~65점대) 위에 올려 보면 —</p>${gaugeHTML(y26.score, { grade: '2026 병오', note: '2026 병오년 — 지금 이 전환기의 해.' })}${gaugeHTML(y27.score, { grade: '2027 정미', note: '2027 정미년 — 내년, 들어오는 복의 해.' })}`;
+    const yItems = [];
+    if (y26.isGuiin) yItems.push({ t: '2026 천을귀인', b: '올해 막힌 일에 누가 손을 내밀어 준다 — 부탁할 게 있으면 올해 안에.' });
+    if (y27.isGuiin) yItems.push({ t: '2027 천을귀인', b: '내년에 큰 흉을 피해 가는 귀인이 들어온다 — 어려우면 부탁해라.' });
+    if (y26.elS === ch.yongsin.yong || y26.elB === ch.yongsin.yong) yItems.push({ t: '2026 용신의 해', b: `${ch.yongsin.yong} 기운이 올해 들어와 있다 — 미뤄 둔 일 하나는 올해 안에 잡아라.` });
+    if (y27.elS === ch.yongsin.yong || y27.elB === ch.yongsin.yong) yItems.push({ t: '2027 용신의 해', b: `${ch.yongsin.yong} 기운이 내년에 들어온다 — 기회가 오면 겁내지 말고 잡아라.` });
+    if (y27.hits.yuk.includes('일지') || y27.hits.banhap.includes('일지')) yItems.push({ t: '2027 사람이 붙는 해', b: '일지에 합이 걸린다 — 인연·동료·손님이 들어오니 문을 열어 둬라.' });
+    if (goods.length) yItems.push({ t: `잡을 달 — 음력 ${goods[0].mo.m}월`, b: `${monthStartSolar(2027, goods[0].mo.m)} 무렵부터 ${goods[0].ten} 기운이 들어와 계약·매출·좋은 소식이 붙는다.` });
+    yItems.push({ t: `쓸 기운 ${gw.primary}`, b: `${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num} — ${ge.habit.split(',')[0]}.` });
+    const carrotYear = carrotCard(ch, { kicker: '올해·내년의 당근', headline: `${y26.score >= y27.score ? '2026~2027' : '2027 정미년'} — 확실히 들어오는 복`, items: yItems.slice(0, 5), tail: `당근은 <b>${y27.score >= 58 ? '내년에 크게' : '지금 기존 판을 단단히 지키는 것'}</b>이다. 쓴소리는 조심할 것을 피하라는 뜻이지, 너를 부정하는 말이 아니다.` });
+    const examples = `<ul><li><b>이직·이사·계약을 앞뒀다면 —</b> ${y27.score >= 62 ? '2027년에 맞춰라. 그전에는 몸과 서류(자격·계약서)를 다져 둬라.' : y27.score >= 48 ? '무리하게 밀지 말고, 2027년 평달에 조건을 정리해 잡아라.' : '큰 계약·이사는 2028년으로 넘겨라. 지금은 기존 판을 지키는 게 이긴 이상다.'}</li><li><b>돈을 굴릴 일이 생기면 —</b> ${y27.gongmangHit ? '공망이 들어온 해다 — 기대한 수익·회수는 반만 온다고 봐라. 들어온 돈은 그날 바로 묶어라.' : '들어온 돈은 24시간 안에 쓸 돈·묶을 돈·손대지 않을 돈으로 쪼개라.'}</li><li><b>사람과 부딪칠 때 —</b> ${ws27.label}에는 말을 아껴라. 보내기 전에 한 번 읽고, 하루 뒤에 답해라.</li><li><b>몸이 먼저 신호를 보내면 —</b> 잠·밥·물 셋을 먼저 챙겨라. ${gw.primary} 기운을 채우는 ${ge.habit.split(',')[0]}부터.</li></ul>`;
+    const gaewoonYear = `<div class="gw-card"><div class="gw-title"><span class="gw-el el-${gw.primary}">${gw.primary}</span> ${ge.name} 기운 — 올해·내년에 하는 개운법</div><ul class="gw-list"><li><b>색·숫자·방향</b> ${ge.color} · 숫자 ${ge.num} · ${ge.dir}</li><li><b>음식·차</b> ${ge.food}</li><li><b>일상 습관</b> ${ge.habit}</li><li><b>환경·취미</b> ${ge.env} · ${ge.hobby}</li></ul></div><p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p>`;
+
     return {
       no: 3, seal: '三', id: 'year', title: '올해 들어오는 복', sub: `2026 병오 ${y26.score}점 · 2027 정미 ${y27.score}점 · 토정비결 ${tg.code}괘`, teaser: `2027 정미년 ${y27.score}점 · 토정비결 ${tg.code}괘 — ${y27.score >= 62 ? '잡아야 할 해' : y27.score >= 48 ? '다지는 해' : '참아야 할 해'}`, lead, premiumKey: 'year',
       blocks: [
+        { h: '⓪ 먼저 당근 — 올해·내년에 들어오는 확실한 복', body: carrotYear, easy: false },
+        { h: '점수 판 — 평균 기준선에서 어디쯤인가', body: scoreBoard, easy: false },
         { h: '① 2026 병오년 — 지금 이 전환기', body: b1 },
         { h: '② 2027 정미년 — 들어오는 복', body: b2 },
         { h: '③ 2027 토정비결 — ' + tg.code + '괘', body: b3 },
         { h: '④ 2027 월별 흐름 — 조심할 달·잡을 달', body: mSum, premium: true },
-        { h: '⑤ 2026~2027 처방 — 무엇을 잡고 무엇을 놓나', body: b5, premium: true }
+        { h: '⑤ 2026~2027 처방 — 무엇을 잡고 무엇을 놓나', body: b5, premium: true },
+        { h: '⑥ 실생활 예시 — 2026~2027 이렇게 움직여라', body: examples, premium: true, easy: false },
+        { h: '⑦ 올해·내년 개운 한 줄 — 부족한 기운 채우기', body: gaewoonYear, premium: true, easy: false }
       ],
       rx: y27.score >= 62 ? '내년이 잡아야 할 해다. 그 전에 몸과 말을 다져라.' : y27.score >= 48 ? '내년은 다지는 해다. 무리하지 말고 단골을 묶어라.' : '내년은 꾹 참아야 하는 해다. 지키는 것만으로 이긴다.',
       summary
@@ -1672,17 +1750,31 @@
 
     const clash = clashBlockFor(ch, 'money', 2);
     const clashHtml = `<p>네 돈 패턴을 흔드는 부딪침을 골라 봤다 — 증상·경고·처방을 한눈에 보게 적어 놨다.</p>` + clash.html;
-    const summary = `[청양 강수덕 · 돈복] ${fullGz(ch)} · 돈그릇 ${m.score}점(등급 ${m.grade}) · ${head}`;
+    const gw = gaewoon(ch);
+    const ge = EL_GAEWOON[gw.primary];
+    const ctItems = [];
+    if (c.재성 >= 1) ctItems.push({ t: `돈 냄새 맡는 눈 (재성 ${c.재성})`, b: `재성 ${c.재성}개가 ${placesStr(mP)}에 앉아 있다 — 어디서 돈이 도는지 본능이 안다.` });
+    else ctItems.push({ t: '운에서 들어오는 돈을 잡는 사람', b: '원국에 재성이 없어도 월급·전문직·문서로 묶어 두면 돈이 고인다.' });
+    if (c.식상 >= 1) ctItems.push({ t: `재주로 버는 힘 (식상 ${c.식상})`, b: `${placesStr(sP)} — 입·손·재주가 돈으로 바뀌는 통로가 있다.` });
+    if (salNames.includes('도화살') || salNames.includes('홍염살')) ctItems.push({ t: '사람 앞에서 붙는 돈', b: '도화·홍염이 있어 대면 영업·뷰티·방송·콘텐츠에서 돈이 붙는다.' });
+    if (salNames.includes('역마살')) ctItems.push({ t: '움직이며 번는 돈', b: '역마살 — 온라인·유통·출장·중개처럼 움직이는 곳에 돈줄이 있다.' });
+    ctItems.push({ t: `돈이 들어오는 해 ${goodYears[0].year}년`, b: `${gz(goodYears[0])} — ${goodYears[0].parts.length ? goodYears[0].parts.join(' · ') : goodYears[0].tenS} 기운, 목돈이 가장 크게 움직이는 해.` });
+    ctItems.push({ t: `평생 돈이 트이는 대운`, b: `${moneyDaeun.age}~${moneyDaeun.age + 9}세 ${gz(moneyDaeun)} 대운(${moneyDaeun.score}점) — 평생 돈이 가장 크게 트이는 10년.` });
+    const carrotMoney = carrotCard(ch, { kicker: '돈복의 당근', headline: `${head} — 그래도 네 돈그릇에 확실히 타고난 복`, items: ctItems.slice(0, 5), tail: envyLine(ch) });
+    const gaewoonMoney = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p><p class="muted">돈복에서 채울 기운은 <b>${gw.primary}</b>(${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num}) — ${ge.habit.split(',')[0]}. 전체 처방은 평생 팔자 장부 하단에 있다.</p>`;
+    const summary = `[청양 강수덕 · 돈복] ${fullGz(ch)} · 돈그릇 ${m.score}점(등급 ${m.grade} · ${scoreBand(m.score).label}) · ${head}`;
     return {
-      no: 4, seal: '四', id: 'money', title: '내 팔자에 돈복은 얼마나 있나', sub: `돈그릇 ${m.score}점 · 등급 ${m.grade}`, teaser: `${m.score}점(등급 ${m.grade}) — ${head}`, lead, premiumKey: 'money',
+      no: 4, seal: '四', id: 'money', title: '내 팔자에 돈복은 얼마나 있나', sub: `돈그릇 ${m.score}점 · 등급 ${m.grade} · ${scoreBand(m.score).label}`, teaser: `${m.score}점(${scoreBand(m.score).label}) — ${head}`, lead, premiumKey: 'money',
       blocks: [
+        { h: '⓪ 먼저 당근 — 네 돈복에 타고난 복', body: carrotMoney, easy: false },
         { h: '① 돈그릇 — 몇 점인고 하니', body: b1 },
         { h: '② 버는 재주 — 돈이 들어오는 통로', body: earn },
         { h: '③ 새는 구멍 — 어디로 빠져나가나', body: leakHtml },
         { h: '④ 기운이 부딪칠 때 — 돈이 새는 충돌 조합', body: clashHtml, premium: true },
         { h: '⑤ 평생 돈의 흐름 — 목돈이 들어오는 해', body: flow, premium: true },
         { h: '⑥ 네가 돈을 버는 방식과 업종', body: bizText, premium: true },
-        { h: '⑦ 재물 3계명 — 이건 하지 마라', body: dontText, premium: true }
+        { h: '⑦ 재물 3계명 — 이건 하지 마라', body: dontText, premium: true },
+        { h: '⑧ 개운 한 줄 — 부족한 기운 채우기', body: gaewoonMoney, premium: true, easy: false }
       ],
       rx, summary
     };
@@ -1805,17 +1897,31 @@
 
     const clash = clashBlockFor(ch, 'love', 2);
     const clashHtml = `<p>네 인연을 흔드는 부딪침을 골라 봤다 — 증상·경고·처방을 한눈에 보게 적어 놨다.</p>` + clash.html;
-    const summary = `[청양 강수덕 · 인연] ${fullGz(ch)} · 인연운 ${L.score}점 · ${head}`;
+    const gw = gaewoon(ch);
+    const ge = EL_GAEWOON[gw.primary];
+    const ltItems = [];
+    if (L.star >= 1) ltItems.push({ t: `인연의 별 ${L.star}개`, b: `${isF ? '관성(남자 별)' : '재성(여자 별)'}이 ${placesStr(starPlaces)}에 앉아 있다 — 사람이 들어올 자리가 열려 있다.` });
+    else ltItems.push({ t: '운에서 오는 인연', b: '원국에 이성 별이 없어도 들어오는 해에 잡을 줄 아는 사람이다 — 아래 시기를 봐라.' });
+    if (dShinsal.includes('도화살') || dShinsal.includes('홍염살')) ltItems.push({ t: '타고난 매력', b: '일주에 도화·홍염이 붙었다 — 웃음 한 번에 사람이 마음을 둔다.' });
+    else if (dRel.some(r => r.type === '육합' || r.type === '반합')) ltItems.push({ t: '배우자 자리의 합', b: '일지에 합이 걸려 인연이 제 자리에서 끈끈하게 붙는다.' });
+    if (guin.includes('천을귀인')) ltItems.push({ t: '천을귀인', b: '어려울 때 손 잡아 주는 귀인이 사람 인연으로도 들어온다.' });
+    if (hitYears.length) ltItems.push({ t: `인연이 들어오는 해 ${hitYears[0].year}년`, b: `${gz(hitYears[0])} — ${TEN_GROUP[hitYears[0].tenS] === starGroup || TEN_GROUP[hitYears[0].tenB] === starGroup ? (isF ? '남자 별' : '여자 별') + '이 직접 들어온다' : '일지에 합이 걸린다'}.` });
+    ltItems.push({ t: `쓸 기운 ${gw.primary}`, b: `${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num} — ${ge.habit.split(',')[0]}.` });
+    const carrotLove = carrotCard(ch, { kicker: '인연의 당근', headline: `${head} — 그래도 네 인연에 확실히 타고난 복`, items: ltItems.slice(0, 5), tail: envyLine(ch) });
+    const gaewoonLove = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p><p class="muted">인연에서 채우면 좋은 기운은 <b>${gw.primary}</b>(${ge.color}, ${ge.dir}, 숫자 ${ge.num}) — ${ge.habit.split(',')[0]}. 사람을 만나는 자리에서도 이 기운을 곁에 둬라.</p>`;
+    const summary = `[청양 강수덕 · 인연] ${fullGz(ch)} · 인연운 ${L.score}점(${scoreBand(L.score).label}) · ${head}`;
     return {
-      no: 5, seal: '五', id: 'love', title: '내 인연은 어디에 있나', sub: `인연운 ${L.score}점 · ${isF ? '관성(남자 별)' : '재성(여자 별)'} ${L.star}개`, teaser: `${L.score}점 — ${head}`, lead, premiumKey: 'love',
+      no: 5, seal: '五', id: 'love', title: '내 인연은 어디에 있나', sub: `인연운 ${L.score}점 · ${scoreBand(L.score).label} · ${isF ? '관성(남자 별)' : '재성(여자 별)'} ${L.star}개`, teaser: `${L.score}점(${scoreBand(L.score).label}) — ${head}`, lead, premiumKey: 'love',
       blocks: [
-        { h: '① 타고난 인연의 별 — 몇 개인고 하니', body: st },
+        { h: '⓪ 먼저 당근 — 네 인연에 타고난 복', body: carrotLove, easy: false },
+        { h: '① 타고난 인연의 별 — 몇 개인고 하니', body: gaugeHTML(L.score, { note: '인연운 점수 — 평균 기준선(보통 55~65점대)에서 어디쯤인지 보면 된다.' }) + st },
         { h: '② 배우자 자리(일지) — 어떤 사람이 앉나', body: seat },
         { h: '③ 기운이 부딪칠 때 — 인연을 흔드는 충돌 조합', body: clashHtml, premium: true },
         { h: '④ 끌리는 사람 · 붙는 사람', body: pull, premium: true },
         { h: '⑤ 조심할 유형 — 네가 데이는 패턴', body: toxicHtml, premium: true },
         { h: '⑥ 인연이 들어오는 시기', body: timing, premium: true },
-        { h: '⑦ 결혼·재혼·동거 — 할매의 처방', body: marry, premium: true }
+        { h: '⑦ 결혼·재혼·동거 — 할매의 처방', body: marry, premium: true },
+        { h: '⑧ 개운 한 줄 — 부족한 기운 채우기', body: gaewoonLove, premium: true, easy: false }
       ],
       rx, summary
     };
@@ -1905,7 +2011,7 @@
     else if (sc >= 62) one = `맞는 자리와 틀어지는 자리가 반반이다. 서로 다른 걸 인정하고 맞춰 가면 오래 가고, 내 방식대로 고치려 들면 2년을 못 넘긴다.`;
     else if (sc >= 50) one = `애정만으로는 못 버틴다. 서로가 서로에게 부족한 걸 알고 그 빈자리를 둘이 같이 메우면 산다.`;
     else one = `솔직히 말하면 — 서로에게 독이 되는 자리여. ${rel === 'love' ? '결혼보다는 연애로 남겨 두거나' : rel === 'partner' ? '동업은 절대 하지 말고' : '일정한 거리를 두는'} 것이 서로를 살린다.`;
-    const b1 = `<div class="match-score"><div class="ms-num">${sc}<small>점</small></div><div class="ms-grade">${grade}</div></div><div class="scorebar">${meter(sc)}</div><p class="lead-sm">${headline}</p><p class="hit">${one}</p><p>${na} <b>${gz(A.d)}일주 · ${ANIMALS[A.y.b]}띠</b> × ${nb} <b>${gz(B.d)}일주 · ${ANIMALS[B.y.b]}띠</b> — ${relLabel}</p><ul class="mini-rows"><li>일간 호흡: <b>${stemKind}</b></li><li>일지(배우자 자리): <b>${seatKind}</b></li><li>오행 보완: <b>${comp.length ? comp.map(c => `${c.to}에게 ${c.el} 채워 줌`).join(' · ') : '크게 보완되는 자리 없음'}</b></li><li>${bothTalk ? '둘 다 말이 세다 <b>입 조심</b>' : bothStubborn ? '둘 다 고집이 세다 <b>양보 한 번이 천 냥</b>' : '말·고집은 크게 부딪치지 않는다'}</li></ul>`;
+    const b1 = gaugeHTML(sc, { grade: grade, note: `${headline} — 평균 기준선(보통 55~65점대)에서 어디쯤인지 보면 된다.` }) + `<p class="lead-sm">${headline}</p><p class="hit">${one}</p><p>${na} <b>${gz(A.d)}일주 · ${ANIMALS[A.y.b]}띠</b> × ${nb} <b>${gz(B.d)}일주 · ${ANIMALS[B.y.b]}띠</b> — ${relLabel}</p><ul class="mini-rows"><li>일간 호흡: <b>${stemKind}</b></li><li>일지(배우자 자리): <b>${seatKind}</b></li><li>오행 보완: <b>${comp.length ? comp.map(c => `${c.to}에게 ${c.el} 채워 줌`).join(' · ') : '크게 보완되는 자리 없음'}</b></li><li>${bothTalk ? '둘 다 말이 세다 <b>입 조심</b>' : bothStubborn ? '둘 다 고집이 세다 <b>양보 한 번이 천 냥</b>' : '말·고집은 크게 부딪치지 않는다'}</li></ul>`;
 
     // 2. 기질 호흡
     const b2 = `<p>${stemText}</p><p>${na}는 <b>${DM[dA].title.split('·')[1].trim()}</b>, ${nb}는 <b>${DM[dB].title.split('·')[1].trim()}</b>다. ${na}: ${DM[dA].weapon.split(',')[0]}, ${nb}: ${DM[dB].weapon.split(',')[0]}. ${stemKind === '상극' ? '힘의 방향이 반대라 처음엔 끌림이 세지만, 서로의 단점을 정확히 긁는다.' : '힘의 방향이 같아 같이 움직일 때 시너지가 난다.'}</p>`;
@@ -1971,17 +2077,30 @@
     const b6 = `<ol class="dontlist">${tips.map(t => `<li>${t}</li>`).join('')}</ol><p class="rxline">할매의 한 줄 — ${sc >= 74 ? '이 인연, 함부로 놓지 마라. 말만 아끼면 평생 간다.' : sc >= 50 ? '붙는 힘은 있다. 다만 부딪히는 자리를 피하고, 사는 방식을 줄여라.' : '이 사람과는 멀리 있는 게 정이다. 억지로 묶으면 둘 다 다친다.'}</p>`;
 
     const clashHtml = matchClashBlock(cha, chb, rel, na, nb);
-    const summary = `[청양 강수덕 · 궁합] ${na}(${gz(A.d)}) × ${nb}(${gz(B.d)}) · ${relLabel} · ${sc}점(${grade}) ${headline}`;
+    const gwA = gaewoon(cha);
+    const geA = EL_GAEWOON[gwA.primary];
+    const mcItems = [
+      { t: '두 사람 기질', b: stemTitle + ' — ' + (stemKind === '상극' ? '부딪히며 서로를 키워 주는 사이.' : '같이 움직일 때 시너지가 나는 사이.') },
+      { t: '배우자 자리(일지) 관계', b: seatKind + ' — ' + (['충', '형', '해', '파'].includes(seatKind) ? '다른 점을 인정하면 오래 간다.' : '붙는 힘이 있다.') },
+      comp.length ? { t: '오행 보완', b: comp.map(c => `${c.to}에게 ${c.el} 채워 줌`).join(' · ') + ' — 서로가 서로의 빈자리를 채워 준다.' } : { t: '서로의 무기', b: `${na}: ${DM[dA].weapon.split(',')[0]} / ${nb}: ${DM[dB].weapon.split(',')[0]}` },
+      { t: '서로의 무기', b: `${na}: ${DM[dA].weapon.split(',')[0]} / ${nb}: ${DM[dB].weapon.split(',')[0]}` },
+      { t: `둘의 개운 기운 ${gwA.primary}`, b: `${geA.color} 색 소품·${geA.dir} 자리·숫자 ${geA.num} — 둘 다 같이 해보면 좋다.` }
+    ];
+    const carrotMatch = carrotCard(chb, { kicker: '궁합의 당근', headline: `${na} × ${nb} — 둘 사이에 확실히 좋은 것`, items: mcItems.slice(0, 5), tail: `점수가 낮아도 당근은 있다 — <b>${seatKind}</b>의 관계와 <b>${stemKind}</b>의 호흡. 나쁜 자리만 피하면 이 인연도 제 몫을 한다.` });
+    const gaewoonMatch = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gwA.line}</p><p class="muted">궁합에서 채우면 좋은 기운은 <b>${gwA.primary}</b>(${geA.color}, ${geA.dir}, 숫자 ${geA.num}) — 둘이 같이 ${geA.habit.split(',')[0]}.</p>`;
+    const summary = `[청양 강수덕 · 궁합] ${na}(${gz(A.d)}) × ${nb}(${gz(B.d)}) · ${relLabel} · ${sc}점(${grade} · ${scoreBand(sc).label}) ${headline}`;
     return {
-      no: 6, seal: '六', id: 'match', title: '둘이 함께 살 팔자인가', sub: `${na}(${gz(A.d)}) × ${nb}(${gz(B.d)}) · ${relLabel}`, teaser: `${sc}점 ${grade} — ${headline}`, lead: `${sc}점 <b>${grade}</b> — ${headline}`, score: sc, grade, premiumKey: 'match',
+      no: 6, seal: '六', id: 'match', title: '둘이 함께 살 팔자인가', sub: `${na}(${gz(A.d)}) × ${nb}(${gz(B.d)}) · ${relLabel}`, teaser: `${sc}점 ${grade} — ${headline}`, lead: `${sc}점 <b>${grade}</b> · ${scoreBand(sc).label} — ${headline}`, score: sc, grade, premiumKey: 'match',
       blocks: [
+        { h: '⓪ 먼저 당근 — 둘 사이에 확실히 좋은 것', body: carrotMatch, easy: false },
         { h: '① 한눈에 보는 궁합', body: b1 },
         { h: '② 기질 호흡 — 물과 기름인가, 손과 장갑인가', body: b2 },
         { h: '③ 감정과 생활 리듬 — 붙는 자리, 틀어지는 자리', body: b3 },
         { h: '④ 기운이 부딪칠 때 — 두 사람 사이에 터지는 충돌', body: clashHtml, premium: true },
         { h: '⑤ 돈과 현실 — 누가 벌고 누가 새나', body: b4, premium: true },
         { h: '⑥ 말과 다툼 — 어디서 터지나', body: b5, premium: true },
-        { h: '⑦ 오래 사는 법 — 처방 세 줄', body: b6, premium: true }
+        { h: '⑦ 오래 사는 법 — 처방 세 줄', body: b6, premium: true },
+        { h: '⑧ 개운 한 줄 — 둘의 부족한 기운 채우기', body: gaewoonMatch, premium: true, easy: false }
       ],
       rx: sc >= 74 ? '말만 아끼면 평생 간다.' : sc >= 50 ? '부딪힐 자리를 피하고 사는 방식을 줄여라.' : '거리를 둬라. 그게 서로를 살린다.',
       summary
@@ -2008,10 +2127,10 @@
     const lead = `사업 체질 <b>${B.score}점</b> — ${head}`;
 
     const b1 = `${scoreMeter(B.score, B.score >= 80 ? '甲' : B.score >= 65 ? '乙' : B.score >= 50 ? '丙' : '丁')}${breakdown(B.rows)}<div class="tri-rows">
-      <div class="tri-row"><span>1인 · 나 혼자</span>${meter(solo)}<b>${solo}</b></div>
-      <div class="tri-row"><span>동업 · 파트너</span>${meter(coop)}<b>${coop}</b></div>
-      <div class="tri-row"><span>조직 · 직장</span>${meter(org)}<b>${org}</b></div>
-    </div><p>${solo >= coop && solo >= org ? '<b>1인 사업·내 간판</b>이 제일 잘 맞는다. 남 밑에서 시키는 일만 하면 답답해서 못 견딘다.' : org >= coop ? '<b>조직 안에서 자리 잡는 쪽</b>이 돈이 안정적이다. 다만 윗사람과 부딪치면 오래 못 간다.' : '<b>믿을 만한 한 사람과 둘이 하는 판</b>이 제일 잘 맞는다. 혼자면 지치고, 셋 이상이면 말이 꼬인다.'}</p>`;
+      <div class="tri-row"><span>1인 · 나 혼자</span>${inlineGauge(solo)}</div>
+      <div class="tri-row"><span>동업 · 파트너</span>${inlineGauge(coop)}</div>
+      <div class="tri-row"><span>조직 · 직장</span>${inlineGauge(org)}</div>
+    </div><p class="muted">막대의 숫자 60이 평균 기준선(보통 55~65점대)이여 — 그 선보다 높으면 네가 유리한 자리다.</p><p>${solo >= coop && solo >= org ? '<b>1인 사업·내 간판</b>이 제일 잘 맞는다. 남 밑에서 시키는 일만 하면 답답해서 못 견딘다.' : org >= coop ? '<b>조직 안에서 자리 잡는 쪽</b>이 돈이 안정적이다. 다만 윗사람과 부딪치면 오래 못 간다.' : '<b>믿을 만한 한 사람과 둘이 하는 판</b>이 제일 잘 맞는다. 혼자면 지치고, 셋 이상이면 말이 꼬인다.'}</p>`;
 
     // 벌이는 재주
     let earn = `<p><b>식상 ${c.식상}개</b>(${placesStr(sP)}) — 입·손·기획으로 판을 여는 힘이다. ${c.식상 >= 2 ? '재주가 넘쳐서 가만히 있질 못한다. 남이 시켜서 하는 일보다 내 방식대로 할 때 돈이 붙는다.' : c.식상 === 1 ? '재주 하나는 확실하다. 그 하나를 깊게 파는 게 답이다.' : '식상이 없어 몸으로 때우기 전에, 재주 하나는 만들어 놔야 한다.'}</p>`;
@@ -2065,11 +2184,24 @@
 
     const clash = clashBlockFor(ch, 'biz', 2);
     const clashHtml = `<p>사업 판에서 너를 흔드는 부딪침을 골라 봤다 — 현실 증상·경고·처방을 한눈에 보게 적어 놨다.</p>` + clash.html;
+    const gw = gaewoon(ch);
+    const ge = EL_GAEWOON[gw.primary];
+    const btItems = [];
+    if (c.식상 >= 1) btItems.push({ t: `벌이는 재주 (식상 ${c.식상})`, b: `${placesStr(sP)} — 입·손·기획으로 판을 여는 힘이 있다.` });
+    if (c.재성 >= 1) btItems.push({ t: `버는 재주 (재성 ${c.재성})`, b: `${placesStr(mP)} — 돈 냄새를 맡고 굴러 들어오는 돈을 잡는 눈이 있다.` });
+    if (salNames.includes('역마살')) btItems.push({ t: '역마살의 판', b: '온라인·유통·출장·배달처럼 움직이는 판에서 돈이 붙는다.' });
+    if (salNames.includes('괴강살') || salNames.includes('양인살') || salNames.includes('백호대살')) btItems.push({ t: '승부처의 배짱', b: '오너·대장 자리에서 무섭지 않은 배짱 — 한 우물에서 실력으로 쓰면 무기.' });
+    const bdBest = ch.daeunList.slice().sort((a, b) => b.score - a.score)[0];
+    btItems.push({ t: `확장하기 좋은 때 ${bdBest.age}~${bdBest.age + 9}세`, b: `${gz(bdBest)} 대운(${bdBest.score}점) — 이 10년이 사업이 제일 잘 트이는 판이다.` });
+    btItems.push({ t: `쓸 기운 ${gw.primary}`, b: `${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num} — ${ge.habit.split(',')[0]}.` });
+    const carrotBiz = carrotCard(ch, { kicker: '사업의 당근', headline: `${head} — 그래도 네 사업에 확실히 타고난 무기`, items: btItems.slice(0, 5), tail: envyLine(ch) });
+    const gaewoonBiz = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p><p class="muted">사업에서 채우면 좋은 기운은 <b>${gw.primary}</b>(${ge.color}, ${ge.dir}, 숫자 ${ge.num}) — 가게·작업실에 ${ge.env.split(',')[0]} 한 자리만 놓아도 기가 다르게 흐른다.</p>`;
     const rx = c.관성 === 0 ? '시작만 하지 말고, 접는 선부터 종이에 적어 둬라.' : c.비겁 >= 3 ? '사람 들이지 마라. 혼자 해라.' : '크게 벌이기보다 오래 갈 구조를 만들어라.';
-    const summary = `[청양 강수덕 · 사업] ${fullGz(ch)} · 사업 체질 ${B.score}점 · ${head}`;
+    const summary = `[청양 강수덕 · 사업] ${fullGz(ch)} · 사업 체질 ${B.score}점(${scoreBand(B.score).label}) · ${head}`;
     return {
-      no: 7, seal: '七', id: 'business', title: '장사와 사업의 흐름', sub: `사업 체질 ${B.score}점 · 1인 ${solo} / 동업 ${coop} / 조직 ${org}`, teaser: `${B.score}점 — ${head}`, lead, score: B.score, premiumKey: 'business',
+      no: 7, seal: '七', id: 'business', title: '장사와 사업의 흐름', sub: `사업 체질 ${B.score}점 · 1인 ${solo} / 동업 ${coop} / 조직 ${org}`, teaser: `${B.score}점(${scoreBand(B.score).label}) — ${head}`, lead, score: B.score, premiumKey: 'business',
       blocks: [
+        { h: '⓪ 먼저 당근 — 네 사업에 타고난 무기', body: carrotBiz, easy: false },
         { h: '① 사업 체질 — 몇 점인고 하니', body: b1 },
         { h: '② 벌이는 재주 — 판을 여는 힘', body: earn },
         { h: '③ 접는 재주 — 판을 접는 힘', body: closeT },
@@ -2077,7 +2209,8 @@
         { h: '⑤ 현금흐름과 계약 — 새는 자리', body: cash, premium: true },
         { h: '⑥ 동업과 사람 — 누구를 곁에 둬야 하나', body: people, premium: true },
         { h: '⑦ 지금 2026~2027 — 계속해도 되나', body: now, premium: true },
-        { h: '⑧ 업종과 확장 시기', body: b7, premium: true }
+        { h: '⑧ 업종과 확장 시기', body: b7, premium: true },
+        { h: '⑨ 개운 한 줄 — 부족한 기운 채우기', body: gaewoonBiz, premium: true, easy: false }
       ],
       rx, summary
     };
@@ -2145,14 +2278,30 @@
     </ul>`;
 
     const rx = childCount === 0 ? '자식 걱정보다 내 노후·건강을 먼저 챙겨라.' : hGm ? '자식에게 기대지 말고, 노후를 따로 준비해라.' : '자식 걱정을 끊고, 네가 먼저 웃어라.';
-    const summary = `[청양 강수덕 · 자식·가족] ${fullGz(ch)} · ${ch.fam.score}점 · ${head}`;
+    const gw = gaewoon(ch);
+    const ge = EL_GAEWOON[gw.primary];
+    const ftItems = [];
+    if (childCount >= 1) ftItems.push({ t: `자식 인연 ${childCount}개`, b: `${isF ? '식상' : '관성'}이 ${childCount}개 — 자식과의 인연이 깊고, 커서 든든한 내 편이 된다.` });
+    else ftItems.push({ t: '운에서 오는 자식 인연', b: '원국에 자식 별이 없어도 들어오는 운에 붙는다 — 조급해하지 마라.' });
+    if (sonC || dauC) ftItems.push({ t: `아들 기운 ${sonC} · 딸 기운 ${dauC}`, b: sonC > dauC ? '아들 기운이 더 세다.' : dauC > sonC ? '딸 기운이 더 세다.' : '아들·딸 기운이 고루 섞였다.' });
+    if (c.인성 >= 1) ftItems.push({ t: '집의 보호(인성)', b: `인성 ${c.인성}개 — 어머니·집의 감싸는 복이 있다.` });
+    if (h && (hB === '식신' || hB === '상관')) ftItems.push({ t: '시주에 재주 기운', b: '자식이 말·재주가 있고, 내가 그 재주로 먹여 살린다.' });
+    if (h && hRel.some(r => r.type === '육합' || r.type === '반합')) ftItems.push({ t: '시지의 합', b: '자식과 정이 끈끈하다 — 멀리 가도 돌아온다.' });
+    ftItems.push({ t: `쓸 기운 ${gw.primary}`, b: `${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num} — ${ge.habit.split(',')[0]}.` });
+    const carrotFam = carrotCard(ch, { kicker: '가족·자식의 당근', headline: `${head} — 그래도 네 가족에 확실히 타고난 복`, items: ftItems.slice(0, 5), tail: envyLine(ch) });
+    const famExamples = `<ul><li><b>자식이 말을 안 들을 때 —</b> ${detail['상관'] >= 1 ? '옳은 말을 세게 하면 아이는 문을 닫는다. 한 번에 한 마디만, 저녁 밥상에서 짧게 해라.' : '“엄마·아빠는 이렇게 생각해”라고 내 생각만 말하고, 아이 말을 끝까지 들어라.'}</li><li><b>자식에게 서운할 때 —</b> ${childCount >= 2 ? '한 아이에게 기대를 다 쏟으면 그 아이가 먼저 지친다. 아이마다 그릇이 다르다고 생각해라.' : '표현을 안 해도 속으론 정이 깊은 아이가 많다. “고맙다” 한 마디가 관계를 바꿔 놓는다.'}</li><li><b>노후가 걱정될 때 —</b> ${hGm ? '시지가 공망이여 — 자식에게 기대기보다 노후 자산·취미·자립을 따로 챙겨라.' : '자식에게 기대지 않고 내 몫을 따로 챙길수록 관계가 오히려 가벼워진다.'}</li><li><b>부모·형제와 부딪칠 때 —</b> 가까운 사이일수록 “네 말이 맞아”를 먼저 해라. 돈·일은 안 섞는 게 낫다.</li></ul>`;
+    const gaewoonFam = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p><p class="muted">가족과 함께 채우면 좋은 기운은 <b>${gw.primary}</b>(${ge.color}, ${ge.dir}, 숫자 ${ge.num}) — ${ge.habit.split(',')[0]}.</p>`;
+    const summary = `[청양 강수덕 · 자식·가족] ${fullGz(ch)} · ${ch.fam.score}점(${scoreBand(ch.fam.score).label}) · ${head}`;
     return {
-      no: 8, seal: '八', id: 'family', title: '자식복과 가족운', sub: `자식·가족운 ${ch.fam.score}점 · ${isF ? '식상(자식)' : '관성(자식)'} ${childCount}개`, teaser: `${ch.fam.score}점 — ${head}`, lead,
+      no: 8, seal: '八', id: 'family', title: '자식복과 가족운', sub: `자식·가족운 ${ch.fam.score}점 · ${scoreBand(ch.fam.score).label} · ${isF ? '식상(자식)' : '관성(자식)'} ${childCount}개`, teaser: `${ch.fam.score}점(${scoreBand(ch.fam.score).label}) — ${head}`, lead,
       blocks: [
-        { h: '① 자식 자리(시주) — 무엇이 앉았나', body: seat },
+        { h: '⓪ 먼저 당근 — 네 가족에 타고난 복', body: carrotFam, easy: false },
+        { h: '① 자식 자리(시주) — 무엇이 앉았나', body: gaugeHTML(ch.fam.score, { note: '자식·가족운 점수 — 평균 기준선(보통 55~65점대)에서 어디쯤인지 보면 된다.' }) + seat },
         { h: '② 자식의 기운 — 아들·딸, 그리고 인연', body: childT },
         { h: '③ 자식 걱정 끊는 법', body: worryHtml },
-        { h: '④ 부모·형제와의 거리', body: famT }
+        { h: '④ 부모·형제와의 거리', body: famT },
+        { h: '⑤ 실생활 예시 — 자식·가족에게 이렇게 말해 봐라', body: famExamples, easy: false },
+        { h: '⑥ 개운 한 줄 — 부족한 기운 채우기', body: gaewoonFam, easy: false }
       ], rx, summary
     };
   }
@@ -2180,6 +2329,7 @@
 
     // ① 지금 서 있는 대운
     let now = `<p><b>${cur.age}~${cur.age + 9}세 (${cur.year}~${cur.year + 9}년) · ${gz(cur)} · ${cur.tenS}/${cur.tenB} · ${cur.unseong}</b></p>`;
+    now += gaugeHTML(cur.score, { note: `지금 서 있는 ${cur.age}~${cur.age + 9}세 ${gz(cur)} 대운 점수 — 평균 기준선(보통 55~65점대)에서 어디쯤인지 보면 된다.` });
     now += `<p>${DAEUN_TAG[cur.tenS]}이고, 땅은 <b>${cur.tenB}</b> — ${DAEUN_TAG[cur.tenB]}.</p>`;
     if (curRels.length) now += `<p>내 원국과는 <b>${[...new Set(curRels)].join(' · ')}</b>이 걸려 있다. ${curRels.some(r => r.includes('충')) ? '충이 들어온 10년 — 이사·사업 전환·관계 재편이 활발하다. 무리한 확장보다 정리가 먼저다.' : curRels.some(r => r.includes('합')) ? '합이 들어온 10년 — 사람이 들어오고 판이 커진다.' : '형·파·해가 걸려 있다 — 가까운 사람과의 마찰과 서류·건강을 꼼꼼히 챙겨라.'}</p>`;
     now += `<p>${cur.score >= 70 ? '지금이 <b>잡아야 할 판</b>이다. 벌이고 키우고 내 이름을 걸어라. 이 10년을 지나면 같은 기회가 오지 않는다.' : cur.score >= 55 ? '나쁘지 않다. 다만 큰 승부보다 내 전문성·신용을 다지는 쪽으로 써라.' : '지금은 <b>버텨야 할 판</b>이다. 무리한 확장·차용·투자는 금지. 기존 판을 지키고 몸을 챙겨라.'}</p>`;
@@ -2193,7 +2343,7 @@
         <div class="du-age">${du.age}~${du.age + 9}세 <em>${du.year}년~</em>${isCur ? ' <span class="du-now">지금</span>' : ''}</div>
         <div class="du-gz">${gz(du)}</div>
         <div class="du-ten">${du.tenS} · ${du.tenB} · ${du.unseong}</div>
-        <div class="du-bar">${meter(du.score)}<b>${du.score}</b></div>
+        <div class="du-gauge">${gaugeHTML(du.score, { compact: true })}</div>
         <div class="du-tag">${DAEUN_TAG[du.tenS]}</div>
       </div>`;
     });
@@ -2214,27 +2364,442 @@
     // ④ 처방
     const best2 = list.slice().sort((a, b) => b.score - a.score)[0];
     const worst2 = list.slice().sort((a, b) => a.score - b.score)[0];
-    const rxHtml = `<p><b>평생 제일 좋은 대운:</b> ${best2.age}~${best2.age + 9}세(${best2.year}년~) ${gz(best2)} (${best2.score}점) — ${DAEUN_TAG[best2.tenS]}. 그때 벌여 놓은 씨앗을 미리 준비해라.</p>
-      <p><b>제일 조심할 대운:</b> ${worst2.age}~${worst2.age + 9}세(${worst2.year}년~) ${gz(worst2)} (${worst2.score}점) — ${DAEUN_TAG[worst2.tenS]}. 그 판에 들어가면 큰 확장·차용·이사는 미뤄라.</p>
+    const rxHtml = `<p><b>평생 제일 좋은 대운:</b> ${best2.age}~${best2.age + 9}세(${best2.year}년~) ${gz(best2)} — ${DAEUN_TAG[best2.tenS]}. 그때 벌여 놓은 씨앗을 미리 준비해라.</p>
+      ${gaugeHTML(best2.score, { note: `평생 제일 좋은 ${best2.age}~${best2.age + 9}세 ${gz(best2)} 대운 점수.` })}
+      <p><b>제일 조심할 대운:</b> ${worst2.age}~${worst2.age + 9}세(${worst2.year}년~) ${gz(worst2)} — ${DAEUN_TAG[worst2.tenS]}. 그 판에 들어가면 큰 확장·차용·이사는 미뤄라.</p>
+      ${gaugeHTML(worst2.score, { note: `제일 조심할 ${worst2.age}~${worst2.age + 9}세 ${gz(worst2)} 대운 점수 — 기준선 아래면 방어가 답이다.` })}
       <p class="rxline">할매의 한 줄 — ${cur.score >= 70 ? '지금이 네 10년 중 잡아야 할 판이다. 벌이고 키워라.' : cur.score >= 55 ? '서두르지 말고 다져라. 다음 대운이 이 길을 이어받는다.' : '지금은 버티는 판이다. 몸과 기존 판만 지켜라.'}</p>`;
 
-    const summary = `[청양 강수덕 · 10년 대운] ${fullGz(ch)} · 현재 ${cur.age}~${cur.age + 9}세 ${gz(cur)}(${cur.score}점) · 황금기 ${best2.age}~${best2.age + 9}세 ${gz(best2)}(${best2.score}점)`;
+    const gw = gaewoon(ch);
+    const ge = EL_GAEWOON[gw.primary];
+    const dItems = [];
+    if (cur.score >= 55) dItems.push({ t: `지금 대운 ${gz(cur)} (${cur.score}점 · ${scoreBand(cur.score).label})`, b: `${cur.age}~${cur.age + 9}세 — ${cur.score >= 70 ? '잡아야 할 판. 벌이고 키우고 내 이름을 걸어라.' : '다지는 판. 내 전문성·신용을 쌓기에 좋다.'}` });
+    else dItems.push({ t: `지금은 버티는 판 — 그래도 ${gw.primary} 기운이 네 편`, b: `${gz(cur)} ${cur.score}점 — 기존 판만 지켜도 이기고, ${ge.color} 색·${ge.dir} 방향이 버틸 힘을 준다.` });
+    dItems.push({ t: `황금기 ${best2.age}~${best2.age + 9}세 ${gz(best2)}`, b: `${best2.year}년 무렵 시작 — 평생 제일 좋은 대운(${best2.score}점 · ${scoreBand(best2.score).label}).` });
+    if (good.length) dItems.push({ t: `잡아야 할 해 ${good[0].year}년 ${gz(good[0])}`, b: `${good[0].score}점 — 이 해에 계약·이사·새 판·큰 결정을 걸어라.` });
+    dItems.push({ t: `쓸 기운 ${gw.primary}`, b: `${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num} — ${ge.habit.split(',')[0]}.` });
+    const carrotDaeun = carrotCard(ch, { kicker: '10년 대운의 당근', headline: `${cur.age}~${cur.age + 9}세 대운 — 확실히 잡을 복`, items: dItems.slice(0, 5), tail: envyLine(ch) });
+    const dExamples = `<ul><li><b>이사·이직을 앞뒀다면 —</b> ${cur.score >= 70 ? '지금 대운이 잡아야 할 판이니 밀고 가도 좋다. 단 대운이 바뀌는 해는 피해라.' : '지금은 버티는 판 — 급하게 옮기면 두 번 옮긴다. 다음 대운(또는 좋은 해)을 기다려라.'}</li><li><b>돈을 크게 굴릴 일이 있으면 —</b> ${cur.score >= 70 ? '들어온 돈을 자산으로 묶어 두는 데까지 해라.' : '차용·보증·무리한 투자 금지. 쓸 돈·묶을 돈·손대지 않을 돈으로 통장을 나눠라.'}</li><li><b>대운이 바뀌는 해에는 —</b> ${list.filter(d => d.idx > cur.idx).slice(0, 2).map(d => `${d.year}년(${d.age}세)`).join(', ')} — 이사·이직·관계 정리가 따라오니 그 전 1~2년에 미리 준비해라.</li><li><b>몸이 무거울 때 —</b> ${gw.primary} 기운을 채우는 ${ge.habit.split(',')[0]}부터. 큰 결정은 몸이 편한 날에 해라.</li></ul>`;
+    const gaewoonDaeun = `<div class="gw-card"><div class="gw-title"><span class="gw-el el-${gw.primary}">${gw.primary}</span> ${ge.name} 기운 — 10년 대운을 채우는 법</div><ul class="gw-list"><li><b>색·숫자·방향</b> ${ge.color} · 숫자 ${ge.num} · ${ge.dir}</li><li><b>음식·차</b> ${ge.food}</li><li><b>일상 습관</b> ${ge.habit}</li><li><b>환경·취미</b> ${ge.env} · ${ge.hobby}</li></ul></div><p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p>`;
+    const summary = `[청양 강수덕 · 10년 대운] ${fullGz(ch)} · 현재 ${cur.age}~${cur.age + 9}세 ${gz(cur)}(${cur.score}점 · ${scoreBand(cur.score).label}) · 황금기 ${best2.age}~${best2.age + 9}세 ${gz(best2)}(${best2.score}점)`;
     return {
-      no: 9, seal: '九', id: 'daeun', title: '앞으로 10년의 대운', sub: `지금 ${cur.age}~${cur.age + 9}세 ${gz(cur)} · ${cur.score}점`, teaser: `${cur.score}점 ${cur.score >= 70 ? '잡아야 할 판' : cur.score >= 55 ? '다지는 판' : '버텨야 할 판'} · 황금기 ${best2.age}세 ${gz(best2)}`, lead, premiumKey: 'daeun',
+      no: 9, seal: '九', id: 'daeun', title: '앞으로 10년의 대운', sub: `지금 ${cur.age}~${cur.age + 9}세 ${gz(cur)} · ${cur.score}점 · ${scoreBand(cur.score).label}`, teaser: `${cur.score}점(${scoreBand(cur.score).label}) ${cur.score >= 70 ? '잡아야 할 판' : cur.score >= 55 ? '다지는 판' : '버텨야 할 판'} · 황금기 ${best2.age}세 ${gz(best2)}`, lead, premiumKey: 'daeun',
       blocks: [
+        { h: '⓪ 먼저 당근 — 이 10년에 확실히 잡을 복', body: carrotDaeun, easy: false },
         { h: '① 지금 서 있는 대운', body: now },
-        { h: '② 대운 타임라인 — 평생 10년의 물줄기', body: tl, raw: true },
+        { h: '② 대운 타임라인 — 평생 10년의 물줄기', body: tl, raw: true, easy: false },
         { h: '③ 앞으로 10년 — 꺾이는 해·잡아야 할 해', body: ten, premium: true },
-        { h: '④ 대운 처방 — 언제 벌고 언제 버틸고', body: rxHtml, premium: true }
+        { h: '④ 대운 처방 — 언제 벌고 언제 버틸고', body: rxHtml, premium: true },
+        { h: '⑤ 실생활 예시 — 큰 결정은 이렇게 해라', body: dExamples, premium: true, easy: false },
+        { h: '⑥ 개운 한 줄 — 부족한 기운 채우기', body: gaewoonDaeun, premium: true, easy: false }
       ],
       rx: cur.score >= 70 ? '지금이 네 10년 중 잡아야 할 판이다. 벌이고 키워라.' : cur.score >= 55 ? '서두르지 말고 다져라.' : '지금은 버티는 판이다. 몸과 기존 판만 지켜라.',
       summary
     };
   }
 
-  /*__READINGS_PART4__*/
+  // ============================================================
+  // PART4 — 7대 업그레이드 도우미
+  //  · EASY_TERMS / easyBoxFor : 「무슨 소린고 하니…」 쉬운 풀이 박스
+  //  · scoreBand / gaugeHTML  : 모든 점수 → 등급 라벨 + 평균 기준선 게이지
+  //  · EL_GAEWOON / SAL_GAEWOON / gaewoon : 부족한 기운 채우기 · 센 살 다루기
+  //  · chartStrengths / carrotCard / envyLine : 확실한 당근(긍정 포인트)
+  //  · storyHTML : 「청양 강수덕은 누구인가」 전용 스토리
+  // ============================================================
+
+  // ---------- 1) 쉬운 풀이 사전 ----------
+  const EASY_TERMS = [
+    { k: ['신강(身強)', '신강'], n: '신강(身強)', t: '내 기운이 힘센 팔자. 밀어붙이는 힘과 리더십은 좋은데, 남 말을 안 듣고 고집이 세질 수 있어.' },
+    { k: ['신약(身弱)', '신약'], n: '신약(身弱)', t: '내 기운이 여린 팔자. 혼자 다 짊어지면 지치니 내 편(사람·배움·쉬는 시간)을 꼭 챙겨야 해.' },
+    { k: ['중화(中和)', '중화'], n: '중화(中和)', t: '기운이 한쪽으로 안 치우친 팔자. 어디로 기울 때마다 균형만 잡아 주면 잘 풀려.' },
+    { k: ['용신'], n: '용신(用神)', t: '네가 제일 써먹어야 할 "복 기운" 하나. 색·방향·사람·일에 이 기운을 끼얹으면 일이 잘 풀려.' },
+    { k: ['희신'], n: '희신(喜神)', t: '용신을 옆에서 도와주는 보조 복 기운.' },
+    { k: ['기신'], n: '기신(忌神)', t: '너를 누르고 기운을 빼앗는 "조심 기운". 이 기운이 몰리는 해엔 욕심을 줄여야 해.' },
+    { k: ['일간'], n: '일간(日干)', t: '태어난 날의 하늘 글자. 그 사람 성격의 중심이야.' },
+    { k: ['일주'], n: '일주(日柱)', t: '태어난 날의 기둥. "甲午일주"처럼 부른다 — 내 성격과 배우자 자리가 같이 담긴 자리야.' },
+    { k: ['일지'], n: '일지(日支)', t: '태어난 날의 땅 글자. 배우자 자리이자 가정 자리야.' },
+    { k: ['월지'], n: '월지(月支)', t: '태어난 달의 땅 글자. 사회·직장·부모 자리야.' },
+    { k: ['년지'], n: '년지(年支)', t: '태어난 해의 땅 글자. 초년·조상·큰 울타리 자리야.' },
+    { k: ['시지'], n: '시지(時支)', t: '태어난 시의 땅 글자. 자식·말년 자리야.' },
+    { k: ['지장간'], n: '지장간(地藏干)', t: '땅 글자 속에 숨어 있는 하늘 글자. 겉으로 안 보이는 속마음이야.' },
+    { k: ['대운'], n: '대운(大運)', t: '10년마다 바뀌는 큰 운의 판. 그 10년 동안 깔리는 바탕 기운이야.' },
+    { k: ['세운'], n: '세운(歲運)', t: '그 한 해에 들어오는 운.' },
+    { k: ['삼재'], n: '삼재(三災)', t: '3년 동안 기운이 눌리는 때. 새로 크게 벌이지 말고 몸과 기존 판을 지키면 지나가.' },
+    { k: ['아홉수'], n: '아홉수', t: '세는나이 끝자리가 9인 해. 마음이 흔들리기 쉬우니 큰 결정은 두 번 확인해.' },
+    { k: ['토정비결'], n: '토정비결', t: '한 해의 흐름을 괘로 풀어 본 옛 점서. 상·중·하 세 괘로 그해를 본다.' },
+    { k: ['비견'], n: '비견(比肩)', t: '나와 같은 기운. 독립심·자존심·내 편. 너무 세면 사람과 돈이 나뉘어.' },
+    { k: ['겁재'], n: '겁재(劫財)', t: '빼앗는 기운. 경쟁·충동·사람에게 새는 돈.' },
+    { k: ['식신'], n: '식신(食神)', t: '먹고사는 재주. 입·손기술·꾸준함·여유.' },
+    { k: ['상관'], n: '상관(傷官)', t: '뿜어내는 재주. 말·재능·반항·구설 — 세게 나가면 옳아도 흉이 돼.' },
+    { k: ['편재'], n: '편재(偏財)', t: '흘러 들어오는 큰돈. 사업·통큰 씀씀이.' },
+    { k: ['정재'], n: '정재(正財)', t: '꼬박꼬박 들어오는 돈. 월급·알뜰·현실 감각.' },
+    { k: ['편관'], n: '편관(偏官·칠살)', t: '나를 누르는 기운. 압박·승부·무서운 추진력.' },
+    { k: ['정관'], n: '정관(正官)', t: '바른 규율. 직장·명예·책임·체면.' },
+    { k: ['편인'], n: '편인(偏印)', t: '낯선 지혜. 직관·비법·꼬인 생각·문서.' },
+    { k: ['정인'], n: '정인(正印)', t: '감싸는 기운. 어머니·학업·자격증·의존.' },
+    { k: ['비겁'], n: '비겁(比劫)', t: '내 편이면서 도둑도 되는 사람 기운. 자존심·경쟁·동업·새는 돈.' },
+    { k: ['식상'], n: '식상(食傷)', t: '입과 손으로 뱉어내는 재주 기운. 말·손기술·콘텐츠.' },
+    { k: ['재성'], n: '재성(財星)', t: '손에 쥐는 돈과 결과물 기운.' },
+    { k: ['관성'], n: '관성(官星)', t: '나를 다스리는 규율·압박·직장·체면 기운.' },
+    { k: ['인성'], n: '인성(印星)', t: '나를 감싸고 채워 주는 배움·보호·어머니·문서 기운.' },
+    { k: ['상관견관'], n: '상관견관(傷官見官)', t: '말·재주가 센데 윗사람·규칙과 정면 충돌하는 구조.' },
+    { k: ['관살 혼잡'], n: '관살 혼잡', t: '이성 별이 둘 이상 섞여 있어 고르는 눈이 흔들리는 것.' },
+    { k: ['재다신약'], n: '재다신약(財多身弱)', t: '돈은 많이 보이는데 내 몸이 그 돈을 못 감당하는 것.' },
+    { k: ['공망'], n: '공망(空亡)', t: '기둥에 구멍이 뚫린 자리. 그 자리에 기대면 기대한 만큼 꼭 안 와.' },
+    { k: ['천을귀인'], n: '천을귀인(天乙貴人)', t: '하늘이 보낸 귀인. 벼랑 끝에서 누가 손을 잡아 주는 복.' },
+    { k: ['문창귀인'], n: '문창귀인(文昌貴人)', t: '글과 말로 먹고사는 복. 콘텐츠·강의·글쓰기에 밥그릇이 붙어.' },
+    { k: ['천덕귀인'], n: '천덕귀인', t: '하늘이 덕을 내린 복. 진짜 위기에서 기적같이 풀려.' },
+    { k: ['월덕귀인'], n: '월덕귀인', t: '사람들 사이에서 공짜로 신뢰를 얻는 복.' },
+    { k: ['학당귀인'], n: '학당귀인', t: '배움의 별. 새로 배우면 남보다 빨리 손에 잡혀.' },
+    { k: ['태극귀인'], n: '태극귀인', t: '뿌리를 타고난 별. 아무리 흔들려도 제 자리로 돌아와.' },
+    { k: ['금여록'], n: '금여록', t: '수레에 재물을 싣고 오는 복. 좋은 자리를 잡으면 돈이 따라와.' },
+    { k: ['암록'], n: '암록', t: '남 모르게 누가 뒤에서 챙겨 주는 복.' },
+    { k: ['도화살'], n: '도화살', t: '사람 시선을 끄는 꽃. 영업·뷰티·콘텐츠에서 돈이 되지만 오해·구설도 따라와.' },
+    { k: ['홍염살'], n: '홍염살', t: '은근한 매력. 말 한 마디에 단골과 팬을 만들어.' },
+    { k: ['역마살'], n: '역마살', t: '발에 바퀴가 붙은 살. 한곳에 묶어 두면 답답해하고, 움직이는 일에서 돈이 붙어.' },
+    { k: ['화개살'], n: '화개살', t: '혼자만 아는 깊은 눈. 예술·전문성의 재주, 같이 오는 외로움.' },
+    { k: ['백호대살'], n: '백호대살', t: '흰 호랑이 기운. 한 방의 집중력과 돌파력, 다만 과로·사고·화를 조심.' },
+    { k: ['괴강살'], n: '괴강살', t: '대장 별. 총명하고 카리스마가 세서 오너로 설 때 빛나.' },
+    { k: ['양인살'], n: '양인살', t: '목에 찬 칼. 승부처에서 무섭게 덤비지만 욱하는 화·수술·사고를 조심.' },
+    { k: ['귀문관살'], n: '귀문관살', t: '촉이 비상한 살. 사람 속을 꿰뚫어 보지만 예민·집착·불면이 따라와.' },
+    { k: ['원진살'], n: '원진살', t: '이유 없이 자꾸 얽히는 사이. 서운함이 오래 남아.' },
+    { k: ['현침살'], n: '현침살', t: '바늘처럼 뾰족한 글자. 말·눈이 예리해 남이 못 보는 걸 짚어 내.' },
+    { k: ['고신살'], n: '고신살', t: '홀로 서는 살. 가까운 사이가 옅고 혼자 있는 시간이 길어.' },
+    { k: ['과숙살'], n: '과숙살', t: '홀로 자는 살. 같이 살아도 마음의 방이 따로 필요해.' },
+    { k: ['고란살'], n: '고란살', t: '외로운 봉황. 배우자 인연이 굴곡지지만 늦게 온 인연이 오래 가.' },
+    { k: ['충(沖)'], n: '충(沖)', t: '정면으로 부딪치는 기운. 흔들림·이동·관계 재편이 일어나.' },
+    { k: ['형(刑)'], n: '형(刑)', t: '가까운 사람과 틀어지는 기운. 기준이 높아 서운함이 곪아.' },
+    { k: ['파(破)'], n: '파(破)', t: '막판에 사소한 변수로 어긋나는 기운.' },
+    { k: ['해(害)'], n: '해(害)', t: '겉으론 괜찮은데 속에 서운함이 쌓이는 기운.' },
+    { k: ['육합(六合)'], n: '육합(六合)', t: '딱 맞물려 묶이는 기운. 사람·계약·인연이 끈끈하게 붙어.' },
+    { k: ['천간합'], n: '천간합', t: '하늘 글자끼리 자석처럼 끌려 묶인 것.' },
+    { k: ['반합'], n: '반합', t: '같은 방향의 사람과 손잡으면 시너지가 나는 반쪽 합.' }
+  ];
+
+  function easyBoxHTML(items, lead) {
+    if (!items || !items.length) return '';
+    return `<div class="easy-box"><div class="easy-head"><span class="easy-mark">무슨 소린고 하니…</span>${lead ? `<span class="easy-lead">${lead}</span>` : ''}</div><ul class="easy-list">${items.map(it => `<li><b>${esc(it.n)}</b> — ${it.t}</li>`).join('')}</ul></div>`;
+  }
+  function easyItemsFor(html, max) {
+    const text = String(html || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ');
+    const found = [];
+    EASY_TERMS.forEach(e => {
+      let idx = -1;
+      for (const key of e.k) { const i = text.indexOf(key); if (i >= 0) { idx = i; break; } }
+      if (idx >= 0) found.push({ idx, n: e.n, t: e.t });
+    });
+    const m = /([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])일주/.exec(text);
+    if (m) found.push({ idx: m.index, n: m[1] + '일주', t: `태어난 날의 기둥이 ${m[1]}라는 뜻. 그날의 기운이 네 성격과 배우자 자리의 바탕이 돼.` });
+    found.sort((a, b) => a.idx - b.idx);
+    const seen = new Set(); const list = [];
+    found.forEach(f => { if (!seen.has(f.n) && list.length < (max || 4)) { seen.add(f.n); list.push({ n: f.n, t: f.t }); } });
+    return list;
+  }
+  function easyBoxFor(html, opts) {
+    opts = opts || {};
+    const list = easyItemsFor(html, opts.max || 4);
+    return list.length ? easyBoxHTML(list, opts.lead) : '';
+  }
+  function easyBoxMake(lines, lead) {
+    const items = (lines || []).filter(Boolean).map(x => typeof x === 'string' ? { n: '한마디로', t: x } : x);
+    return items.length ? easyBoxHTML(items, lead) : '';
+  }
+
+  // ---------- 2) 점수 기준선 게이지 ----------
+  function scoreBand(sc) {
+    sc = Number(sc) || 0;
+    if (sc >= 80) return { key: 'top', label: '최상위권', desc: '복이 아주 크게 트인 판', cls: 'top' };
+    if (sc >= 70) return { key: 'high', label: '꽤 높은 편', desc: '상위권', cls: 'high' };
+    if (sc >= 55) return { key: 'mid', label: '무난한 보통 편', desc: '평균대', cls: 'mid' };
+    if (sc >= 40) return { key: 'low', label: '숨 고르는 편', desc: '다져가는 구간', cls: 'low' };
+    return { key: 'warn', label: '크게 조심할 판', desc: '버티는 구간', cls: 'warn' };
+  }
+  function bandNote(sc) {
+    const k = scoreBand(sc).key;
+    return k === 'top' ? '네 점수는 기준선 한참 위, 가장 크게 트인 자리다.' :
+      k === 'high' ? '네 점수는 평균 위, 꽤 높은 편에 올라 있다.' :
+      k === 'mid' ? '네 점수는 평균대 — 무난하게 흐른다.' :
+      k === 'low' ? '네 점수는 평균 아래 — 숨 고르며 다지는 구간이다.' :
+      '네 점수는 기준선 아래 — 조심하고 버텨야 하는 구간이다.';
+  }
+  function gaugeHTML(sc, opts) {
+    opts = opts || {};
+    sc = Math.max(0, Math.min(100, Math.round(Number(sc) || 0)));
+    const band = scoreBand(sc);
+    const grade = opts.grade ? `<span class="g-grade">${esc(opts.grade)}</span>` : '';
+    const note = opts.note || bandNote(sc);
+    if (opts.compact) {
+      const shortNote = { top: '기준선 위 · 크게 트인 판', high: '평균 위 · 상위권', mid: '평균대 · 무난', low: '평균 아래 · 다져가는 구간', warn: '기준선 아래 · 버텨야 함' }[band.key];
+      return `<div class="gauge compact ${band.cls}"><div class="gauge-top"><span class="gauge-num">${sc}<small>점</small></span><span class="gauge-band">${band.label}</span>${grade}</div><div class="gauge-track" role="img" aria-label="${sc}점, ${band.label}"><span class="gauge-zone"></span><span class="gauge-fill" style="width:${sc}%"></span><span class="gauge-base" style="left:60%"></span></div><div class="gauge-note">${shortNote}</div></div>`;
+    }
+    return `<div class="gauge ${band.cls}"><div class="gauge-top"><span class="gauge-num">${sc}<small>점</small></span><span class="gauge-band">${band.label} <em>· ${band.desc}</em></span>${grade}</div><div class="gauge-track" role="img" aria-label="${sc}점, ${band.label}"><span class="gauge-zone"></span><span class="gauge-fill" style="width:${sc}%"></span><span class="gauge-base" style="left:60%"><b>평균 기준선</b></span></div><div class="gauge-scale"><span>0</span><span>40</span><span>55</span><span>70</span><span>80</span><span>100</span></div><div class="gauge-note">보통 55~65점대가 평균 기준선 — ${note}</div></div>`;
+  }
+  function inlineGauge(sc, label) {
+    const band = scoreBand(sc);
+    return `<span class="igauge ${band.cls}"><i style="width:${Math.max(0, Math.min(100, sc))}%"></i><u style="left:60%"></u></span><b class="ig-num">${sc}</b><em class="ig-band">${band.label}${label ? ' · ' + esc(label) : ''}</em>`;
+  }
+
+  // ---------- 3) 개운법 — 부족한 오행 채우기 · 센 살 다루기 ----------
+  const EL_GAEWOON = {
+    '목': { name: '나무(목)', color: '초록·청록·연두', num: '3·8', dir: '동쪽', food: '시금치·냉이·부추 같은 잎채소, 녹차·국화차, 신맛 조금', habit: '아침 10분 산책, 새벽에 창문 열기, 책 한 챕터 읽기', env: '창가 화분·초록 커튼, 나무 소반·책상', hobby: '식물 키우기, 등산, 글쓰기·서예' },
+    '화': { name: '불(화)', color: '붉은 주황·버건디·자주', num: '2·7', dir: '남쪽', food: '생강차·대추차·계피차, 따뜻한 국물, 파·고추 조금', habit: '햇볕 20분 쬐기, 가벼운 유산소(걷기·줄넘기), 웃으며 수다 떨기', env: '햇살 드는 남향 자리, 노란 조명, 따뜻한 색 방석', hobby: '요리, 노래·춤, 아침 러닝' },
+    '토': { name: '흙(토)', color: '베이지·노란·흙빛', num: '5·0', dir: '중앙·남서쪽', food: '단호박·고구마·감자, 현미밥, 대추·밤, 생강대추차', habit: '세 끼 제때 먹기, 11시 전 잠, 저녁 5분 장부 정리', env: '낮은 나무 소반, 도자기·린넨 커튼, 안정된 조명', hobby: '텃밭·베란다 채소, 도예·베이킹, 동네 한 바퀴' },
+    '금': { name: '쇠(금)', color: '흰색·회색·은색', num: '4·9', dir: '서쪽', food: '배·무·도라지·연근, 익은 배추김치, 보리차·백차', habit: '가방·책상 정리정돈, 계약서 꼼꼼히 읽기, 복식호흡 5분', env: '흰 커튼·깔끔한 벽, 금속 소품, 환기 잘 되는 창가', hobby: '근력 운동, 악기 연주, 가계부 쓰기' },
+    '수': { name: '물(수)', color: '검정·남색·파랑', num: '1·6', dir: '북쪽', food: '검은콩·미역·김·멸치, 물 1.5L, 오미자차·결명자차', habit: '물 자주 마시기, 저녁 반신욕, 자기 전 생각 정리 노트', env: '조용하고 어두운 침실, 물소리 들리는 자리, 파란 침구', hobby: '수영, 바다·강 산책, 조용한 음악 감상' }
+  };
+  const EL_REDUCE = {
+    '목': '새로운 걸 벌리기 전에 하나만 마무리하고, 햇볕·운동(화)으로 기운을 넘겨 보내라.',
+    '화': '카페인·매운 음식·밤늦은 화를 줄이고, 물 한 잔과 조용한 산책(수)으로 열을 식혀라.',
+    '토': '생각과 걱정을 노트에 내려놓고, 산책·호흡(금)으로 굳은 기운을 풀어라.',
+    '금': '참고 참아서 냉랭해지지 말고, 웃고 노래하고(화) 따뜻하게 넘겨라 — 거절은 한 번만 말해라.',
+    '수': '밤새 생각 꼬는 것을 끊고, 아침 햇볕과 가벼운 땀(화·토)으로 물길을 돌려라.'
+  };
+  const SAL_GAEWOON = {
+    '백호대살': { mean: '흰 호랑이 기운', tip: '추진력·승부 본능. 운동(복싱·러닝·헬스)으로 열을 빼고, 전문직·현장 대장·의료·소방·요식처럼 목숨 걸고 해내는 일에 쓰면 복이 된다. 운전·과로·수술을 조심하고, 화가 끓으면 셋 세고 하루 뒤에 말해라.' },
+    '괴강살': { mean: '대장 별', tip: '오너·강사·반장처럼 내 이름 걸고 판을 짜는 자리에 써라. 결제·서명·큰 결정은 혼자 하지 말고 한 사람과 나눠 확인하면 독선이 독주로 안 간다.' },
+    '양인살': { mean: '칼 기운', tip: '미용·의료·칼 쓰는 전문직·운동·현장 일에서 날을 갈면 무기가 된다. 말·메시지는 보내기 전에 한 번 지워 다시 쓰는 습관이 칼을 돈으로 바꾼다.' },
+    '귀문관살': { mean: '촉이 비상한 살', tip: '상담·기획·작가·심리·분석처럼 "남이 못 보는 걸 보는 일"에 쓰면 최고다. 밤 11시 넘어 혼자 꼬아 생각하는 습관만 끊으면 재주로 남는다.' },
+    '원진살': { mean: '얽히는 살', tip: '인연의 선을 분명히 긋고, 돈·일은 문서로만 해라. 서운함은 그날그날 말로 풀고 오래 곱씹지 않으면 오히려 관계가 깊어진다.' },
+    '현침살': { mean: '바늘 살', tip: '말·글·바느질·의료·디자인처럼 정밀하게 찌르는 재주로 바꿔 써라. 하루에 칭찬 한 마디를 일부러 붙이면 바늘이 사람을 살린다.' },
+    '홍염살': { mean: '은근한 매력', tip: '방송·영업·뷰티·콘텐츠·브랜딩에 쓰면 돈이 된다. 호감과 진심 사이 선을 분명히 그어야 꽃이 오래 핀다.' },
+    '도화살': { mean: '사람 시선 끄는 꽃', tip: '접객·방송·콘텐츠·영업·뷰티에 써라. 시선은 돈으로 받고 마음은 천천히 줘라 — 호감을 인연으로 착각하지 마라.' },
+    '역마살': { mean: '떠도는 살', tip: '여행·유통·온라인·영업·출장·중개처럼 움직이는 일에 쓰고, 기술·단골·사람 하나는 꼭 남겨 정착의 닻을 내려라.' },
+    '화개살': { mean: '고독의 재주', tip: '글·예술·기획·연구·명상에 쓰면 무기가 된다. 일주일에 한 번은 사람을 만나 온기를 채워야 재주가 외로움으로 굳지 않는다.' },
+    '공망': { mean: '구멍 뚫린 자리', tip: '그 자리에 기대지 말고, 공부·기록·나눔·취미처럼 결과가 다른 곳에 남는 일에 써라. 욕심을 반만 내려놓으면 오히려 편해진다.' },
+    '고란살': { mean: '외로운 봉황', tip: '혼자 집중하는 전문 일에 쓰고, 인연은 늦게라도 천천히 가라 — 서두르지 않는 만큼 오래 간다.' },
+    '고신살': { mean: '홀로 서는 살', tip: '독립된 일·1인 작업실이 어울린다. 사람 만나는 날을 달력에 미리 박아 두면 외로움이 재주로만 남지 않는다.' },
+    '과숙살': { mean: '홀로 자는 살', tip: '마음의 방을 따로 정해 두고, 표현을 한 마디 더 늘려라 — 가까운 사람일수록 말로 확인해 줘라.' }
+  };
+  function gaewoon(ch) {
+    const oh = ch.saju.oh, ys = ch.yongsin;
+    const zeroEls = EL_ORDER.filter(e => oh[e] === 0);
+    const sorted = EL_ORDER.slice().sort((a, b) => oh[a] - oh[b]);
+    const minEl = sorted[0], maxEl = sorted.slice().reverse()[0];
+    const lackEls = zeroEls.length ? zeroEls.slice(0, 2) : [minEl];
+    const primary = ys.yong;
+    const showEls = Array.from(new Set(lackEls.concat([primary]))).slice(0, 2);
+    const salList = ch.shinsalClass.sal || [];
+    const topSal = salList[0] || null;
+    const elCards = showEls.map(el => {
+      const g = EL_GAEWOON[el];
+      return `<div class="gw-card"><div class="gw-title"><span class="gw-el el-${el}">${el}</span> ${g.name} 기운 채우기${el === primary ? ' <em>· 네 용신</em>' : ''}</div><ul class="gw-list"><li><b>색깔</b> ${g.color}</li><li><b>숫자</b> ${g.num}</li><li><b>방향</b> ${g.dir}</li><li><b>음식·차</b> ${g.food}</li><li><b>일상 습관</b> ${g.habit}</li><li><b>환경·취미</b> ${g.env} · ${g.hobby}</li></ul></div>`;
+    }).join('');
+    const elHtml = `<p>오행을 세어 보니 <b>부족한 기운은 ${lackEls.join('·')}</b>${zeroEls.length ? ' — 아예 없는 기운이여' : `(${oh[minEl]}개로 제일 얇다)`}, <b>넘치는 기운은 ${maxEl}(${oh[maxEl]}개)</b>여. 그래서 네가 일상에서 채워야 할 기운은 <b>${showEls.join('·')}</b>${showEls.includes(primary) ? ` — 그중 <b>${primary}</b>가 네 용신이다` : `, 그리고 네 용신은 <b>${primary}</b>다`}.</p>
+      ${elCards}
+      <p class="gw-reduce"><b>넘치는 ${maxEl} 기운 덜어내기 —</b> ${EL_REDUCE[maxEl]}</p>
+      <p class="muted">부적이나 굿에 돈 쓸 필요 없다. 옷 색 하나, 밥상 한 접시, 방 안 소품 하나, 하루 습관 하나에서 기운은 얼마든지 채운다.</p>`;
+    let salHtml;
+    if (salList.length) {
+      salHtml = `<p>네 기둥에 붙은 살(煞)을 하나씩 꺼내 보자. 무서워서 피할 살이 아니라, <b>어디에 써먹느냐</b>에 따라 복이 되는 기운이여.</p>` +
+        salList.map(x => {
+          const g = SAL_GAEWOON[x.name] || { mean: '기운', tip: '그 기운을 억누르지 말고 재주·일·습관으로 바꿔 써라.' };
+          const inf = SHINSAL_INFO[x.name] || {};
+          return `<div class="gw-sal"><div class="gw-sal-head"><span class="tg ${inf.kind || '중'}">${esc(x.name)}</span><span class="muted">[${esc(x.where.join('·'))}]</span><b>${esc(g.mean)}</b></div><p>${g.tip}</p></div>`;
+        }).join('') +
+        `<p class="muted">살이 강한 사람일수록 그 힘을 어디에 쓰느냐가 인생을 가른다. 직업·재주·운동·습관으로 돌려 쓰면 제일 센 살이 제일 큰 복이 된다.</p>`;
+    } else {
+      salHtml = `<p>네 기둥엔 사람을 베는 센 살이 크게 안 보인다. 살이 없는 사주는 조용한 대신 판을 흔들 힘도 약하니, <b>${primary}</b> 기운을 꾸준히 채워 스스로 힘을 만들어라. ${EL_GAEWOON[primary].habit.split(',')[0]}부터.</p>`;
+    }
+    const g1 = EL_GAEWOON[primary];
+    const salShort = topSal ? (SAL_GAEWOON[topSal.name] ? topSal.name + '은(는) ' + SAL_GAEWOON[topSal.name].tip.split('.')[0] : '') : '센 살 대신 기본 기운으로 승부';
+    const line = `<b>${primary}</b> 기운(${g1.color}, ${g1.dir}, 숫자 ${g1.num})을 가까이 — 오늘은 ${g1.habit.split(',')[0]}; ` + (topSal ? `<b>${esc(topSal.name)}</b>은 ${SAL_GAEWOON[topSal.name] ? SAL_GAEWOON[topSal.name].tip.split('.')[0] : '재주로 돌려 쓰기'}.` : `센 살이 없으니 ${primary} 기운을 꾸준히 채우면 된다.`);
+    const teaserHtml = `<div class="gw-teaser"><div class="gw-teaser-row"><span class="gw-tag">채울 기운</span><b>${primary}</b>${showEls.filter(e => e !== primary).length ? ' · ' + showEls.filter(e => e !== primary).join('·') : ''} — ${g1.color} / ${g1.dir} / 숫자 ${g1.num} / ${g1.food.split(',')[0]} / ${g1.habit.split(',')[0]}</div><div class="gw-teaser-row"><span class="gw-tag">센 살 다루기</span>${topSal ? `<b>${esc(topSal.name)}</b> — ${SAL_GAEWOON[topSal.name] ? SAL_GAEWOON[topSal.name].tip.split('.')[0] : '재주로 돌려 쓰기'}.` : '사람을 베는 센 살은 안 보인다 — ' + primary + ' 기운을 채워 스스로 힘을 만들어라.'}</div><p class="muted">전체 처방은 평생 팔자 장부 하단과 각 장부 끝에 이어서 적어 놨다.</p></div>`;
+    return { primary, showEls, lackEls, maxEl, elHtml, salHtml, line, teaserHtml, topSal, salShort };
+  }
+
+  // ---------- 4) 확실한 당근 — 긍정 포인트 카드 ----------
+  function chartStrengths(ch, max) {
+    const s = ch.saju, ds = s.d.s, c = ch.prof.counts;
+    const dm = DM[ds];
+    const gu = (ch.shinsalClass.guiin || []).map(x => x.name);
+    const sal = (ch.shinsalClass.sal || []).map(x => x.name);
+    const out = [];
+    out.push({ t: '타고난 무기', b: dm.weapon + ' — ' + dm.title.split('·')[0].trim() + '의 결.' });
+    if (gu.includes('천을귀인')) out.push({ t: '천을귀인', b: '벼랑 끝에 몰려도 누가 손을 잡아 주는 복. 큰 흉을 피해 간다.' });
+    if (gu.includes('천덕귀인') || gu.includes('월덕귀인')) out.push({ t: '천덕·월덕귀인', b: '하늘과 사람이 덕을 내렸다 — 위기에서 기적같이 풀리고, 사람들이 공짜로 믿어 준다.' });
+    if (gu.includes('문창귀인')) out.push({ t: '문창귀인', b: '머리와 입으로 먹고사는 복 — 글·말·콘텐츠에 밥그릇이 붙는다.' });
+    if (gu.includes('학당귀인') || gu.includes('태극귀인')) out.push({ t: '학당·태극귀인', b: '배우면 남보다 빨리 손에 잡고, 인생이 흔들려도 제 자리로 돌아온다.' });
+    if (gu.includes('금여록') || gu.includes('암록')) out.push({ t: '금여록·암록', b: '좋은 자리를 타고 돈이 들어오고, 뒤에서 몰래 챙겨 주는 사람이 있다.' });
+    if (c.식상 >= 1) out.push({ t: `입과 손의 재주(식상 ${c.식상})`, b: '말·손기술·기획·콘텐츠 중 하나는 남보다 낫다.' });
+    if (c.재성 >= 1) out.push({ t: `돈 냄새 맡는 눈(재성 ${c.재성})`, b: '어디서 돈이 도는지 본능이 안다.' });
+    if (c.인성 >= 1) out.push({ t: `배움의 복(인성 ${c.인성})`, b: '배우면 남보다 빨리 내 것이 된다. 자격·문서에 강하다.' });
+    if (c.관성 >= 1) out.push({ t: `책임감(관성 ${c.관성})`, b: '맡기면 반드시 해내는 자리.' });
+    if (c.비겁 >= 1) out.push({ t: `독립심(비겁 ${c.비겁})`, b: '남 밑에서 굽실거리지 않고 내 이름 걸고 선다.' });
+    if (sal.includes('도화살') || sal.includes('홍염살')) out.push({ t: '사람 끌어들이는 인기', b: '가만히 있어도 눈에 띄고, 웃음 한 번에 단골과 팬이 붙는다.' });
+    if (sal.includes('역마살')) out.push({ t: '움직이며 판 넓히는 힘', b: '한곳에 묶어 두면 병이 나지만, 움직이는 일에선 돈이 붙는다.' });
+    if (sal.includes('화개살')) out.push({ t: '남이 못 보는 디테일', b: '예술·직관·전문성의 눈 — 남들이 지나치는 결을 잡아낸다.' });
+    if (sal.includes('괴강살') || sal.includes('양인살') || sal.includes('백호대살')) out.push({ t: '승부처의 배짱', b: '남들이 겁먹을 때 먼저 덤비는 한 방의 집중력과 돌파력.' });
+    out.push({ t: `쓸 기운 ${ch.yongsin.yong}`, b: `${ch.yongsin.yong} 기운이 들어오는 해·사람·옷 색·방향이 네 편에 선다.` });
+    const bd = ch.bestDaeun;
+    out.push({ t: `황금기 ${bd.age}~${bd.age + 9}세`, b: `${bd.year}년 무렵 시작되는 ${gz(bd)} 대운 — 평생 운이 제일 크게 열리는 10년(${bd.score}점).` });
+    const bestY = ch.years.filter(y => y.year >= 2026 && y.year <= 2036).sort((a, b) => b.score - a.score)[0];
+    if (bestY) out.push({ t: `제일 좋은 해 ${bestY.year}년`, b: `${gz(bestY)} ${bestY.score}점 — 이 해에 큰 결정을 걸면 잘 풀린다.` });
+    return out.slice(0, max || 5);
+  }
+  function envyLine(ch) {
+    const c = ch.prof.counts;
+    const gu = (ch.shinsalClass.guiin || []).map(x => x.name);
+    const sal = (ch.shinsalClass.sal || []).map(x => x.name);
+    let line;
+    if (gu.includes('천을귀인')) line = '벼랑 끝에 몰려도 누가 손을 잡아 주는 <b>천을귀인</b>이 기둥에 붙어 있는 것';
+    else if (gu.includes('문창귀인')) line = '말과 글로 돈이 되는 <b>문창귀인</b>을 타고난 것';
+    else if (gu.includes('천덕귀인') || gu.includes('월덕귀인')) line = '사람들이 공짜로 믿어 주는 <b>덕(천덕·월덕귀인)</b>이 붙어 있는 것';
+    else if (gu.includes('학당귀인') || gu.includes('태극귀인')) line = '배우면 남보다 빨리 손에 잡히는 <b>학당·태극귀인</b>의 복';
+    else if (gu.includes('금여록') || gu.includes('암록')) line = '좋은 자리를 타고 돈이 들어오고 뒤에서 챙겨 주는 사람이 있는 <b>금여록·암록</b>의 복';
+    else if (c.식상 >= 2) line = `입과 손으로 먹고사는 <b>재주(식상 ${c.식상}개)</b>를 타고난 것`;
+    else if (c.재성 >= 2) line = `돈 냄새를 맡는 <b>눈(재성 ${c.재성}개)</b>을 타고난 것`;
+    else if (c.인성 >= 2) line = `배우면 남보다 빨리 내 것이 되는 <b>머리(인성 ${c.인성}개)</b>`;
+    else if (c.비겁 >= 2) line = '남 밑에서 굽실거리지 않는 <b>독립심</b>';
+    else if (sal.includes('도화살') || sal.includes('홍염살')) line = '웃음 한 번에 사람을 끌어들이는 <b>매력</b>';
+    else if (sal.includes('화개살')) line = '남이 못 보는 걸 잡아내는 <b>눈(화개살)</b>';
+    else if (sal.includes('역마살')) line = '움직이는 곳마다 길을 찾는 <b>역마살의 발</b>';
+    else if (c.관성 >= 1) line = '맡기면 해내는 <b>책임감(관성)</b>';
+    else line = `쓸 기운 <b>${ch.yongsin.yong}</b>이 들어올 때 판이 열리는 것`;
+    return `할매가 네 팔자에서 제일 부러운 것 하나만 꼽자면 — <b>${line}</b>이여. 돈 주고도 못 사는 복이니, 그걸 아니까 남한테 자꾸 기대지 말고 제 값어치를 받고 살아라.`;
+  }
+  function carrotCard(ch, opts) {
+    opts = opts || {};
+    const items = opts.items || chartStrengths(ch, opts.max || 4);
+    const html = items.map(it => typeof it === 'string' ? `<li>${it}</li>` : `<li><b>${esc(it.t)}</b> — ${it.b}</li>`).join('');
+    return `<div class="carrot-card"><div class="carrot-top"><span class="carrot-seal">福</span><div><div class="carrot-kicker">${esc(opts.kicker || '할매가 확실히 주는 당근')}</div><div class="carrot-title">${esc(opts.headline || '타고난 복 — 할매가 먼저 보여 주고 싶은 것')}</div></div></div><ul class="carrot-list">${html}</ul>${opts.tail ? `<p class="carrot-tail">${opts.tail}</p>` : ''}</div>`;
+  }
+
+  // ---------- 5) 청양 강수덕은 누구인가 — 스토리 ----------
+  const STORY_FOLD = `<p>충남 청양, 칠갑산 자락. 버스도 하루 몇 번 들어오지 않는 산골 마을에 여든네 살 강수덕 할매가 산다. 스물일곱에 시집와 밤마다 등불 아래 낡은 만세력을 펴 들었고, 그 뒤 <b>쉰일곱 해</b> 동안 손때 묻은 장부에 수만 명의 팔자와 사연을 적어 왔다.</p>
+    <p>동네 어른의 혼삿날을 봐 주는 데서 시작한 소문이, 장사에 실패한 사람·자식 걱정에 잠 못 이루는 엄마·인연을 묻는 이들을 시외버스 갈아타고 칠갑산 아랫마을까지 불러 모았다.</p>
+    <p>할매는 빈말을 하지 않는다. 좋은 말도 쓴소리도 다 한다. 그런데도 사람들이 다시 찾아오는 건 — 한 번 본 팔자를 “맞히고” 끝내지 않고 “살려 내는” 쪽으로 말해 주기 때문이다.</p>`;
+  function storyHTML() {
+    const S = [];
+    S.push(`<div class="story-hero"><span class="story-kicker">칠갑산 자락 · 충남 청양군 대치면</span><h2 class="story-title">청양 강수덕은 누구인가</h2><p class="story-sub">姜守德 · 1942년생 · 여든네 살 · 명리 공부 쉰일곱 해</p><div class="story-quote">“왔냐. 뭣이 그리 궁금해서 여기까지 왔어.”</div></div>`);
+    S.push(`<div class="story-body">`);
+    S.push(`<h3 class="story-h">1942년, 칠갑산 자락의 소녀</h3>
+      <p>충청남도 청양군 대치면. 칠갑산 줄기가 마을을 병풍처럼 감싼 곳에서 수덕은 1942년에 태어났다. 버스도 하루 몇 번 들어오지 않는 작은 산골이었다.</p>
+      <p>어린 시절부터 수덕은 사람의 기색을 살피는 눈이 남달랐다. 마을 어른이 웃어도 “저 양반 속이 안 좋구먼” 하고 알아챘고, 장사꾼이 지나가면 “오늘은 장사가 안 될 상”이라 혼자 중얼거렸다. 동네 사람들은 그런 소녀를 신기해하면서도 괜히 옆에 앉히고 싶어 했다.</p>`);
+    S.push(`<h3 class="story-h">처음 만세력을 펴 든 밤</h3>
+      <p>스물일곱에 시집을 와 낮에는 밭을 일구고 밤에는 아궁이 불을 지피며 살았다. 그러던 어느 날, 집안 어른이 물려준 낡은 명리학 책 한 권을 꺼내 들었다. 종이가 너덜거리고 글씨가 바랜 책이었다.</p>
+      <p>그날 밤, 등불을 조금 낮춰 놓고 처음 만세력을 펴 들었다. 자기 생년월일시를 적어 넷째 기둥까지 채워 놓자, 지난 이십몇 해가 한 장의 장부 위에 그대로 앉아 있었다. “아— 이게 나였구나.” 수덕은 그 자리에서 새벽닭이 울 때까지 책을 놓지 못했다.</p>
+      <p>그 뒤로 밤마다 등불이 켜졌다. 낮에는 흙을 만지고 밤에는 글자를 만지는 세월이 오십 년 넘게 이어졌다.</p>`);
+    S.push(`<h3 class="story-h">사람들이 시외버스를 갈아타고 찾아온 이유</h3>
+      <p>처음에는 동네 어른들의 혼삿날과 이삿날을 봐 주는 정도였다. “수덕이 보면 꼭 들어맞는다”는 소문이 하나둘 퍼지자, 어느 날은 장사에 실패한 사내가 술 냄새를 풍기며 찾아왔고, 어느 날은 자식 걱정에 잠 못 이루는 엄마가 여수에서 버스를 두 번 갈아타고 왔다.</p>
+      <p>인연과 앞날을 묻는 처녀, 보증을 서고 밤마다 가슴을 쓸어 내리는 아저씨, 이혼했다는 소식을 들키지 않으려 읍내에서 수소문해 온 아낙도 있었다. 할매는 그 사람들의 사연을 받아 적듯 낡은 장부에 팔자와 함께 한 줄씩 적어 두었다. 그러고는 얼굴도 모르는 그 사람이 버스를 타고 돌아가는 길에 오래도록 마음이 가벼웠으면 하고 기도하듯 말을 덧붙였다.</p>`);
+    S.push(`<h3 class="story-h">손때 묻은 장부와 쉰일곱 해</h3>
+      <p>할매의 작은 방에는 손때 묻은 만세력 책과 빛바랜 장부들이 산처럼 쌓여 있다. 그 장부에는 쉰일곱 해 동안 마주했던 사람들의 사주와 살아온 이야기가 빼곡히 적혀 있다. 수만 명의 팔자가 검지 손가락이 닿은 자리마다 굵은 때로 남아 있다.</p>
+      <p>사람마다 타고난 팔자가 다르고, 복이 들어오는 때와 인연이 머무는 때도 다르다는 것이 할매가 그 장부로 배운 것이다. 좋은 운이 왔다고 무조건 좋아하지도, 나쁜 운이 왔다고 낙담하지도 말라고 한다.</p>`);
+    S.push(`<h3 class="story-h">쉰일곱 해 동안 지켜 온 원칙</h3>
+      <p class="story-quote">“팔자를 맞히는 건 반쪽이고, 살려 내는 게 진짜 공부여.”</p>
+      <p>할매는 늘 이 말을 한다. 남의 약점을 들춰 겁을 주는 건 점집에서나 하는 짓이요, 할매가 보는 건 “이 사람이 어디서 미끄러지고, 어떻게 딛고 일어서는가”다.</p>
+      <p class="story-quote">“팔자가 사람을 끌고 가는 것 같어도, 결국 그 팔자를 살아내는 건 지 자신이여.”</p>
+      <p>그래서 할매는 좋은 말도 확실히 하고, 쓴소리도 확실히 한다. 그리고 마지막엔 꼭 처방 한 줄을 남긴다 — “그래서 이것만 피하면 훨씬 크게 먹는다.”</p>`);
+    S.push(`<h3 class="story-h">오늘의 강수덕 할매</h3>
+      <p>여든네 살. 화려한 한복이나 무속인 옷이 아니라 오래된 꽃무늬 블라우스에 짙은색 누빔 조끼를 입고, 희끗희끗한 백발을 단정히 뒤로 묶은 할매다. 화장기 없는 얼굴에, 사람의 속을 들여다보는 듯한 깊고 차분한 눈빛. 쉽게 웃지 않지만 무섭지는 않다.</p>
+      <p>지금은 방 문턱에 낮은 소반 하나 펴 놓고, 산을 찾아오지 못하는 사람들의 팔자를 이 작은 장부 앱으로 대신 읽어 준다. “생년월일이랑 태어난 시부터 일러 봐. 할매가 한번 들여다보게.”</p>`);
+    S.push(`</div>`);
+    return S.join('');
+  }
+
+
+  // ---------- 6) 내 팔자 유형 — MBTI식 12종 배지 ----------
+  const PERSONA_TYPES = [
+    { id: 'bulldozer', name: '불도저 개척가형', seal: '拓', tags: ['#밀어붙이기', '#독립심', '#승부욕'],
+      summary: '남 밑에선 숨이 막히고, 내 이름 걸고 판을 열 때 가장 빛나는 사람.',
+      stage: '1인 사업 · 현장 대장 · 영업 개척 · 오너',
+      score: ch => { const c = ch.prof.counts, s = ch.shinsalClass.sal.map(x => x.name);
+        return c.비겁 * 3 + (ch.prof.strengthKey === '강' ? 3 : 0) + (s.includes('양인살') || s.includes('백호대살') || s.includes('괴강살') ? 2 : 0) + (c.관성 === 0 ? 2 : 0) - c.관성; } },
+    { id: 'bigmoney', name: '큰손 사업가형', seal: '商', tags: ['#돈감각', '#판짜기', '#통큰승부'],
+      summary: '돈 냄새를 맡고, 굴러오는 기회를 손에 쥐는 눈이 있어요.',
+      stage: '사업 · 영업 · 유통 · 중개 · 투자 판',
+      score: ch => { const c = ch.prof.counts, d = ch.prof.detail;
+        return c.재성 * 3 + (d['편재'] >= 1 ? 2 : 0) + (c.식상 >= 1 ? 1 : 0) - (ch.prof.strengthKey === '약' ? 1 : 0); } },
+    { id: 'scholar', name: '깊은 샘물 학문가형', seal: '學', tags: ['#깊이파기', '#배움', '#직관'],
+      summary: '겉은 조용한데 속엔 생각의 우물이 깊어요. 한번 파면 남보다 깊게 들어가는 사람.',
+      stage: '연구 · 교육 · 자격 · 기획 · 상담',
+      score: ch => { const c = ch.prof.counts, g = ch.shinsalClass.guiin.map(x => x.name);
+        return c.인성 * 3 + (g.includes('문창귀인') ? 2 : 0) + (g.includes('학당귀인') || g.includes('태극귀인') ? 1 : 0) + (ch.prof.detail['편인'] >= 1 ? 1 : 0); } },
+    { id: 'artist', name: '달빛 무대 예술가형', seal: '藝', tags: ['#표현', '#감성', '#시선'],
+      summary: '가만히 있어도 눈에 띄고, 재주가 사람을 끌어들이는 사람.',
+      stage: '콘텐츠 · 뷰티 · 방송 · 예술 · 브랜딩',
+      score: ch => { const c = ch.prof.counts, s = ch.shinsalClass.sal.map(x => x.name), d = ch.prof.detail;
+        return c.식상 * 2 + (s.includes('도화살') ? 3 : 0) + (s.includes('홍염살') ? 2 : 0) + (s.includes('화개살') ? 2 : 0) + (d['상관'] >= 1 ? 1 : 0); } },
+    { id: 'artisan', name: '한 우물 장인형', seal: '匠', tags: ['#집중', '#손재주', '#꼼꼼'],
+      summary: '한 가지에 꽂히면 끝까지 파고들어, 손끝에 진짜 실력이 남는 사람.',
+      stage: '기술 · 전문직 · 요식 · 뷰티 · 공예 · 의료',
+      score: ch => { const c = ch.prof.counts, s = ch.shinsalClass.sal.map(x => x.name), d = ch.prof.detail;
+        return c.식상 * 2 + c.관성 * 2 + (s.includes('화개살') || s.includes('현침살') ? 2 : 0) + (d['정관'] >= 1 ? 1 : 0) + (d['식신'] >= 1 ? 1 : 0); } },
+    { id: 'healer', name: '마음 잇는 상담가형', seal: '和', tags: ['#공감', '#눈치', '#힐링'],
+      summary: '남의 마음 한쪽을 먼저 읽어 주는 다정한 눈이 있어요.',
+      stage: '상담 · 교육 · 복지 · 서비스 · 의료',
+      score: ch => { const c = ch.prof.counts, s = ch.shinsalClass.sal.map(x => x.name), g = ch.shinsalClass.guiin.map(x => x.name), d = ch.prof.detail;
+        return c.인성 * 2 + (d['식신'] >= 1 ? 2 : 0) + (s.includes('귀문관살') ? 2 : 0) + (g.includes('천을귀인') || g.includes('월덕귀인') ? 1 : 0) + (ch.saju.gender === 'F' ? 0.5 : 0); } },
+    { id: 'fighter', name: '판 흔드는 승부사형', seal: '勝', tags: ['#배짱', '#승부', '#속도'],
+      summary: '남들이 겁먹을 때 먼저 덤비고, 큰 승부처에서 이기는 사람.',
+      stage: '영업 · 운동 · 현장 · 투자 · 법 · 의료',
+      score: ch => { const s = ch.shinsalClass.sal.map(x => x.name), d = ch.prof.detail;
+        return (s.includes('양인살') ? 3 : 0) + (s.includes('백호대살') ? 3 : 0) + (s.includes('괴강살') ? 2 : 0) + (d['편관'] >= 1 ? 2 : 0) + (d['상관'] >= 1 ? 1 : 0); } },
+    { id: 'keeper', name: '복을 모으는 살림가형', seal: '福', tags: ['#알뜰', '#안정', '#신뢰'],
+      summary: '꼬박꼬박 쌓고, 사람을 안심시키는 손이 있어요. 오래 가는 재산은 너 같은 사람이 만들어요.',
+      stage: '재무 · 관리 · 부동산 · 공무 · 교육 · 요식',
+      score: ch => { const d = ch.prof.detail, c = ch.prof.counts;
+        return d['정재'] * 3 + d['정관'] * 2 + c.인성 * 1 + (ch.prof.myEl === '토' ? 1 : 0); } },
+    { id: 'wanderer', name: '자유로운 유랑가형', seal: '遊', tags: ['#이동', '#온라인', '#새판'],
+      summary: '한 곳에 묶어 두면 병이 나는 사람. 길 위에서 더 큰 걸 줍는 팔자.',
+      stage: '유통 · 온라인 · 여행 · 출장 · 중개 · 무역',
+      score: ch => { const s = ch.shinsalClass.sal.map(x => x.name), d = ch.prof.detail, c = ch.prof.counts;
+        return (s.includes('역마살') ? 4 : 0) + (d['편재'] >= 1 ? 1 : 0) + (c.식상 >= 2 ? 1 : 0) + (ch.rels.some(r => r.type === '충') ? 1 : 0); } },
+    { id: 'strategist', name: '황금 저울 전략가형', seal: '策', tags: ['#계획', '#분석', '#판단'],
+      summary: '감정에 휘둘리지 않고 셈을 정확히 놓는 머리 — 판을 한 수 앞서 읽는 사람.',
+      stage: '기획 · 전략 · 금융 · 분석 · 자문 · 컨설팅',
+      score: ch => { const c = ch.prof.counts, d = ch.prof.detail;
+        return c.관성 * 2 + (d['편인'] >= 1 ? 2 : 0) + (d['상관'] >= 1 ? 1 : 0) + (c.관성 >= 1 && c.인성 >= 1 ? 2 : 0); } },
+    { id: 'connector', name: '사람 모으는 연결자형', seal: '緣', tags: ['#인맥', '#분위기', '#소통'],
+      summary: '사람이 곁에 모이고 분위기를 띄우는 데 천부적인 재주가 있어요.',
+      stage: '영업 · 서비스 · 기획 · 행사 · 커뮤니티',
+      score: ch => { const c = ch.prof.counts, d = ch.prof.detail, s = ch.shinsalClass.sal.map(x => x.name);
+        return c.비겁 * 2 + (d['겁재'] >= 1 ? 1 : 0) + (c.식상 >= 1 ? 1 : 0) + (s.includes('도화살') || s.includes('홍염살') ? 1 : 0) + (c.관성 >= 1 ? 1 : 0); } },
+    { id: 'guardian', name: '단단한 수호자형', seal: '守', tags: ['#책임', '#신뢰', '#수호'],
+      summary: '맡기면 끝까지 해내는 의리와 책임의 사람 — 모두가 기대는 버팀목이에요.',
+      stage: '관리 · 조직 · 법무 · 의료 · 교육 · 공공',
+      score: ch => { const c = ch.prof.counts, d = ch.prof.detail;
+        return c.관성 * 3 + (d['정관'] >= 1 ? 2 : 0) + c.인성 * 1 + (ch.prof.strengthKey === '중' ? 1 : 0); } }
+  ];
+  function personaType(ch) {
+    const s = ch.saju, c = ch.prof.counts, d = ch.prof.detail;
+    const scored = PERSONA_TYPES.map(t => ({ t, sc: t.score(ch) }));
+    const seed = hashStr(`${s.y.b}-${s.m.b}-${s.d.s}-${s.d.b}-${ch.prof.strengthKey}`);
+    scored.forEach(x => { x.sc = Math.round((x.sc + ((seed % 7) * 0.01)) * 100) / 100; });
+    scored.sort((a, b) => b.sc - a.sc);
+    const top = scored[0].t, second = scored[1].t;
+    const domMap = { '비겁': '사람·자존심(비겁)', '식상': '재주·표현(식상)', '재성': '돈·결과물(재성)', '관성': '책임·규율(관성)', '인성': '배움·보호(인성)' };
+    const dom = ['비겁', '식상', '재성', '관성', '인성'].slice().sort((a, b) => c[b] - c[a])[0];
+    const sal = ch.shinsalClass.sal.map(x => x.name), gu = ch.shinsalClass.guiin.map(x => x.name);
+    const whyBits = [`가장 센 기운 ${domMap[dom]} ${c[dom]}개`, `${s.d.s !== undefined ? DM[s.d.s].title.split('·')[0].trim() : ''} 일간(${ch.prof.strength.replace(/\(.*\)/, '')})`];
+    if (gu[0]) whyBits.push(`${gu[0]}의 복`);
+    if (sal[0]) whyBits.push(`${sal[0]}의 기운`);
+    return {
+      id: top.id, name: top.name, seal: top.seal, tags: top.tags.slice(), summary: top.summary, stage: top.stage,
+      secondName: second.name, why: whyBits.join(' · ')
+    };
+  }
+  function personaCardHTML(ch) {
+    const p = personaType(ch);
+    return `<div class="persona-card">
+      <div class="persona-kicker">할매가 본 내 팔자 유형 · 八字 類型</div>
+      <div class="persona-main">
+        <span class="persona-stamp">${esc(p.seal)}</span>
+        <div class="persona-name-wrap">
+          <div class="persona-name">${esc(p.name)}</div>
+          <div class="persona-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+        </div>
+      </div>
+      <p class="persona-sum">${p.summary}</p>
+      <p class="persona-stage"><b>찰떡 무대</b> ${esc(p.stage)}</p>
+      <p class="persona-why">왜 이 유형이냐면 — ${esc(p.why)}. 한 줄 더하면 <b>${esc(p.secondName)}</b>의 결도 섞여 있다.</p>
+    </div>`;
+  }
 
   SD.R = { esc, hashStr, pick, gz, gzk, nameOf, DM, TEN_MEAN, SHINSAL_INFO, pillarData, pillarBoard, ohBars, tenBars, meter, tag,
+    EASY_TERMS, easyBoxHTML, easyBoxFor, easyItemsFor, easyBoxMake, easyCombo, scoreBand, bandNote, gaugeHTML, inlineGauge,
+    PERSONA_TYPES, personaType, personaCardHTML,
+    EL_GAEWOON, SAL_GAEWOON, gaewoon, chartStrengths, carrotCard, envyLine, STORY_FOLD, storyHTML,
     firstSight, today, lifetime, year, money, love, match, business, family, daeun,
     worstMonth2027, monthStartSolar, TEN_OF_BRANCH, describeSeunHook, coreOneLiner, tenPlaces, placesStr, fullGz,
     REL_LABEL, SAL_STORY, GUIIN_STORY, forceCard,
