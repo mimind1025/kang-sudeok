@@ -305,7 +305,7 @@
     else showSplash();
     bindEvents();
   }
-  function showSplash() { $('#splash').classList.remove('hidden'); $('#shell').classList.add('hidden'); }
+  function showSplash() { document.body.classList.remove('board-dark'); $('#splash').classList.remove('hidden'); $('#shell').classList.add('hidden'); }
   function showShell() { $('#splash').classList.add('hidden'); $('#shell').classList.remove('hidden'); ensureInvite(); render(); }
 
   // ---------- 온보딩 ----------
@@ -359,6 +359,7 @@
     ensureInvite();
     state.tab = 'fu'; state.fu = { view: 'board' };
     showShell();
+    window.scrollTo(0, 0);
     toast('할매가 기둥을 폈다. "어허… 이 팔자 좀 보소."');
   }
 
@@ -387,7 +388,9 @@
   }
   function renderView() {
     const view = $('#view');
-    view.className = 'view' + (state.tab === 'chat' ? ' chat-view' : '');
+    const dark = state.tab === 'fu' && state.fu.view === 'board' && !isLife();
+    document.body.classList.toggle('board-dark', dark);
+    view.className = 'view' + (state.tab === 'chat' ? ' chat-view' : '') + (dark ? ' fs-dark' : '');
     if (state.tab === 'fu') view.innerHTML = renderFu();
     else if (state.tab === 'chat') view.innerHTML = renderChat();
     else view.innerHTML = renderMe();
@@ -462,31 +465,79 @@
 
   function renderBoard() {
     const ch = activeChart(); const p = activePerson();
-    const fs = R.firstSight(ch);
-    let html = '';
+    if (isLife()) return renderBoardUnlocked(ch, p);
+    return renderFirstSight(ch, p);
+  }
 
-    // ==== 홈 상단 — 할매 스토리 배너 ====
-    html += storyBannerHTML(false);
-
-    // ==== 할매의 첫눈 진단 (무료 맛보기) ====
-    html += `<section class="card" id="first-sight">
-      <div class="first-sight-head">
-        <span class="seal">初</span>
-        <div>
-          <div class="fs-title">${esc(fs.title)}<span class="fs-free-badge">무료 맛보기</span></div>
-          <div class="fs-sub">${esc(fs.sub)} · ${esc(personLabel(p))}</div>
-        </div>
-      </div>`;
-    fs.blocks.forEach(b => { html += blkHTML(b); });
-    if (!isLife()) {
-      html += lockZone('life', 'board', ch);
+  // ---------- 결제 전 첫 페이지 — 할매의 첫눈 (시네마틱 다크 4단 몰입 퍼널) ----------
+  function renderFsStage(st, mode) {
+    let html = `<div class="fs-chapter fs-${mode}">
+      <div class="fs-mark"><span class="fs-han">${esc(st.mark)}</span><span class="fs-mark-t">${esc(st.title)}</span></div>`;
+    if (mode === 'questions') {
+      html += st.questions.map(q => `<p class="fs-q">${esc(q)}</p>`).join('');
     } else {
-      html += `<div class="unlocked-banner">✦ 장부가 활짝 열려 있소 — 평생 팔자 장부를 끝까지 볼 수 있다.</div>
-        <button type="button" class="btn-more" data-action="open-menu" data-id="lifetime">평생 팔자 장부 펼쳐 보기</button>`;
+      html += `<div class="fs-lines">${st.lines.map((l, i) => `<p${i === st.lines.length - 1 ? ' class="fs-last"' : ''}>${esc(l)}</p>`).join('')}</div>`;
     }
-    html += `</section>`;
+    html += `</div>`;
+    return html;
+  }
 
-    // ==== 할매의 풀이 소반 ====
+  function renderFirstSight(ch, p) {
+    const fs = R.firstSight(ch);
+    let html = `<section id="first-sight" class="fs-cine">`;
+
+    // 0. 초상 — 오벌 프레임 · 다크 비네팅
+    html += `<div class="fs-portrait-wrap">
+      <div class="fs-portrait"><img src="sudeok-main.jpg" alt="칠갑산 자락의 방에 앉아 있는 강수덕 할매"></div>
+      <div class="fs-who">${esc(fs.hero.who)}</div>
+    </div>`;
+
+    // ① 魂 — 타고난 기운 & 강점
+    html += renderFsStage(fs.stage1, 'lines');
+
+    // ② 問 — 일상 질문 3연타
+    html += renderFsStage(fs.stage2, 'questions');
+
+    // ③ 德 — 칭찬
+    html += renderFsStage(fs.stage3, 'lines');
+
+    // ④ 급반전 — 클리프행어
+    html += `<div class="fs-turn">
+      <div class="fs-turn-line"></div>
+      <p class="fs-turn-small">${esc(fs.turn.small)}</p>
+      <p class="fs-turn-big">${esc(fs.turn.big)}</p>
+      <p class="fs-turn-dim">${esc(fs.turn.dim1)}<br>${esc(fs.turn.dim2)}</p>
+    </div>`;
+
+    // ⑤ 잠금 3줄 미리보기(블러) + 단일 CTA
+    html += `<div class="fs-lock">
+      <div class="fs-lock-blur" aria-hidden="true">${fs.lockItems.map(it => `<p>${esc(it.sub)}</p>`).join('')}</div>
+      <ul class="fs-lock-list">${fs.lockItems.map(it => `<li class="fs-lock-item"><span class="fs-lock-ico">🔒</span><span class="fs-lock-main"><span class="fs-lock-h">${esc(it.h)}</span></span></li>`).join('')}</ul>
+      <button type="button" class="btn-more fs-cta-btn" data-action="open-paywall" data-item="life">${esc(fs.cta.label)}</button>
+      <p class="fs-cta-sub">${esc(fs.cta.sub)}</p>
+    </div>`;
+
+    // 공짜로 먼저 볼 것 — 조용히
+    html += `<div class="fs-free">
+      <span class="fs-free-cap">아직 못 믿겠으면 — 공짜로 먼저 봐라</span>
+      <div class="fs-free-row">
+        <button type="button" data-action="open-menu" data-id="today">오늘의 운세</button>
+        <button type="button" data-action="open-menu" data-id="family">자식·가족운</button>
+        <button type="button" data-action="open-menu" data-id="dream">꿈풀이</button>
+        <button type="button" data-action="open-menu" data-id="letters">편지함</button>
+      </div>
+    </div>`;
+
+    // 맨 아래 조용히 — 컴플레인 방지 고지 원문
+    html += `<p class="fs-notice"><span class="notice-title">안내 — </span>${esc(NOTICE)}</p>`;
+    html += `</section>`;
+    return html;
+  }
+
+  // ---------- 결제 후 소반 (열린 장부 목록) ----------
+  function renderBoardUnlocked(ch, p) {
+    let html = `<div class="unlocked-banner">✦ 장부가 활짝 열려 있소 — 이제 뒷장까지 다 볼 수 있다.</div>`;
+    html += storyBannerHTML(false);
     html += `<div class="sec-title">할매의 풀이 소반</div>
       <div class="board-menu-tip">궁금한 장부를 펼쳐 보소. <b>오늘의 운세·자식·가족·꿈풀이·편지함</b>은 공짜여.</div>
       <div class="menu-list">`;
@@ -507,16 +558,7 @@
       </button>`;
     });
     html += `</div>`;
-
-    // 광고 자리 (광고 제거 구독 시 사라짐)
-    if (!state.ent.adfree) {
-      html += `<div class="ad-slot">
-        <span class="ad-tag">광고</span>
-        <div><b>칠갑산 구기자 · 청양 청국장 (예시 광고 자리)</b>할매 방 문턱에 앉는 협찬 한 줄. 광고 제거 구독을 켜면 이 자리가 사라진다.</div>
-      </div>`;
-    } else {
-      html += `<p class="muted" style="font-size:12px;text-align:center;margin-top:14px">광고 없이 보는 중 · 광고 제거 구독</p>`;
-    }
+    html += `<p class="notice"><span class="notice-title">안내 — </span>${esc(NOTICE)}</p>`;
     return html;
   }
 
@@ -587,15 +629,18 @@
     html += `<div class="lead">${r.lead}</div>`;
 
     if (menuId === 'lifetime') {
-      // 평생 팔자 상단에 첫눈 진단을 다시 — 무료 후크
-      const fs = R.firstSight(ch);
+      // 「내 팔자 유형」 — 평생 팔자 장부 맨 상단에만 노출
+      const personaB = r.blocks.find(b => b.isPersona);
+      if (personaB) html += blkHTML(personaB, '<span class="open-badge">평생 장부</span>');
+      // 그 아래에 첫눈 진단을 다시 — 무료 후크
+      const fs = R.firstSightRecap(ch);
       let fsHtml = `<div class="sec-title">할매가 첫눈에 본 기운 — 귀인과 살 · 당근</div>`;
       fs.blocks.filter(b => !b.isPersona).forEach(b => { fsHtml += blkHTML(b); });
       html += fsHtml + `<div class="sec-title">평생 팔자 — 장부 본문</div>`;
     }
 
-    // 무료 블록
-    r.blocks.filter(b => !b.premium).forEach(b => { html += blkHTML(b); });
+    // 무료 블록 (평생 팔자는 「내 팔자 유형」을 맨 위에 따로 세웠으니 건너뛴다)
+    r.blocks.filter(b => !b.premium && !(menuId === 'lifetime' && b.isPersona)).forEach(b => { html += blkHTML(b); });
     // 프리미엄 블록
     const prem = r.blocks.filter(b => b.premium);
     if (prem.length) {

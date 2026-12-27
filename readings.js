@@ -1436,8 +1436,8 @@
     </div>`;
   }
 
-  // 「할매의 첫눈 진단」(무료) 최종본 — 기운 감별 + 4단 후크
-  function firstSight(ch) {
+  // 「할매의 첫눈 진단」(결제 후 평생 팔자 상단 재수록용) — 기운 감별 + 4단 후크
+  function firstSightRecap(ch) {
     const body = firstSightBody(ch);
     const cls = ch.shinsalClass;
     const sal = cls.sal, guiin = cls.guiin;
@@ -1484,6 +1484,238 @@
     const blocks = [personaBlock, carrotBlock, forceBlock].concat(body.blocks);
     blocks.push(gwBlock);
     return { ...body, persona: personaType(ch), blocks: blocks };
+  }
+
+  // ============================================================
+  // 「할매의 첫눈」 — 결제 전 첫 페이지 · 시네마틱 다크 4단 몰입 퍼널
+  //   초상 → ① 타고난 기운(魂) → ② 일상 질문 3연타(問) → ③ 칭찬(德) → ④ 급반전 클리프행어 → ⑤ 잠금 CTA
+  //   모든 문장은 실제 원국(일간·강약·십신 군집·신살/귀인·충형·공망·오행·용신)에서 계산해 낸다.
+  // ============================================================
+  const FS_DM_OPEN = [
+    '네 태어난 날은 곧게 뻗은 큰 나무 결이여. 한번 위로 뻗기로 마음먹으면 옆에서 뭐라 해도 안 꺾여.',
+    '네 태어난 날은 담벽을 타고 오르는 덩굴 결이여. 어디에나 부드럽게 감기지만, 끝까지 올라가고야 마는 끈질긴 사람이여.',
+    '네 태어난 날은 한여름 해 같은 결이여. 방 안이 어두워도 너 하나 들어가면 환해지는 기운이여.',
+    '네 태어난 날은 바람 앞의 촛불 같은 결이여. 작아 보여도 어둠 속에서 제일 멀리까지 비추는 불이여.',
+    '네 태어난 날은 좌우로 버티고 앉은 큰 산 같은 결이여. 남들이 흔들려도 너는 마지막까지 자리를 지켜.',
+    '네 태어난 날은 기름진 논밭 같은 결이여. 뭐든 심어 놓으면 결실을 보게 만드는 현실감의 사람이여.',
+    '네 태어난 날은 벼려지지 않은 무쇠덩이 같은 결이여. 맞부딪쳐야 날이 서는, 승부할 때 제일 빛나는 사람이여.',
+    '네 태어난 날은 세공된 보석 같은 결이여. 남들이 그냥 지나치는 결을 귀신같이 잡아내는 눈을 타고났어.',
+    '네 태어난 날은 도도하게 흐르는 큰 바다 같은 결이여. 막아도 막아도 다른 길을 뚫어서 흘러가는 기운이여.',
+    '네 태어난 날은 가뭄에 내리는 단비 같은 결이여. 조용한데 딱 필요한 자리에 스며드는 사람이여.'
+  ];
+  const FS_GROUP_LINE = {
+    '비겁': n => `네 팔자엔 내 편·자존심 기운이 ${n}개나 깔려 있어. 남 밑에 굽실거리기 싫어하고, 한번 내 이름 걸면 끝까지 가는 독립심이 네 무기여.`,
+    '식상': n => `네 팔자엔 재주·표현 기운이 ${n}개나 깔려 있어. 말이든 손이든, 어디에 앉아도 남보다 한 발 앞서 뭘 뚝딱 만들어 내는 손재주가 네 무기여.`,
+    '재성': n => `네 팔자엔 돈·결과물 기운이 ${n}개나 깔려 있어. 어디서 돈이 도는지 냄새로 먼저 맡아내는 눈이 네 무기여.`,
+    '관성': n => `네 팔자엔 책임·규율 기운이 ${n}개나 깔려 있어. 맡기면 끝까지 해내는 책임감 — 윗사람이 제일 믿고 기대는 자리여.`,
+    '인성': n => `네 팔자엔 배움·보호 기운이 ${n}개나 깔려 있어. 배우면 남보다 빨리 손에 잡히고, 어디서든 감싸 주는 사람이 붙는 복이여.`
+  };
+  const FS_STRENGTH_LINE = {
+    '강': '몸에 기운이 꽉 찬 판이여. 밀어붙이는 힘은 산같이 센데, 그 힘을 받아 줄 데가 없어 가끔 스스로를 태우는 게 흠이여.',
+    '약': '다만 몸에 기운이 여린 판이여. 겉으론 강한 척해도, 한 번 마음 상하면 누구보다 깊이 앓는 섬세한 사람이여.',
+    '중': '기운이 한쪽으로 기울지 않고 고루 잡힌 판이여. 어느 판에 가도 제 몫은 해내는 균형 잡힌 사람이여.'
+  };
+  const FS_GUIIN_PHRASE = {
+    '천을귀인': '벼랑 끝에 몰려도 누가 손을 내밀어 살려 주는 복',
+    '천덕귀인': '벼랑 끝에서 기적같이 풀리는 복',
+    '월덕귀인': '사람들이 공짜로 믿어 주는 복',
+    '문창귀인': '말과 글이 곧 밥그릇이 되는 복',
+    '학당귀인': '새로 배우면 남보다 빨리 손에 잡히는 복',
+    '태극귀인': '아무리 흔들려도 제 자리로 돌아오는 뿌리',
+    '금여록': '좋은 자리를 잡으면 돈이 따라오는 복',
+    '암록': '뒤에서 몰래 챙겨 주는 사람이 있는 복'
+  };
+  const FS_SAL_POS = {
+    '도화살': '가만히 있어도 사람 눈길을 끄는 매력',
+    '홍염살': '은근히 사람을 끌어들이는 매력',
+    '역마살': '움직이는 곳마다 길을 찾아내는 발',
+    '화개살': '남이 못 보는 결을 잡아내는 눈',
+    '괴강살': '남 밑에 못 들어가는 대장 기운',
+    '양인살': '승부처에서 목숨 걸고 덤비는 배짱',
+    '백호대살': '한 방에 판을 뒤집는 집중력',
+    '귀문관살': '남의 속을 꿰뚫어 보는 촉',
+    '현침살': '남이 못 보는 뾰족한 디테일을 짚어 내는 눈'
+  };
+  const FS_SAL_RARITY = ['귀문관살', '백호대살', '괴강살', '양인살', '원진살', '고란살', '과숙살', '고신살', '화개살', '역마살', '홍염살', '도화살', '현침살'];
+  const FS_GROUP_Q = {
+    '비겁': '주변에서 “너는 참 독하다”는 소리 들을 때 있지? 남한테 기대는 것보다 내 손으로 다 해 버리는 게 속 편해서 그런 거여.',
+    '식상': '새벽에 다들 잘 때 혼자 뭔가 뒤지고 찾아볼 때 있지? 머리에서 재주가 끊이질 않아서 가만히 못 있는 사람이여.',
+    '재성': '돈이 들어오면 “이걸로 뭘 굴려 볼까”부터 먼저 생각하지? 통장 잔고는 늘 신경 쓰는데, 정작 작은 건 아끼고 큰 것만 딱 쓰는 사람이여.',
+    '관성': '남들이 다 쉬는데 너만 “내가 안 하면 누가 하냐”며 책임을 끌어안을 때 있지? “힘들다” 소리 한 번 못 하고, 다들 네가 괜찮은 줄로만 알아.',
+    '인성': '머릿속으로는 백 번을 시뮬레이션 해 놓고, 막상 첫발은 못 떼서 밤새 뒤척인 적 있지? 남한테 부탁 한 번 하려다 “아니야 내가 하지 뭐” 하고 삼킨 적도 많고.'
+  };
+  const FS_SAL_Q = {
+    '귀문관살': '남들이 아직 눈치 못 챌 때 이미 “저 사람 저렇겠구나” 하고 느껴서, 혼자 식은땀 날 때 있지?',
+    '양인살': '욱하는 순간 참았던 게 한꺼번에 터져 놓고, 밤에 혼자 “내가 왜 그랬지” 하며 후회한 적 있지?',
+    '백호대살': '평소엔 조용한데, 딱 한 번 뒤집어지면 주변 사람이 다 멀어질 만큼 끝까지 가 버린 적 있잖여.',
+    '괴강살': '“너는 남 밑에 두면 병 난다”는 소리 한 번쯤 들어 봤지? 시키는 대로 못 하는 게 눈에 보이는 사람이여.',
+    '현침살': '한 마디 던지고 나서, 집에 와서 그 말을 밤새 곱씹은 적 있지? 말이 칼처럼 나가서 사람도 자기도 베는 사람이여.',
+    '원진살': '싫은 사람은 잊혀지는데, 정작 나를 아껴 준 사람한테 서운해서 멀어진 적 한 번쯤 있잖여.',
+    '홍염살': '“그냥 친절하게 했을 뿐인데” 그 사람이 마음을 다 오해할 때 있잖여? 그런데 정작 너는 그 마음 받아 본 적이 없다고 말하지.',
+    '도화살': '가만히 있어도 눈에 띄는데, 정작 본인은 “나 뭐 한 것도 없는데” 하는 사람이여. 그 시선이 가끔은 귀찮을 때 있지?',
+    '역마살': '“이번엔 정착한다”고 마음먹고도, 어느 날 갑자기 짐 싸고 싶어지는 날 있잖여?',
+    '화개살': '여럿이 모여 웃고 있어도, 한순간 “나 여기 왜 있지” 하고 한 발짝 빠져들 때 있지?',
+    '고신살': '같이 있어도 문 닫고 혼자 있는 시간이 있어야 숨이 트이는 사람이여. “나만 이상한가” 하는 밤도 있었을 것이여.',
+    '과숙살': '가까이 붙을수록 부딪히고, 떨어져 있으면 도리어 정이 가는 사람이여. 그게 힘들었을 것이여.',
+    '고란살': '혼자 있는 시간이 길어서 “나 늦게라도 제 인연이 오긴 올까” 하는 밤 있잖여.'
+  };
+  const FS_GUIIN_Q = {
+    '천을귀인': '벼랑 끝에서 “이제 끝인가” 했는데, 이상하게 누가 손을 내밀어 줘서 살아난 적 한 번 있잖여?',
+    '문창귀인': '말로든 글로든, 네가 쓴 한 줄에 사람이 조용해지는 순간 있지?',
+    '천덕귀인': '왜인지 사람들이 “그 사람이면 된다”며 너를 먼저 믿는 일 한두 번 있잖여?',
+    '월덕귀인': '왜인지 사람들이 “그 사람이면 된다”며 너를 먼저 믿는 일 한두 번 있잖여?',
+    '학당귀인': '새로 배우기만 하면 남보다 빨리 “아 이거구나” 하고 손에 잡히는 사람이여.',
+    '태극귀인': '인생이 흔들려도 결국 제 자리로 돌아오는 사람이여. 그게 우연이 아니여.',
+    '금여록': '좋은 자리를 한 번 타면 돈이 따라오는 일 있었을 것이여.',
+    '암록': '뒤에서 몰래 챙겨 주는 사람이 있었을 것이여. 그걸 못 알아본 적도 있고.'
+  };
+  const FS_STRENGTH_Q = {
+    '강': '주변에서 “너는 세다”는데, 정작 네 속은 아무한테도 못 보여 주고 밤에 혼자 끓일 때 있잖여?',
+    '약': '겉으론 “괜찮아” 하고 웃어도, 집에 돌아와 문 닫고 나면 한 마디에 무너질 때 있지?',
+    '중': '겉은 태연한데 속은 어느 쪽으로 갈지 계산이 벌써 다 끝나 있을 때 있잖여?'
+  };
+  const FS_GROUP_PRAISE = {
+    '비겁': n => `내 편·자존심 기운이 ${n}개나 깔린 팔자 — 이런 기질 타고난 사람, 열에 하나도 안 돼.`,
+    '식상': n => `재주·표현 기운이 ${n}개나 깔린 팔자 — 이런 기질 타고난 사람, 열에 하나도 안 돼.`,
+    '재성': n => `돈·결과물 기운이 ${n}개나 깔린 팔자 — 이런 기질 타고난 사람, 열에 하나도 안 돼.`,
+    '관성': n => `책임·규율 기운이 ${n}개나 깔린 팔자 — 이런 기질 타고난 사람, 열에 하나도 안 돼.`,
+    '인성': n => `배움·보호 기운이 ${n}개나 깔린 팔자 — 이런 기질 타고난 사람, 열에 하나도 안 돼.`
+  };
+  const FS_STRENGTH_PRAISE = {
+    '강': '기운이 산처럼 센 사람은 남들이 겁먹는 자리도 먼저 딛는 법이여.',
+    '약': '여린 줄 아는 사람이 남의 마음도 제일 먼저 읽는 법이여.',
+    '중': '기운이 고루 잡힌 사람은 어느 판에 앉혀도 제 몫을 해내는 법이여.'
+  };
+  // 막고 있는 것(클리프행어) — 실제 충돌 조합(원국 계산)별 직설 풀이
+  const FS_COMBO_BLOCK = {
+    'baekho_weak': { tag: '다룰 몸이 여린 호랑이 기운', p1: '네 속에 호랑이 한 마리를 넣고 태어났는데 — 그 호랑이를 다룰 몸이 여려.', p2: '화를 참았다가 한 번 터지면 뒤도 안 돌아보고 끊어 버리는 거여.' },
+    'baekho_strong': { tag: '받아 줄 데가 없는 호랑이 기운', p1: '힘은 산같이 센데 — 그 힘을 받아 줄 데가 없어.', p2: '밀어붙이다가 주변 사람이 하나둘 멀어져 가는 거여.' },
+    'yangin_pyeongwan': { tag: '칼을 쥔 채 압박과 맞서는 판', p1: '칼을 쥔 채로 압박과 맞서고 있어 — 물러서는 법을 몰라.', p2: '욱하는 화가 한 번 끓으면 그 자리에서 다 베어 버리는 거여.' },
+    'yangin_siksin': { tag: '밖으로도 안으로도 꽂히는 칼날', p1: '칼을 손재주로 바꿔 쥐었는데 — 그 날카로움이 밖으로도 안으로도 꽂혀.', p2: '한마디가 사람에게, 그리고 밤에 자기에게 꽂히는 거여.' },
+    'sanggwan_gwan': { tag: '윗사람 앞에서 안 걸리는 브레이크', p1: '머리는 빠른데 입이 먼저 나가 — 윗사람 앞에서 브레이크가 안 걸려.', p2: '옳은 말을 세게 해서 옳음만 남고 자리가 날아가는 거여.' },
+    'mujae_bigyeop': { tag: '돈이 머물 통로가 막힌 자리', p1: '돈이 들어와도 네 손안에 머물 통로가 막혀 있어.', p2: '내 코가 석 잔데 가까운 사람 부탁·보증·동업으로 지갑이 먼저 열리는 거여.' },
+    'jaeda_sinyak': { tag: '돈을 못 감당하는 여린 몸', p1: '돈은 보이는데 — 네 몸이 그 돈을 못 감당해.', p2: '들어올 땐 쓸어담다가도 나갈 땐 한꺼번에 빠져나가는 거여.' },
+    'insung_mujae': { tag: '생각만 쌓이고 손이 안 나가는 판', p1: '머릿속엔 시나리오만 백 개여 — 생각이 산처럼 쌓여 손이 안 나가.', p2: '“더 준비되면” 하다가 판을 통째로 놓치는 거여.' },
+    'insung_siksang_weak': { tag: '속에 갇혀 밖으로 못 나오는 말', p1: '네 속엔 할 말이 산처럼 쌓여 있는데 — 입이 열릴 때마다 “웬만해선 참자” 하고 삼켜 버려.', p2: '기운이 밖으로 다 나오질 못하고 속에서만 곪는 거여.' },
+    'dohwa_gongmang': { tag: '피었는데 열매 자리가 빈 꽃', p1: '꽃은 피었는데 — 열매 자리가 비어 있어.', p2: '사람은 다가오는데 정작 네 속을 채우는 사람은 잘 안 들어오는 거여.' },
+    'dohwa_hongyeom': { tag: '호감과 진심 사이에서 못 그은 선', p1: '웃는 것 하나에 사람이 따르는데 — 정작 너는 선을 못 그어.', p2: '호감과 진심 사이에서 늘 엇갈리는 거여.' },
+    'gwimun_pyeonin': { tag: '밤마다 너한테만 돌아가는 예민한 눈', p1: '남이 못 보는 걸 보는 눈이 너무 예민해 — 그 눈이 밤마다 너한테만 돌아가.', p2: '혼자 꼬아 생각하다 잠 못 이루는 거여.' },
+    'wonjin_gwanjae': { tag: '이유 없이 얽혀 있는 사람 하나', p1: '이유 없이 자꾸 얽히는 사람이 하나 있어 — 그 사람한테 네 기운이 다 묶여.', p2: '서운함이 오래 남아서 정작 소중한 사람을 놓치는 거여.' },
+    'yeokma_chung': { tag: '한곳에 못 머물게 하는 바퀴', p1: '발에 바퀴가 붙었는데 — 한곳에 오래 못 머물게 돼 있어.', p2: '옮길 때마다 손에 남는 걸 다 놓고 나오는 거여.' },
+    'hwagae_pyeonin': { tag: '사람 속에서도 한 발짝 뒤에 서는 눈', p1: '남이 못 보는 걸 보는 눈이 깊어서 — 그게 너를 외롭게 만들어.', p2: '사람 속에 있어도 늘 한 발짝 뒤에 서 있는 거여.' },
+    'cheoneul_sinyak': { tag: '늘 누가 손을 내밀어 주길 기다리는 몸', p1: '막힐 때마다 누가 손을 내밀긴 하는데 — 네 몸이 여려서 그 손을 늘 기다리게 돼.', p2: '혼자 힘으로는 끝까지 못 버티는 거여.' },
+    'siksang_gwan_weak': { tag: '터져 나가는 재주를 눌러 줄 브레이크', p1: '네 재주는 넘쳐나는데 — 그걸 눌러 줄 브레이크가 딱 하나뿐이여.', p2: '하고 싶은 말이 밖으로 다 터져 나가고 나서 후회하고, 윗사람과 부딪쳐 발목 잡히는 거여.' },
+    'bigyeop_gwan_weak': { tag: '고집을 눌러 줄 규율이 없는 판', p1: '내 고집이 산같이 센데 — 그걸 눌러 줄 규율이 없어.', p2: '하고 싶은 대로 밀어붙이다가 혼자만 남는 거여.' },
+    'hap_many': { tag: '정 때문에 발이 묶인 자리', p1: '사람과 인연이 자꾸 붙어 — 정작 네 결정을 못 하고 끌려다녀.', p2: '미련 때문에 발이 묶이는 거여.' },
+    'chung_palja': { tag: '제자리에서 끌어당기는 정면 충돌', p1: '네 팔자 두 자리가 서로 정면으로 부딪치고 있어.', p2: '앞으로 나가려는 기운을 제자리에서 끌어당기는 게 있는 거여.' }
+  };
+  function fsBlocker(ch) {
+    const combos = (ch.clashCombos || []).slice().sort((a, b) => (b.strength || 0) - (a.strength || 0));
+    for (const cb of combos) {
+      if (FS_COMBO_BLOCK[cb.id]) return Object.assign({ id: cb.id }, FS_COMBO_BLOCK[cb.id]);
+    }
+    const s = ch.saju, ys = ch.yongsin, oh = s.oh;
+    const elName = { '목': '나무', '화': '불', '토': '흙', '금': '쇠', '수': '물' };
+    if (oh[ys.yong] === 0) {
+      return { id: 'no_yong', tag: `기둥에 한 방울도 없는 ${elName[ys.yong]} 기운`,
+        p1: `네가 평생 써야 할 ${elName[ys.yong]} 기운이 네 팔자엔 한 방울도 없어.`,
+        p2: '그래서 아무리 밝히려 해도 속이 자꾸 마르고, 결정적인 순간에 힘이 빠지는 거여.' };
+    }
+    if (ch.gongmang.hits && ch.gongmang.hits.length) {
+      return { id: 'gongmang', tag: '기운이 새는 빈 자리',
+        p1: '네 기운이 새는 빈 자리가 하나 뚫려 있어.',
+        p2: '채우려 해도 물이 새서, 기대한 만큼은 꼭 안 오는 거여.' };
+    }
+    const minEl = EL_ORDER.slice().sort((a, b) => oh[a] - oh[b])[0];
+    return { id: 'lack', tag: `겨우 ${oh[minEl]}개뿐인 ${elName[minEl]} 기운`,
+      p1: `네 팔자엔 ${elName[minEl]} 기운이 겨우 ${oh[minEl]}개뿐이여.`,
+      p2: '그 자리가 비어 있어서, 애써도 어딘가 한 군데가 자꾸 허전한 거여.' };
+  }
+  function fsTopGroup(c) {
+    const g = ['비겁', '식상', '재성', '관성', '인성'].slice().sort((a, b) => c[b] - c[a])[0];
+    return { g, n: c[g] };
+  }
+  function firstSight(ch) {
+    const s = ch.saju, ds = s.d.s, prof = ch.prof, c = prof.counts, ys = ch.yongsin;
+    const nm = nameOf(ch, '너');
+    const cls = ch.shinsalClass;
+    const salNames = cls.sal.map(x => x.name);
+    const guNames = cls.guiin.map(x => x.name);
+    const topG = fsTopGroup(c);
+    const timeTxt = s.time >= 0 ? SD.HOUR_LABELS[s.time].split(' ')[1] || SD.HOUR_LABELS[s.time].split(' ')[0] : '태어난 시 모름';
+    const birthLine = `${s.solar.y}.${String(s.solar.m).padStart(2, '0')}.${String(s.solar.d).padStart(2, '0')} · ${timeTxt} · ${s.gender === 'F' ? '여자' : '남자'}`;
+
+    // ---------- ① 魂 · 네란 사람 (타고난 기운 & 강점 3~4줄) ----------
+    const s1 = [];
+    s1.push(FS_DM_OPEN[ds]);
+    if (topG.n >= 2) s1.push(FS_GROUP_LINE[topG.g](topG.n));
+    else s1.push('다섯 기운이 어느 하나 치우침 없이 고루 퍼진 판이여 — 어떤 자리에 앉혀도 제 몫은 해내는 사람이여.');
+    s1.push(FS_STRENGTH_LINE[prof.strengthKey]);
+    const goodGui = guNames.find(n => FS_GUIIN_PHRASE[n]);
+    const posSals = FS_SAL_RARITY.filter(n => salNames.includes(n) && FS_SAL_POS[n]);
+    const stage1Sal = goodGui ? null : (posSals[0] || null);
+    if (goodGui) s1.push(`게다가 ${FS_GUIIN_PHRASE[goodGui]}까지 타고났어.`);
+    else if (stage1Sal) s1.push(`게다가 ${FS_SAL_POS[stage1Sal]}까지 타고났어.`);
+    else s1.push(`네게 제일 써야 할 ${ys.yong} 기운이 들어오는 해와 사람이 네 편에 선다.`);
+
+    // ---------- ② 問 · 할매가 물어 볼 게 있네 (일상 질문 3연타) ----------
+    const qs = [];
+    if (topG.n >= 2 && FS_GROUP_Q[topG.g]) qs.push(FS_GROUP_Q[topG.g]);
+    let qSal = FS_SAL_RARITY.find(n => salNames.includes(n) && FS_SAL_Q[n] && n !== stage1Sal);
+    if (!qSal) qSal = FS_SAL_RARITY.find(n => salNames.includes(n) && FS_SAL_Q[n]);
+    if (qSal) qs.push(FS_SAL_Q[qSal]);
+    else {
+      const qGui = guNames.find(n => FS_GUIIN_Q[n]);
+      if (qGui) qs.push(FS_GUIIN_Q[qGui]);
+    }
+    if (FS_STRENGTH_Q[prof.strengthKey]) qs.push(FS_STRENGTH_Q[prof.strengthKey]);
+    // 부족하면 공망·충 관계 질문으로 채운다
+    if (qs.length < 3 && ch.gongmang.hits && ch.gongmang.hits.length) {
+      qs.push('기대한 답장·돈·호의가 딱 반만 올 때 있잖여? “어차피 안 오지” 하고 미리 마음 접은 적 많을 것이여.');
+    }
+    if (qs.length < 3 && (ch.rels || []).some(r => r.type === '충')) {
+      qs.push('가까이 붙을수록 오히려 크게 부딪쳐서, “왜 나는 늘 가까운 사람과 틀어지지” 하는 밤 있잖여.');
+    }
+    while (qs.length < 3) qs.push('남들은 그냥 넘기는 걸 너만 눈에 걸려서, 혼자 곱씹을 때 있잖여.');
+
+    // ---------- ③ 德 · 그게 다 네 매력이여 (칭찬 4~5줄) ----------
+    const s3 = [];
+    s3.push('근데 말이여, 그게 다 네 매력이어.');
+    s3.push(topG.n >= 2 ? FS_GROUP_PRAISE[topG.g](topG.n) : '한쪽으로 치우치지 않은 팔자 — 이런 사람은 어느 판에 놓아도 묻히지 않아.');
+    const stage3Sal = posSals.find(n => n !== stage1Sal && n !== qSal) || null;
+    if (stage3Sal) s3.push(`${FS_SAL_POS[stage3Sal]}까지 — 이건 돈 주고도 못 사는 거여.`);
+    else s3.push(`네게 제일 써야 할 ${ys.yong} 기운이 들어오는 해와 사람이 네 편에 선다는 것 — 이건 돈 주고도 못 사는 거여.`);
+    s3.push(`${FS_STRENGTH_PRAISE[prof.strengthKey]} 이 정도면 정말 드물게 좋은 팔자여.`);
+    s3.push('네가 마음먹고 판을 깔면, 결국 주변이 먼저 고개 끄덕이고 인정할 거여.');
+
+    // ---------- ④ 급반전 — 걸리는 것 (원국 계산) ----------
+    const blocker = fsBlocker(ch);
+
+    // ---------- ⑤ 잠금 3줄 미리보기 (실제 원국 키워드) ----------
+    const badMonth = worstMonth2027(ch);
+    const bd = ch.bestDaeun;
+    const ps = personaType(ch);
+    const elName = { '목': '나무', '화': '불', '토': '흙', '금': '쇠', '수': '물' };
+    const lockItems = [
+      { h: '막힌 기운의 진짜 정체와 푸는 법', sub: `${blocker.tag} — ${elName[ys.yong]}(${ys.yong}) 기운 채우는 법` },
+      { h: '올해·내년 들어오는 큰 복과 피할 달', sub: `올해 2026 · 내년 2027 — 특히 ${badMonth.label}에 네 자리가 크게 흔들린다` },
+      { h: '내 진짜 「팔자 유형」 12종 + 13개 장부 전부', sub: `${ps.name} — 그리고 ${bd.age}~${bd.age + 9}세에 열리는 황금기` }
+    ];
+
+    return {
+      nm, title: '할매의 첫눈',
+      sub: `${gz(s.d)}일주 · ${DM[ds].title.split('·')[0].trim()} · ${prof.strength}`,
+      hero: { who: `${nm} · ${birthLine}`, mark: '魂', markTitle: '네란 사람' },
+      stage1: { mark: '魂', title: '네란 사람', lines: s1 },
+      stage2: { mark: '問', title: '할매가 물어 볼 게 있네', questions: qs.slice(0, 3) },
+      stage3: { mark: '德', title: '그게 다 네 매력이여', lines: s3 },
+      turn: { small: '근디… 딱 하나, 걸리는 게 있다.', big: '근디… 뭔가 하나가 꽉 걸려 있어.', dim1: blocker.p1, dim2: blocker.p2, blockerId: blocker.id },
+      lockItems,
+      cta: {
+        label: '막힌 기운 확인하고 전부 열기 · 9,900원',
+        sub: '13개 장부 전부 + 내 팔자 유형 + 평생 대운 + 개운법 + 독대'
+      }
+    };
   }
 
   // ---------- 십성 위치 찾기 ----------
@@ -2800,7 +3032,7 @@
     EASY_TERMS, easyBoxHTML, easyBoxFor, easyItemsFor, easyBoxMake, easyCombo, scoreBand, bandNote, gaugeHTML, inlineGauge,
     PERSONA_TYPES, personaType, personaCardHTML,
     EL_GAEWOON, SAL_GAEWOON, gaewoon, chartStrengths, carrotCard, envyLine, STORY_FOLD, storyHTML,
-    firstSight, today, lifetime, year, money, love, match, business, family, daeun,
+    firstSight, firstSightRecap, today, lifetime, year, money, love, match, business, family, daeun,
     worstMonth2027, monthStartSolar, TEN_OF_BRANCH, describeSeunHook, coreOneLiner, tenPlaces, placesStr, fullGz,
     REL_LABEL, SAL_STORY, GUIIN_STORY, forceCard,
     COMBO_INFO, allCombos, comboDetail, clashBlockFor, combosHTML, crisisCopy, breakCopy, crisisHookBlock, comboHookBlock, lifeCrisisBlocks, matchClashBlock,
