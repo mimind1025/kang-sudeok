@@ -1179,7 +1179,7 @@
     if (a === 'apply-invite') { applyInvite(); return; }
 
     // ---- 내 정보 ----
-    if (a === 'set-active') { state.activeId = el.dataset.id; saveIndex(); state.chatMsgs = []; state.chatMsgsKey = null; state.fu = { view: 'board' }; closeSheet(); state.scrollTop = true; render(); toast(personLabel(activePerson()) + ' 장부를 폈다.'); return; }
+    if (a === 'set-active') { state.activeId = el.dataset.id; saveIndex(); state.chatMsgs = []; state.chatMsgsKey = null; state.activeReadingId = null; state.fu = { view: 'board' }; closeSheet(); state.scrollTop = true; render(); toast(personLabel(activePerson()) + ' 장부를 폈다.'); return; }
     if (a === 'ask-del') { state.delArm = el.dataset.id; renderView(); return; }
     if (a === 'del-person') {
       const id = el.dataset.id;
@@ -1213,7 +1213,10 @@
       try { Object.keys(localStorage).filter(k => k.indexOf('ksd.') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
       state.onboarded = false; state.people = []; state.activeId = null; state.ent = {}; state.tickets = 0; state.invite = { code: '', count: 0, used: [] }; state.readLetters = []; state.chatMsgs = []; state.chartCache = {}; state.dream = { lastQuery: '', result: null, history: [] };
       state.resetArm = false;
-      populateObDateSelects();
+      state.ob = { gender: 'F', cal: 'solar' };
+      const obY = $('#ob-year'), obN = $('#ob-name'), obT = $('#ob-time');
+      if (obY) obY.value = ''; if (obN) obN.value = ''; if (obT) obT.value = '-1';
+      populateObDateSelects(); renderObSegs();
       showSplash();
       toast('장부를 비웠소.');
       return;
