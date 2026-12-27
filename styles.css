@@ -540,3 +540,76 @@ select.inp{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.
 .month-card.caution .mc-top em{background:var(--burgundy);color:#F6EEE0;border-color:var(--burgundy);}
 .mc-ten{font-size:11.5px;color:var(--muted);margin-top:2px;}
 .mc-msg{font-size:13px;color:var(--ink-2);line-height:1.55;margin-top:3px;}
+
+/* ===================== 생년월일 3칸 입력 (연도 숫자 + 월/일 선택) ===================== */
+.date3{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:8px;align-items:end;}
+.date-cell{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.date-cap{font-family:var(--serif);font-size:13.5px;font-weight:700;color:var(--walnut);letter-spacing:.08em;padding-left:2px;}
+.date-year{text-align:center;font-weight:700;font-size:18px;letter-spacing:.03em;padding:8px 6px;min-height:52px;}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+input[type=number]{-moz-appearance:textfield;appearance:textfield;}
+.date-month,.date-day{font-weight:600;padding-left:8px;min-height:52px;}
+
+/* ===================== 상세 화면 상단 고정 바 / 하단 이동 바 ===================== */
+.rd-sticky{
+  position:sticky;top:var(--topbar-h, 60px);z-index:25;
+  display:flex;align-items:center;gap:8px;
+  margin:-14px -14px 12px;padding:7px 10px;
+  background:rgba(245,239,228,.93);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line-2);box-shadow:0 4px 12px rgba(48,30,16,.08);
+}
+.rd-sticky-back{
+  flex:0 0 auto;min-width:74px;min-height:44px;padding:6px 12px;border-radius:10px;
+  border:1px solid var(--line-2);background:rgba(255,252,246,.85);
+  font-family:var(--serif);font-size:14.5px;font-weight:700;color:var(--walnut);
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.rd-sticky-back:active{background:#EFE4D0;}
+.rd-sticky-mid{flex:1;min-width:0;text-align:center;}
+.rd-sticky-title{font-family:var(--serif);font-size:15.5px;font-weight:700;color:var(--walnut);line-height:1.3;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rd-sticky-sub{font-size:10.5px;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rd-sticky-seal{width:32px;height:32px;font-size:15px;flex:0 0 32px;}
+.rd-sticky-seal:empty{visibility:hidden;}
+
+.rd-foot{display:flex;gap:8px;margin-top:22px;padding-top:14px;border-top:1px dashed var(--line-2);}
+.rd-foot-back,.rd-foot-next{
+  flex:1 1 0;min-height:50px;padding:8px 8px;border-radius:12px;
+  font-family:var(--serif);font-size:14.5px;font-weight:700;letter-spacing:.01em;line-height:1.3;
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;
+}
+.rd-foot-back{border:1px solid var(--line-2);background:rgba(255,252,246,.75);color:var(--walnut);}
+.rd-foot-next{border:none;background:linear-gradient(180deg,#4F3A2E,#3D2B22);color:#F6EFE2;box-shadow:0 6px 14px rgba(61,43,34,.22);}
+.rd-foot-back:active{background:#EFE4D0;}
+.rd-foot-next:active{transform:translateY(1px);}
+
+/* ===================== 충돌 조합 / 인생 고비 카드 ===================== */
+.clash-list{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px;}
+.clash-card{border:1px solid var(--line-2);border-radius:12px;padding:12px 12px 10px;background:linear-gradient(180deg,rgba(252,248,240,.96),rgba(244,235,219,.96));}
+.clash-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;}
+.clash-no{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:var(--burgundy);color:#F7F0E1;font-family:var(--serif);font-size:13px;font-weight:700;}
+.clash-head h4{font-family:var(--serif);font-size:16px;color:var(--walnut);line-height:1.4;letter-spacing:.01em;margin:0;}
+.clash-ev{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.clash-chip{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,252,246,.7);color:var(--walnut-2);}
+.clash-p{font-size:14.5px;line-height:1.78;margin:0 0 8px;color:var(--ink);}
+.clash-lab{display:inline-block;margin-right:6px;padding:0 6px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.02em;vertical-align:1px;}
+.clash-lab.bad{background:rgba(107,45,54,.12);color:var(--burgundy);border:1px solid rgba(107,45,54,.3);}
+.clash-lab.good{background:rgba(78,89,66,.12);color:var(--olive-2);border:1px solid rgba(78,89,66,.32);}
+.clash-rx{font-family:var(--serif);font-size:14.5px;line-height:1.65;color:var(--walnut);border-left:3px solid var(--burgundy);padding:3px 0 3px 10px;margin:6px 0 2px;}
+.fs-rx{font-family:var(--serif);font-size:15.5px;line-height:1.65;color:var(--walnut);border-left:3px solid var(--burgundy);padding:3px 0 3px 10px;margin:8px 0 2px;}
+
+.crisis-card{border:1px solid var(--line-2);border-radius:12px;padding:12px 12px 11px;margin:10px 0;background:linear-gradient(180deg,rgba(252,248,240,.96),rgba(244,235,219,.96));}
+.crisis-card.future{border-style:dashed;}
+.crisis-card.break{border-color:rgba(78,89,66,.5);background:linear-gradient(180deg,#F6F3E4,#E9E7CF);}
+.crisis-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:5px;}
+.crisis-band{font-family:var(--serif);font-size:16.5px;font-weight:700;color:var(--walnut);}
+.crisis-age{font-size:11.5px;color:var(--muted);}
+.crisis-tag{margin-left:auto;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;letter-spacing:.02em;}
+.crisis-tag.past{background:rgba(107,45,54,.12);color:var(--burgundy);border:1px solid rgba(107,45,54,.32);}
+.crisis-tag.future{background:rgba(154,118,66,.14);color:#6F5228;border:1px solid rgba(154,118,66,.4);}
+.crisis-tag.break{background:var(--olive);color:#F4F0E2;border:1px solid var(--olive);}
+.crisis-title{font-family:var(--serif);font-size:16px;color:var(--walnut);margin:0 0 7px;line-height:1.4;}
+.crisis-sym{font-size:14.5px;line-height:1.8;margin:0 0 7px;}
+.crisis-clue{font-size:13.5px;line-height:1.72;color:var(--ink-2);margin:0 0 7px;}
+.crisis-rx{font-family:var(--serif);font-size:14.5px;line-height:1.65;color:var(--walnut);border-left:3px solid var(--burgundy);padding:3px 0 3px 10px;margin:4px 0 0;}
+.crisis-card.break .crisis-rx{border-left-color:var(--olive);}

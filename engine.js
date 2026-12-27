@@ -829,6 +829,8 @@
     chart.love = scoreLove(chart);
     chart.biz = scoreBiz(chart);
     chart.fam = scoreFam(chart);
+    chart.lifePhases = analyzeLifePhases(chart);
+    chart.clashCombos = analyzeClashCombos(chart);
     return chart;
   }
 
@@ -910,6 +912,228 @@
     return { score: Math.max(5, Math.min(98, Math.round(sc))), childStar };
   }
 
+  // ===== 인생의 큰 고비 — 대운 흐름 · 충형원진 · 신살로 짚는 판 =====
+  function calcManAge(saju) {
+    const now = new Date();
+    let y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+    if (y > 2026) { y = 2026; m = 12; d = 31; } // 앱의 기준 연도(2026)보다 시계가 앞서면 2026년 말 기준
+    const b = saju.solar;
+    let age = y - b.y;
+    if (m < b.m || (m === b.m && d < b.d)) age--;
+    return Math.max(0, age);
+  }
+  function bandOfAge(a) {
+    if (a < 14) return '어린 시절';
+    if (a < 20) return '십 대 끝자락';
+    if (a < 30) return '스무 안팎';
+    if (a < 40) return '서른 안팎';
+    if (a < 50) return '마흔 문턱';
+    if (a < 60) return '쉰 즈음';
+    if (a < 70) return '예순 고개';
+    if (a < 80) return '일흔 고개';
+    return '여든 고개';
+  }
+
+  function analyzeLifePhases(chart) {
+    const s = chart.saju, prof = chart.prof, ys = chart.yongsin;
+    const ds = s.d.s;
+    const manAge = calcManAge(s);
+    const natal = [['년지', s.y.b], ['월지', s.m.b], ['일지', s.d.b]].concat(s.h ? [['시지', s.h.b]] : []);
+    const gmSet = chart.gongmang.gmSet;
+    const yanginB = YANGIN[ds], hongyeomB = HONGYEOM[ds], guiinB = GUIIN_MAP[ds] || [];
+    const triadOf = (baseB) => { const g = baseB % 4; return { dohwa: [9, 6, 3, 0][g], yeokma: [2, 11, 8, 5][g], hwagae: [4, 1, 10, 7][g] }; };
+    const triads = [triadOf(s.y.b), triadOf(s.d.b)];
+    const isDohwa = b => triads.some(x => x.dohwa === b);
+    const isYeokma = b => triads.some(x => x.yeokma === b);
+    const isHwagae = b => triads.some(x => x.hwagae === b);
+    const isWonjin = (a, b) => a !== b && WONJIN_PAIRS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    const isGeumun = (a, b) => a !== b && GEUMUN_PAIRS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+
+    const events = chart.daeunList.map(du => {
+      const ageStart = Math.max(0, du.year - s.solar.y);
+      const ageEnd = ageStart + 9;
+      const midAge = Math.round((ageStart + ageEnd) / 2);
+      const hits = { chung: [], hyung: [], pa: [], hae: [], hap: [], wonjin: [], geumun: [] };
+      natal.forEach(([lab, br]) => {
+        const rel = branchRelBetween(du.branch, br);
+        if (rel.includes('충')) hits.chung.push(lab);
+        if (rel.includes('형')) hits.hyung.push(lab);
+        if (rel.includes('파')) hits.pa.push(lab);
+        if (rel.includes('해')) hits.hae.push(lab);
+        if (rel.includes('육합') || rel.includes('반합')) hits.hap.push(lab);
+        if (isWonjin(du.branch, br)) hits.wonjin.push(lab);
+        if (isGeumun(du.branch, br)) hits.geumun.push(lab);
+      });
+      if (SELF_HYUNG.includes(du.branch) && du.branch === s.d.b && !hits.hyung.includes('일지')) hits.hyung.push('일지');
+      if (SELF_HYUNG.includes(du.branch) && du.branch === s.m.b && !hits.hyung.includes('월지')) hits.hyung.push('월지');
+      if (SELF_HYUNG.includes(du.branch) && du.branch === s.y.b && !hits.hyung.includes('년지')) hits.hyung.push('년지');
+      if (s.h && SELF_HYUNG.includes(du.branch) && du.branch === s.h.b && !hits.hyung.includes('시지')) hits.hyung.push('시지');
+
+      const tags = [];
+      if (du.branch === yanginB) tags.push('양인살운');
+      if (du.branch === hongyeomB) tags.push('홍염살운');
+      if (isDohwa(du.branch)) tags.push('도화살운');
+      if (isYeokma(du.branch)) tags.push('역마살운');
+      if (isHwagae(du.branch)) tags.push('화개살운');
+      if (guiinB.includes(du.branch)) tags.push('천을귀인운');
+      if (gmSet.includes(du.branch)) tags.push('공망운');
+
+      const tenGroupS = TEN_GROUP[du.tenS], tenGroupB = TEN_GROUP[du.tenB];
+      const tenGroups = [tenGroupS, tenGroupB];
+      const elS = STEM_EL[du.stem], elB = BRANCH_EL[du.branch];
+      const isYong = elS === ys.yong || elB === ys.yong;
+      const isGi = elS === ys.gi || elB === ys.gi;
+
+      // 고비의 무게 — 대운 점수가 낮을수록, 충·형·양인·공망·기신이 겹칠수록 무겁다
+      let sev = Math.max(0, 72 - du.score);
+      if (hits.chung.includes('일지')) sev += 22;
+      if (hits.chung.includes('월지')) sev += 13;
+      if (hits.chung.length && !hits.chung.includes('일지') && !hits.chung.includes('월지')) sev += 6;
+      if (hits.hyung.includes('일지') || hits.hyung.includes('월지')) sev += 8;
+      else if (hits.hyung.length) sev += 3;
+      if (hits.pa.includes('일지') || hits.pa.includes('월지') || hits.hae.includes('일지') || hits.hae.includes('월지')) sev += 5;
+      if (hits.wonjin.includes('일지') || hits.wonjin.includes('월지') || hits.geumun.length) sev += 6;
+      if (tags.includes('양인살운')) sev += 11;
+      if (tags.includes('공망운')) sev += 11;
+      if (isGi) sev += 10;
+      if (isYong) sev -= 18;
+      if (tags.includes('천을귀인운')) sev -= 6;
+      if (prof.strengthKey === '약' && (tenGroups.includes('관성') || tenGroups.includes('재성'))) sev += 7;
+      if (prof.counts.재성 >= 1 && tenGroups.includes('비겁')) sev += 5;
+      sev = Math.max(0, Math.min(120, sev));
+
+      let key = 'plain';
+      if (isYong && du.score >= 58) key = 'yong';
+      else if (hits.chung.includes('일지')) key = 'chung_ilji';
+      else if (hits.chung.includes('월지')) key = 'chung_wolji';
+      else if (hits.chung.length) key = 'chung_other';
+      else if (tags.includes('양인살운')) key = 'yangin';
+      else if (hits.hyung.includes('일지') || hits.hyung.includes('월지') || hits.wonjin.includes('일지') || hits.wonjin.includes('월지') || hits.geumun.length) key = 'hyeong';
+      else if (isGi) key = 'gi';
+      else if (tags.includes('공망운')) key = 'gongmang';
+      else if (tenGroups.includes('비겁')) key = 'bigyeop';
+      else if (tenGroups.includes('관성')) key = 'gwansung';
+      else if (tenGroups.includes('재성')) key = 'jaesung';
+      else if (tenGroups.includes('식상')) key = 'siksang';
+      else if (tenGroups.includes('인성')) key = 'insung';
+      else if (du.score >= 68) key = 'yong';
+
+      const strongHit = hits.chung.length > 0 || hits.hyung.includes('일지') || hits.hyung.includes('월지')
+        || hits.wonjin.includes('일지') || hits.wonjin.includes('월지') || hits.geumun.length > 0;
+      const kind = (key === 'yong' || du.score >= 70) ? 'break'
+        : ((sev >= 48 || key === 'chung_ilji' || key === 'chung_wolji' || key === 'yangin') ? 'crisis'
+          : (sev >= 32 || strongHit) ? 'turn' : 'calm');
+      const status = ageEnd < manAge ? 'past' : (ageStart <= manAge ? 'now' : 'future');
+
+      return {
+        idx: du.idx, ageStart, ageEnd, midAge, band: bandOfAge(midAge),
+        ageTxt: `만 ${ageStart}~${ageEnd}세 무렵`,
+        yearStart: du.year, status, kind, key, score: du.score, severity: Math.round(sev),
+        gz: { s: du.stem, b: du.branch }, tenS: du.tenS, tenB: du.tenB,
+        tenGroupS, tenGroupB, unseong: du.unseong, hits, tags, isYong, isGi
+      };
+    });
+
+    // 지나온 판 — 어린 시절(중심 나이 17세 미만)은 빼고, 고비 무게 순
+    const pastAll = events.filter(e => e.status === 'past' && e.midAge >= 17)
+      .slice().sort((a, b) => b.severity - a.severity || b.ageEnd - a.ageEnd);
+    const past = pastAll.slice(0, 3);
+
+    // 앞으로 올 판 — 너무 먼 말년(만 78세 이후 시작)은 빼고, 고비 무게 순
+    const futurePool = events.filter(e => e.status === 'future' && e.ageStart <= 78);
+    const futureCrises = futurePool.slice().sort((a, b) => b.severity - a.severity)
+      .filter(e => e.kind === 'crisis' || e.kind === 'turn').slice(0, 2);
+    const futureFallback = futurePool.slice().sort((a, b) => b.severity - a.severity)[0] || null;
+    const future = futureCrises.length ? futureCrises : (futureFallback ? [futureFallback] : []);
+
+    const now = events.find(e => e.status === 'now') || null;
+    const futureBreaks = futurePool.filter(e => e.kind === 'break').sort((a, b) => b.score - a.score);
+    const bestFuture = futureBreaks[0] || null;
+    const bestPast = pastAll.slice().sort((a, b) => b.score - a.score)[0] || null;
+    const best = bestFuture || bestPast;
+
+    // 무료 후크에 살짝 보여 줄 단 하나의 고비 — 지나온 판 중 무게가 있는 것 → (없으면) 앞으로 올 강한 고비 → 나머지
+    const pastHook = past[0] && past[0].severity >= 30 ? past[0] : null;
+    const futureHook = futurePool.slice().sort((a, b) => b.severity - a.severity).find(e => e.severity >= 55) || null;
+    let hook = pastHook || futureHook || past[0] || null;
+    if (!hook) {
+      const cand = events.filter(e => e.midAge >= 17 && e.status !== 'past').sort((a, b) => b.severity - a.severity)[0] || null;
+      hook = cand || events.slice().sort((a, b) => b.severity - a.severity)[0];
+    }
+    return { manAge, events, past, future, now, bestFuture, bestPast, best, hook };
+  }
+
+  // ===== 기운이 부딪칠 때 — 충돌 조합 판별 =====
+  function analyzeClashCombos(chart) {
+    const s = chart.saju, prof = chart.prof, c = prof.counts, det = prof.detail, ys = chart.yongsin;
+    const sal = chart.shinsalClass.sal.map(x => x.name);
+    const guiin = chart.shinsalClass.guiin.map(x => x.name);
+    const rels = chart.rels || [];
+    const chungRels = rels.filter(r => r.type === '충');
+    const hapRels = rels.filter(r => r.type === '육합' || r.type === '삼합' || r.type === '반합');
+    const stemHap = (chart.stemRels || []).filter(r => r.type === '천간합');
+    const gmHits = chart.gongmang.hits || [];
+    const weak = prof.strengthKey === '약', strong = prof.strengthKey === '강';
+    const out = [];
+    const add = (id, strength, evidence) => { out.push({ id, strength, evidence }); };
+
+    // 1. 백호대살 + 신약 / 신강
+    if (sal.includes('백호대살')) {
+      if (weak) add('baekho_weak', 94, ['백호대살', '신약']);
+      else if (strong) add('baekho_strong', 90, ['백호대살', '신강']);
+      else add('baekho_weak', 68, ['백호대살', '중화']);
+    }
+    // 2. 양인살 + 편관/칠살 · 양인살 + 식신
+    if (sal.includes('양인살')) {
+      if (det['편관'] >= 1) add('yangin_pyeongwan', 91, ['양인살', '편관']);
+      else if (c.관성 >= 1) add('yangin_pyeongwan', 76, ['양인살', '관성']);
+      if (det['식신'] >= 1) add('yangin_siksin', 80, ['양인살', '식신']);
+    }
+    // 3. 상관견관
+    if (det['상관'] >= 1 && det['정관'] >= 1) add('sanggwan_gwan', 88, ['상관', '정관']);
+    // 4. 무재 + 비겁 과다
+    if (c.재성 === 0 && c.비겁 >= 2) add('mujae_bigyeop', 90, ['재성 0', `비겁 ${c.비겁}`]);
+    // 5. 재다신약
+    if (c.재성 >= 2 && weak) add('jaeda_sinyak', 89, [`재성 ${c.재성}`, '신약']);
+    // 6. 인성 태과 + 무재
+    if (c.인성 >= 3 && c.재성 === 0) add('insung_mujae', 82, [`인성 ${c.인성}`, '재성 0']);
+    // 7. 인성 과다 + 식상 약함
+    if (c.인성 >= 2 && c.식상 <= 1) add('insung_siksang_weak', 78, [`인성 ${c.인성}`, `식상 ${c.식상}`]);
+    // 8. 도화살 + 공망
+    if (sal.includes('도화살') && gmHits.length) add('dohwa_gongmang', 86, ['도화살', `공망(${gmHits.join('·')})`]);
+    // 9. 도화살 + 홍염살
+    if (sal.includes('도화살') && sal.includes('홍염살')) add('dohwa_hongyeom', 84, ['도화살', '홍염살']);
+    // 10. 귀문관살 + 편인
+    if (sal.includes('귀문관살') && det['편인'] >= 1) add('gwimun_pyeonin', 85, ['귀문관살', '편인']);
+    // 11. 원진살 + 관성/재성
+    if (sal.includes('원진살') && (c.관성 >= 1 || c.재성 >= 1)) add('wonjin_gwanjae', 77, ['원진살', c.관성 >= 1 ? '관성' : '재성']);
+    // 12. 역마살 + 지지 충
+    if (sal.includes('역마살') && chungRels.length) add('yeokma_chung', 83, ['역마살', `충 ${chungRels.length}개`]);
+    // 13. 화개살 + 편인/고독
+    if (sal.includes('화개살') && (det['편인'] >= 1 || sal.includes('고신살') || sal.includes('과숙살') || sal.includes('고란살'))) {
+      add('hwagae_pyeonin', 76, ['화개살', det['편인'] >= 1 ? '편인' : '고독 살']);
+    }
+    // 14. 천을귀인 + 신약
+    if (guiin.includes('천을귀인') && weak) add('cheoneul_sinyak', 74, ['천을귀인', '신약']);
+    // 15. 식상 과다 + 관성 약함
+    if (c.식상 >= 3 && c.관성 <= 1) add('siksang_gwan_weak', 81, [`식상 ${c.식상}`, `관성 ${c.관성}`]);
+    // 16. 비겁 과다 + 관성 약함
+    if (c.비겁 >= 3 && c.관성 <= 1) add('bigyeop_gwan_weak', 80, [`비겁 ${c.비겁}`, `관성 ${c.관성}`]);
+    // 17. 합이 많은 팔자
+    if (hapRels.length + stemHap.length >= 3) add('hap_many', 72, [`합 ${hapRels.length + stemHap.length}개`]);
+    // 18. 충이 있는 팔자
+    if (chungRels.length >= 1) add('chung_palja', 70, [`충 ${chungRels.length}개`]);
+
+    let list = out.sort((a, b) => b.strength - a.strength);
+
+    // 어떤 원국에도 반드시 1~2개는 도출되는 기본 갈등 조합 — 일주 × 용신/기신 균형
+    if (list.length < 2) {
+      list.push({ id: 'core_ilju', strength: 11, evidence: [`일간 ${STEMS[s.d.s]}(${prof.myEl})`, `일지 ${BRANCHES[s.d.b]}(${getTenGod(s.d.s, BRANCH_MAIN_STEM[s.d.b])})`] });
+      list.push({ id: 'core_yong_gi', strength: 10, evidence: [`용신 ${ys.yong}`, `기신 ${ys.gi}`, prof.strength] });
+    }
+    return list;
+  }
+
   // ===== 내보내기 =====
   Object.assign(SD, {
     STEMS, STEMS_HAN, BRANCHES, BRANCHES_HAN, ANIMALS, STEM_EL, STEM_YY, BRANCH_EL, BRANCH_YY, BRANCH_MAIN_STEM, EL_ORDER,
@@ -920,6 +1144,7 @@
     analyzeGongmang, gongmangOfGanzhi, branchRelBetween, analyzeBranchRelations, analyzeStemRelations,
     analyzeTenProfile, analyzeYongsin, analyzeTenRelations, scoreDaeun, seunFor, samjaeOf, yukchinOf, gyeokOf,
     analyze, scoreMoney, scoreLove, scoreBiz, scoreFam,
+    calcManAge, bandOfAge, analyzeLifePhases, analyzeClashCombos,
     getGanzhiDay, getYearGanzhi, getMonthGanzhi, getTermList24, tsToDate, GUIIN_MAP,
     SAL_NAMES, GUIIN_NAMES, classifyShinsal
   });

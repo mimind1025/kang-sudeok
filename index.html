@@ -49,7 +49,7 @@
             </div>
           </div>
           <div class="field">
-            <div class="field-label">달력</div>
+            <div class="field-label">달력 <small>양력·음력 먼저</small></div>
             <div class="seg three" id="ob-cal">
               <button type="button" data-action="ob-set" data-field="cal" data-val="solar" class="on">양력</button>
               <button type="button" data-action="ob-set" data-field="cal" data-val="lunar">음력</button>
@@ -57,15 +57,26 @@
             </div>
           </div>
         </div>
-        <div class="row2">
-          <div class="field">
-            <div class="field-label">생년월일</div>
-            <input class="inp" id="ob-date" type="date" min="1930-01-01" max="2030-12-31" value="">
+        <div class="field">
+          <div class="field-label">생년월일 <small>연도는 숫자로 콕 적고, 월·일은 한 번 눌러 고르면 된다</small></div>
+          <div class="date3">
+            <label class="date-cell">
+              <span class="date-cap">년</span>
+              <input class="inp date-year" id="ob-year" type="number" inputmode="numeric" pattern="[0-9]*" min="1930" max="2030" maxlength="4" placeholder="예: 1984" aria-label="태어난 연도 네 자리">
+            </label>
+            <label class="date-cell">
+              <span class="date-cap">월</span>
+              <select class="inp date-month" id="ob-month" aria-label="태어난 월"></select>
+            </label>
+            <label class="date-cell">
+              <span class="date-cap">일</span>
+              <select class="inp date-day" id="ob-day" aria-label="태어난 일"></select>
+            </label>
           </div>
-          <div class="field">
-            <div class="field-label">태어난 시</div>
-            <select class="inp" id="ob-time"></select>
-          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">태어난 시 <small>모르면 그대로 둬도 된다</small></div>
+          <select class="inp" id="ob-time"></select>
         </div>
         <button type="button" class="btn-primary" data-action="ob-submit">할매한테 보여주기</button>
       </form>

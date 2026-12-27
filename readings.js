@@ -262,15 +262,20 @@
     const badMonth27 = worstMonth2027(ch);
     const cliff = `지금 <b>2026 병오년</b>은 ${y26desc}.<br>그리고 내년 <b>2027 정미년</b>은 ${y27desc}.<br><span class="fs-cliff">특히 <b>${badMonth27.label}</b>, 그 달에 네 기둥의 <b>${badMonth27.hit}</b> — 이 자리가 정면으로 흔들린다.</span> 그 달에 무슨 일이 벌어지는지 — 할매가 장부에 다 적어 놨다.`;
 
+    const fsBlocks = [
+      { h: '① 눈을 보니 — 겉과 속이 이렇게 다르다', body: dual },
+      { h: '② 돈 — 어디서 모이고 어디로 새냐', body: `<p class="fs-p">${moneyLine}</p>` },
+      { h: '③ 사람 — 네가 데이는 이유', body: `<p class="fs-p">${loveLine}</p>` },
+      { h: '④ 2026~2027 — 네 자리를 흔드는 때', body: `<p class="fs-p">${cliff}</p>`, cliff: true }
+    ];
+    const chHook = crisisHookBlock(ch);
+    if (chHook) fsBlocks.push(chHook);
+    const cbHook = comboHookBlock(ch);
+    if (cbHook) fsBlocks.push(cbHook);
     return {
       nm, title: '할매의 첫눈 진단',
       sub: `${gz(s.d)}일주 · ${DM[ds].title.split('·')[0].trim()} · ${prof.strength}`,
-      blocks: [
-        { h: '① 눈을 보니 — 겉과 속이 이렇게 다르다', body: dual },
-        { h: '② 돈 — 어디서 모이고 어디로 새냐', body: `<p class="fs-p">${moneyLine}</p>` },
-        { h: '③ 사람 — 네가 데이는 이유', body: `<p class="fs-p">${loveLine}</p>` },
-        { h: '④ 2026~2027 — 네 자리를 흔드는 때', body: `<p class="fs-p">${cliff}</p>`, cliff: true }
-      ]
+      blocks: fsBlocks
     };
   }
 
@@ -565,6 +570,13 @@
     // ---- 평생 총평 (premium)
     const finale = `<p>${finaleBlunt(ch)}</p>`;
 
+    // ---- 기운이 부딪칠 때(충돌 조합) · 인생의 큰 고비
+    const comboAll = allCombos(ch).slice(0, 6);
+    const comboHtml = comboAll.length
+      ? `<p>네 원국에서 서로 부딪치는 기운을 골라 봤다. 조합마다 — <b>① 현실에서 이렇게 나타난다 ② 이렇게 살려 써라 ③ 이건 조심해라 ④ 할매가 남긴 한 줄</b> — 다 적어 놨다.</p>` + combosHTML(comboAll)
+      : '';
+    const crisisBlocks = lifeCrisisBlocks(ch);
+
     const summary = `[청양 강수덕 평생 팔자] ${s.solar.y}.${s.solar.m}.${s.solar.d} ${s.gender === 'F' ? '여' : '남'} · ${fullGz(ch)} · ${prof.strength} · 용신 ${ys.yong} · ${ch.gyeok.name}`;
 
     return {
@@ -581,6 +593,9 @@
         { h: '합·충·형·파·해 — 네 삶이 흔들리는 자리', body: relText, premium: true },
         { h: '공망 — 구멍 뚫린 기둥', body: gmText, premium: true },
         { h: '지장간과 신살 — 겉이 아닌 속을 보면', body: hidText, premium: true },
+        { h: '기운이 부딪칠 때 — 충돌 조합 풀이', body: comboHtml, premium: true },
+        { h: '할매 눈에 걸린 인생의 큰 고비 — 지나온 판', body: crisisBlocks.past, premium: true },
+        { h: '앞으로 올 고비와 크게 뚫리는 판', body: crisisBlocks.future, premium: true },
         { h: '성격의 명암 — 밝은 면과 어두운 면', body: charText, premium: true },
         { h: '평생 건강 — 먼저 무너지는 자리', body: healthText, premium: true },
         { h: '인생의 황금기 — 10년 대운', body: goldText, premium: true },
@@ -834,6 +849,534 @@
     '암록': { grandma: '암록이 있네. 남 모르게 누가 먹여 살리는 복이여.',
       body: '드러나지 않는 뒤의 도움 — 보이지 않게 돈을 대 주거나 말없이 편을 들어 주는 사람. 그걸 못 알아보고 스쳐 지나치기 쉽다.', short: '뒤에서 몰래 챙겨 주는 사람이 있다.' }
   };
+
+  // ============================================================
+  // 「기운이 부딪칠 때」 — 충돌 조합 풀이 사전 (engine.analyzeClashCombos 결과와 짝)
+  // 각 조합: ① 현실 증상 ② 좋은 말(살려 쓰는 법) ③ 뼈 때리는 경고 ④ 할매의 한 줄 처방
+  // ============================================================
+  const COMBO_INFO = {
+    'baekho_weak': {
+      name: '백호대살 + 신약 — 호랑이를 못 다룬 몸', tag: '살·기질', domains: ['life', 'people', 'biz'],
+      symptom: `속에 호랑이 한 마리를 넣고 태어났는데, 그 호랑이를 다룰 몸이 여려. 평소엔 조용한디 한 번 물리면 “참을 만큼 참았다” 하고 뒤도 안 돌아보고 끊어 버리는 게 네 성미여. 그런데 막상 끊고 나면 밤에 혼자 다 떨고 있을 것이여.`,
+      good: `승부처에서 남들이 못 하는 걸 무섭게 해내는 게 그 호랑이 기운이여. 혼자 크게 벌리기보다 한 우물·전문 자리에서 실력으로 쓰면 무서운 무기다.`,
+      warn: `몸이 약한데 화를 못 참아 지르면, 그 한 번이 사람도 몸도 같이 다쳐. 과로·수술·사고 한 번은 꼭 따라붙으니 숨이 차면 바로 멈춰라.`,
+      rx: `호랑이는 밥 주고 재워야 쓴다. 몸이 먼저 지치기 전에 “오늘은 여기까지”를 입에 달고 살아라.`
+    },
+    'baekho_strong': {
+      name: '백호대살 + 신강 — 힘 센 호랑이를 걸어 잠근 사람', tag: '살·기질', domains: ['life', 'biz', 'people'],
+      symptom: `힘은 산같이 센디 그 힘을 받아 줄 데가 없어. 한 번 마음먹으면 끝까지 밀어붙여서 결국 혼자 다 해내고, 그다음엔 주변이 다 지쳐 멀어져 있어. “너는 세서 안 된다”는 소리를 들으면서도 정작 왜 그런지 모를 것이여.`,
+      good: `사장·오너·현장의 대장 자리에서 빛난다. 힘을 내 일이 아니라 판을 키우는 데 써야 한다.`,
+      warn: `독선과 고집. 내 말 안 들으면 사람을 자르는 버릇이 제 제일 큰 흉이여. 밟고 이기면서 얻게 된 자리엔 결국 혼자 남는다.`,
+      rx: `한 번씩 “네 말이 맞을 수도 있다”고 남한테 기대라. 호랑이도 길을 비켜 줄 때 산다.`
+    },
+    'yangin_pyeongwan': {
+      name: '양인살 + 편관 — 칼을 든 채 압박과 맞선 판', tag: '칼·압박', domains: ['biz', 'people', 'life'],
+      symptom: `위에서 닦달하고 나를 누르는데 물러서는 법이 없어. 시키는 대로 살기는 죽어도 못 하겠고, 결국 부딪쳐서 자리를 얻는가 하면 사람 하나를 밟고 오는 동안에 네 칼끝도 같이 날카로워졌을 것이여. 욱하면 닥치는 대로 베어 버리는 게 제일 큰 흉이여.`,
+      good: `권력·법·승부·현장 대장 자리처럼 “칼을 쓸 곳”이 분명한 일에 두면 무섭게 강하다. 압박을 오히려 기회로 뒤집는 힘이다.`,
+      warn: `교통사고·수술·욱하는 화는 이 조합의 단골 손님이여. 윗사람과 정면으로 받아치면 한 번은 큰 상처를 남긴다.`,
+      rx: `칼은 벽에 걸어 두고 쓸 때만 꺼내라. 화가 끓으면 그 자리에서 말하지 말고 하루 뒤에 해라.`
+    },
+    'yangin_siksin': {
+      name: '양인살 + 식신 — 칼을 손재주로 바꾼 사람', tag: '칼·재주', domains: ['biz', 'money', 'life'],
+      symptom: `칼을 쓰는 기운에 재주가 붙었어. 말 한마디, 손 하나가 남보다 세고 예리한디, 그게 밖으로 나가면 “너무 세다·깐깐하다”는 소리를 듣고, 안으로 들어오면 밤에 혼자 곱씹으면서 잠을 설치제.`,
+      good: `재주·기술·말로 승부하는 일(뷰티·의료·콘텐츠·강의·음식)에서 그 날카로움이 무기가 된다. 남들이 못 보는 걸 짚어 내는 눈이다.`,
+      warn: `그 말이 남에게 바늘로 꽂히고 자기에게도 꽂힌다. 재주를 달래지 않고 칼만 세우면 팬을 만들 자리에서 원수를 만든다.`,
+      rx: `쓰기 전에 한 번 써 보고 내보내라. 옳은 말도 고운 말로 하면 칼이 돈이 된다.`
+    },
+    'sanggwan_gwan': {
+      name: '상관견관 — 옳은 말이 윗사람과 부딪치는 판', tag: '말·충돌', domains: ['biz', 'love', 'people'],
+      symptom: `머리는 빠르고 말도 잘하는데, 윗사람·규칙 앞에서 입이 먼저 나가. “그건 틀렸습니다”를 정면으로 던지고 나서 속은 시원한디, 통장·자리·관계가 하나씩 날아가는 걸 나중에 알지. 너는 못된 사람보다 답답한 조직·무능한 윗선에 제일 약하다.`,
+      good: `감시·비판·개혁·전문가·콘텐츠처럼 “바로잡는 일”을 돈으로 바꾸면 그게 네 밥그릇이 된다.`,
+      warn: `회사·기관에서 윗사람과 정면 충돌하면 백 번 중 아흔아홉 번은 네가 손해다. 뒤에서 흉보는 입도 제일 먼저 베인다.`,
+      rx: `옳은 말을 하되 장소와 타이밍을 바꾸고 말은 반만 해라. 입을 다물면 이기는 판이 생긴다.`
+    },
+    'mujae_bigyeop': {
+      name: '무재 + 비겁 과다 — 벌어도 사람이 먼저 가져가는 손', tag: '돈·사람', domains: ['money', 'people'],
+      symptom: `벌긴 참 잘 벌어. 근디 주머니에 오래 못 앉아 있어. 내 코가 석 자인데 가까운 사람 부탁·동업·정 때문에 지갑이 먼저 열리는 기운이 딱 박혔거든. 들어온 돈은 사람이 먼저 가져가고, 정작 너는 남은 걸로 끼니 때우면서 “나중에 갚는다”는 말을 믿어 왔을 것이여.`,
+      good: `독립심과 추진력이 산같이 세다. 혼자 판을 열고 혼자 지키는 힘은 누구에게도 안 진다.`,
+      warn: `보증·돈 빌려주는 거·이름 빌려주는 건 한 번에 인생이 뒤집힌다. 친구도 동업이 되면 돈 앞에선 남이 된다.`,
+      rx: `큰돈 들어오면 3일 안에 네 눈앞에서 치워 둬. 묶어 놔야 남의 돈이 안 돼.`
+    },
+    'jaeda_sinyak': {
+      name: '재다신약 — 돈은 보이는데 내 몸이 못 감당하는 판', tag: '돈·체력', domains: ['money', 'life'],
+      symptom: `돈 냄새는 누구보다 잘 맡아. 일도 많이 들어오고 기회도 자주 와. 근디 그 돈이 네 몸을 누르니까, 벌어 놓고도 가슴이 조마조마하고 나가는 데는 빚·할부·보증·무리한 투자로 한꺼번에 빠져나가. “돈은 있는디 왜 이리 숨이 차냐” 하는 게 네 평생 숙제여.`,
+      good: `돈의 흐름을 읽는 눈은 확실하다. 큰돈을 내가 껴안지 말고, 자산(부동산·적금·자격)으로 묶어 두는 쪽으로 쓰면 된다.`,
+      warn: `돈에 눌리면 몸과 사람 둘 다 잃는다. 내가 감당 못 할 만큼 큰 빚·보증·투자가 빌미가 된다.`,
+      rx: `돈보다 몸과 내 편을 먼저 챙겨라. 돈은 내 버틸 힘 안에서만 움직여라.`
+    },
+    'insung_mujae': {
+      name: '인성 태과 + 무재 — 생각만 산처럼 쌓이고 손에 돈이 안 잡히는 판', tag: '생각·돈', domains: ['money', 'life'],
+      symptom: `머리속에 시나리오만 백 개여. “더 준비되면” “더 배우면” 하면서 밤새 궁리하고, 정작 돈 되는 건 남이 먼저 가져가. 남한테 기대고 싶고, 의지할 곳이 없으면 불안해서 아무것도 못 시작하는 것이 네 진짜 벽이여.`,
+      good: `배움·자격·문서·기획·연구의 복은 확실하다. 한번 배우면 남보다 빨리 깊게 판다.`,
+      warn: `생각이 많은 건 좋은디, 생각만으로는 밥이 안 된다. 기대는 버릇이 커지면 내 힘으로 서는 법을 잊는다.`,
+      rx: `생각이 30분 넘게 가면 무조건 몸을 먼저 움직여라. 첫발만 떼면 길은 따라온다.`
+    },
+    'insung_siksang_weak': {
+      name: '인성 과다 + 식상 약함 — 할 말은 속에 쌓고 입밖엔 못 내는 판', tag: '표현·생각', domains: ['money', 'biz', 'life'],
+      symptom: `속에는 할 말·재주·아이디어가 꽉 차 있는데, 막상 입을 열면 “웬만해선 참자” 하고 삼켜 버려. 사람들 앞에 나서는 자리에서 한 발 물러서고, 집에 와서 혼자 “그때 말할 걸” 후회하는 밤이 많았을 것이여.`,
+      good: `배운 걸 정리해서 글로 쓰거나 가르치는 쪽은 확실히 잘한다. 조용히 파고드는 집중력은 무기다.`,
+      warn: `표현을 안 하면 사람들은 너를 “무관심한 사람”으로 오해한다. 참기만 하다 어느 날 한꺼번에 터지면 그게 더 크다.`,
+      rx: `오늘 한 마디라도 “내 생각은 이래”를 입 밖에 내봐라. 입이 열려야 돈도 사람도 들어온다.`
+    },
+    'dohwa_gongmang': {
+      name: '도화살 + 공망 — 꽃은 피었는데 열매가 비어 있는 판', tag: '인연·매력', domains: ['love', 'money'],
+      symptom: `가만히 있어도 눈에 띄는 꽃이여. 사람들이 호감을 갖고 다가오는데, 막상 마음을 열고 가까이 가면 그 사람이 겉만 화려하고 속은 빈 양반이거나, 시작은 화려한데 끝에 가서 혼자 남는 일이 잦아. “왜 나한테는 좋은 인연이 안 오냐” 하는 서운함이 가슴에 쌓였을 것이여.`,
+      good: `대면 영업·뷰티·방송·콘텐츠·강연처럼 사람 앞에 서는 일로 돌리면 그 눈길이 돈이 된다. 호감과 시선을 파는 장사에 최고로 세다.`,
+      warn: `그 눈길을 인연으로 착각하면 또 데인다. 말만 번지르르한 사람한테 정 붙이는 게 제일 큰 구멍이여.`,
+      rx: `사람의 시선은 돈으로 받고, 마음은 천천히 줘라. 꽃이 지는 자리엔 남는 게 없디라.`
+    },
+    'dohwa_hongyeom': {
+      name: '도화 + 홍염 — 웃음 한 번에 사람이 따르는 판', tag: '인연·매력', domains: ['love', 'money'],
+      symptom: `웃는 것 하나, 말 한 마디에 사람이 마음을 둬. 단골이 붙고 팬이 생기는데, 정작 너는 “그냥 친절했을 뿐인디” 하면서 선을 못 그어. 그러다 호감인 줄 알고 덤빈 사람에게 마음 상하고 구설에 오르는 일이 한 번은 꼭 있어.`,
+      good: `사람 끌어들이는 힘은 재산이여. 영업·방송·미용·콘텐츠·서비스업에서 이 기운을 쓰면 돈이 저절로 따라온다.`,
+      warn: `정 들어가면 선을 못 긋고, 호감을 오해하는 사람이 생긴다. 이성 문제와 구설은 이 조합의 그림자다.`,
+      rx: `호감은 받되 마음은 주지 마라. 선을 분명히 그어야 꽃이 오래 핀다.`
+    },
+    'gwimun_pyeonin': {
+      name: '귀문 + 편인 — 남들 못 보는 걸 보고 혼자 앓는 판', tag: '직관·예민', domains: ['love', 'life'],
+      symptom: `남들이 아직 눈치 못 챌 때 이미 “저 사람 저렇겠구나” 하고 느끼는 게 네 눈이여. 그 눈이 너무 예민해서 밤에 혼자 꼬아 생각하다 잠 못 이루고, 낮에는 사람 많은 자리에서 기가 빨려서 혼자 있고 싶어져. 남들은 부러워하는 직관인데, 정작 본인은 그게 병이 되어 왔을 것이여.`,
+      good: `상담·예술·기획·투자·종교·무속처럼 “남이 못 보는 걸 보는” 일에 두면 최고의 무기가 된다.`,
+      warn: `혼자 꼬아 생각할 때 병된다. 의심이 커지면 좋은 사람도 의심하고 밀어낸다.`,
+      rx: `밤에 혼자 생각하지 마라. 꼬인 생각은 종이에 적어 내려놓고 잠자리에 들어라.`
+    },
+    'wonjin_gwanjae': {
+      name: '원진 + 관성·재성 — 이유 없이 얽히는 사람이 있는 판', tag: '인연·얽힘', domains: ['love', 'people'],
+      symptom: `이유 없이 자꾸 얽히는 사람이 한 명쯤 있었을 것이여. 가까운 사이에서 서운함이 쌓이고 뒤끝이 길게 남아. 정작 미워해야 할 사람은 잊고, 나를 아껴 준 사람을 원망한 적도 있을 것이여.`,
+      good: `사람 마음의 결을 읽는 눈은 좋다. 서운함을 말로 풀 줄 알면 관계를 오히려 깊게 만든다.`,
+      warn: `그 사람과는 가까이 말고 선을 그어라. 감정이 얽히면 판단이 흐려져 돈·일까지 같이 무너진다.`,
+      rx: `정으로 얽힌 사람일수록 거리를 둬라. 서운함은 그날그날 말하고 마음에는 남기지 마라.`
+    },
+    'yeokma_chung': {
+      name: '역마살 + 충 — 사는 곳·하는 일이 자꾸 뒤집히는 판', tag: '이동·판갈이', domains: ['biz', 'life'],
+      symptom: `한곳에 오래 못 있고, 이사·이직·업종 전환이 유난히 잦아. “이번엔 정착한다”고 마음먹어도 어느 날 갑자기 짐을 싸고 싶어지는 게 네 운이여. 발만 바쁘고 손에 남는 게 없다는 소리를 들었을 것이여.`,
+      good: `움직이는 일(온라인·유통·출장·중개·이사·무역)에서 돈이 붙는다. 충은 판을 갈아엎는 힘이니, 옮길 때마다 배움이 커진다.`,
+      warn: `발만 바쁘고 내려놓질 못하면 정착 자체가 안 된다. 충동으로 옮기면 옛 터에서 배운 것도 버리게 된다.`,
+      rx: `옮기더라도 한 가지는 남겨라. 사람·기술·단골 하나만 들고 가면 이동이 재산이 된다.`
+    },
+    'hwagae_pyeonin': {
+      name: '화개 + 편인·고독 — 사람 속에 있어도 혼자인 판', tag: '고독·전문성', domains: ['love', 'life'],
+      symptom: `사람들 틈에 있어도 늘 한 발짝 뒤에 서 있는 사람이여. 혼자만 아는 세계가 깊고, 남이 못 보는 디테일을 잡는데, 그 눈이 너를 외롭게 만들어. “왜 나만 다르냐”는 생각에 밤에 혼자 곱씹은 적이 많았을 것이여.`,
+      good: `예술·직관·전문성의 눈이다. 남들이 못 보는 결을 파고드는 일(디자인·글·연구·종교·상담)에서 최고가 된다.`,
+      warn: `혼자 파고들다 사람을 끊으면 재주만 남고 인연은 없다. 외로움을 재주로만 쓰면 점점 더 벽이 높아진다.`,
+      rx: `외로움을 재주로 쓰되, 일주일에 한 번은 사람을 만나라. 함께 있어 주는 한 명이 네 벽을 무너뜨린다.`
+    },
+    'cheoneul_sinyak': {
+      name: '천을귀인 + 신약 — 벼랑 끝에서 누가 손 잡아 주는 판', tag: '귀인·체력', domains: ['love', 'people', 'life'],
+      symptom: `혼자서는 버티기 벅찬데, 이상하게 벼랑 끝에 몰리면 누가 한 번씩 손을 내밀어. 그런데 너는 “내가 참 이상하게도 살아났다”고만 생각하고, 그 손을 누가 내밀었는지 기억을 못 해. 공짜로 받는 게 미안해서 남한테 부탁 한 번 제대로 못 하는 게 문제여.`,
+      good: `천을귀인이 붙어 있어 큰 흉을 피해 가는 복이 있다. 어려울 때 부탁할 줄 알면 귀인이 두 배로 온다.`,
+      warn: `귀인을 당연하게 여기고 함부로 쓰면 그 복도 닳는다. 혼자 다 하려다 몸이 먼저 무너진다.`,
+      rx: `어려우면 부탁해라. 받은 만큼 갚지 못해도 고맙다는 말 한마디면 귀인은 남는다.`
+    },
+    'siksang_gwan_weak': {
+      name: '식상 과다 + 관성 약함 — 입과 재주만 넘치고 브레이크가 없는 판', tag: '재주·조절', domains: ['biz', 'money'],
+      symptom: `말과 재주가 넘쳐서 가만히 있질 못해. 아이디어·자랑·표현이 쏟아지는데, “그만하자”고 잡아 줄 브레이크가 없어. 끝까지 밀어붙이다 일을 벌여 놓고 수습을 못 하거나, 말실수로 사람을 잃었을 것이여.`,
+      good: `재주·표현·콘텐츠로 돈 버는 일은 확실히 강하다. 재주를 판매하는 자리를 만들면 크게 뜬다.`,
+      warn: `접는 재주가 없으면 판이 무너진다. 말이 먼저 나가면 옳은 말도 흉이 된다.`,
+      rx: `시작 전에 “접는 선”을 종이에 적어 둬라. 입을 다물고 숫자로 확인해라.`
+    },
+    'bigyeop_gwan_weak': {
+      name: '비겁 과다 + 관성 약함 — 내 고집과 아집에 브레이크가 없는 판', tag: '고집·조절', domains: ['biz', 'people', 'money'],
+      symptom: `내 고집과 자존심이 뼈에 박혔어. 남 말은 끝까지 안 듣고, 내 방식대로 안 되면 아예 손을 떼 버리제. 사람을 곁에 들여도 결국 “내가 알아서 할게”로 끝나고, 혼자 다 떠안고 혼자 지친다.`,
+      good: `독립심·배짱·추진력은 산만큼 세다. 내 이름 걸고 판 열 때 그 힘이 무기가 된다.`,
+      warn: `아집이 주변을 밀어낸다. 윗사람·규칙을 무시하면 혼자만의 판이 되어 고립된다.`,
+      rx: `한 번씩 남 말을 “네 말도 맞다”고 들어라. 고집은 내 편 하나 남기고도 쓸 수 있다.`
+    },
+    'hap_many': {
+      name: '합이 많은 팔자 — 정도 사람도 끊지 못하고 얽히는 판', tag: '인연·얽힘', domains: ['love', 'people', 'biz'],
+      symptom: `인연이 끈끈하게 붙는 팔자여. 정 들면 끝까지 가고, 사람도 계약도 잘 안 끊어. 그런데 그 정이 문제여 — “이 사람은 아닌디” 싶어도 정 때문에 못 놓고, 끊어야 할 돈·관계를 끌고 가다가 결국 통째로 무너진다.`,
+      good: `사람을 묶어 두는 힘이 크다 — 단골·동료·가족과 끈끈하게 오래 간다.`,
+      warn: `정 때문에 못 끊는 게 제일 큰 흉이다. 끊을 때 못 끊으면 손해가 몇 배로 커진다.`,
+      rx: `사람과 돈은 정으로 묶지 말고 문서로 묶어라. 끊을 선은 먼저 정해 둬라.`
+    },
+    'chung_palja': {
+      name: '충이 있는 팔자 — 한곳에 오래 못 있고 판이 자주 뒤집히는 판', tag: '판갈이·이동', domains: ['life', 'biz', 'people'],
+      symptom: `한곳에 오래 머무는 게 잘 안 맞아. 이사·이직·관계 재편이 유난히 잦고, “이번엔 안정”이라 해도 어느 날 판이 통째로 뒤집혀. 그럴 때마다 주변이 “또 시작이냐”고 해도, 너는 멈추면 못 살 것 같아.`,
+      good: `충은 판을 갈아엎는 힘이여 — 옮길 때마다 배움이 크고, 큰 전환을 두려워하지 않는다.`,
+      warn: `감정이 흔들릴 때 옮기면 옛 터에서 배운 것과 맺은 사람까지 다 버린다.`,
+      rx: `바꿀 때와 버틸 때를 나눠라. 큰 결정은 충이 지나간 다음 날에 해라.`
+    }
+  };
+
+  function coreYongGiInfo(ch) {
+    const ys = ch.yongsin, prof = ch.prof;
+    const strong = prof.strengthKey === '강', weak = prof.strengthKey === '약';
+    const symptom = strong
+      ? `네가 쓸 기운은 <b>${ys.yong}</b>인데, 평생 너를 누르는 기운은 <b>${ys.gi}</b>여. 넘치는 내 힘을 밖으로 풀어 돈과 결과물로 바꿔야 사는데, ${ys.gi} 기운이 들어오면 “내가 맞아, 내 말이 옳아” 하고 독선으로 간다. 그때마다 사람이 하나씩 떠나고 판이 좁아졌을 것이여.`
+      : weak
+      ? `네가 쓸 기운은 <b>${ys.yong}</b>인데, 평생 너를 누르는 기운은 <b>${ys.gi}</b>여. 여린 몸을 받쳐 줄 기운이 있어야 사람도 돈도 버티는데, ${ys.gi} 기운이 몰리면 일은 몰리고 사람은 부리고 몸이 먼저 무너진다. “내가 왜 이리 지치냐” 하는 게 그 기운 탓이여.`
+      : `네가 쓸 기운은 <b>${ys.yong}</b>, 피해야 할 기운은 <b>${ys.gi}</b>여. 기운이 한쪽으로 기울 때마다 균형이 깨져 일이 꼬이고, 특히 ${ys.gi} 쪽으로 기울면 판단이 흐려져 손해를 본다.`;
+    const good = strong ? `내 기운이 센 건 무기여. ${ys.yong}·${ys.hee} 기운을 쓰는 일(재주·돈·자리)에 힘을 쏟으면 남보다 크게 이긴다.`
+      : weak ? `네 몸을 받쳐 줄 ${ys.yong}·${ys.hee} 기운(사람·배움·문서·내 편)을 곁에 두면 버틸 힘이 생긴다.`
+      : `${ys.yong} 기운이 붙는 자리·사람·업종을 곁에 두면 균형이 잡힌다.`;
+    const warn = strong ? `${ys.gi}·${ys.gu} 기운이 들어오는 해엔 “내가 다 옳다”는 고집을 제일 조심해라. 동업·보증·독단적인 큰 투자가 그때 터진다.`
+      : weak ? `${ys.gi}·${ys.gu} 기운이 몰리는 해엔 큰 빚·보증·무리한 확장을 멈춰라. 몸이 먼저 신호를 보낸다.`
+      : `${ys.gi} 기운이 강한 해·사람·업종은 오래 버티기 어렵다. 그때 큰 결정을 서두르면 손해가 남는다.`;
+    const rx = strong ? `${ys.yong} 기운이 붙는 일에 내 힘을 쏟고, “네 말이 맞을 수도 있다”를 한 번씩 꺼내라.`
+      : weak ? `큰 결정 전에 몸과 내 편부터 챙겨라 — ${ys.yong} 기운(색·방향·사람)을 가까이 둬라.`
+      : `${ys.yong} 기운을 꾸준히 곁에 두고, ${ys.gi} 기운이 몰리는 해엔 속도를 줄여라.`;
+    return { name: '용신·기신이 부딪치는 기본 갈등', tag: '기본', domains: ['life', 'money', 'love', 'biz'], symptom, good, warn, rx };
+  }
+  function coreIljuInfo(ch) {
+    const s = ch.saju, prof = ch.prof;
+    const dB = SD.getTenGod(s.d.s, BRANCH_MAIN_STEM[s.d.b]);
+    const ds = SD.STEMS[s.d.s], dEl = prof.myEl;
+    let symptom, good, warn, rx;
+    if (dB === '식신' || dB === '상관') {
+      symptom = `일간 ${ds}(${dEl})에 배우자 자리 <b>${dB}</b>가 앉았어. 말과 재주가 앞서서 사람을 가르치려 들고, 옳은 말도 세게 하니 가까운 사람은 그걸 칼로 받는다. 안으로는 “나는 맞는데 왜 다들 저러냐” 하고 혼자 곱씹었을 것이여.`;
+      good = `재주·표현·말로 먹고사는 복이 확실하다.`; warn = `입이 먼저 나가면 옳음만 남고 사람은 없다.`; rx = `옳은 말을 반만, 고운 말로 해라.`;
+    } else if (dB === '편재' || dB === '정재') {
+      symptom = `일간 ${ds}(${dEl})에 배우자 자리 <b>${dB}</b>가 앉았어. 사람을 볼 때 먼저 셈을 해 보는 버릇이 있고, 정보다 현실이 먼저 나와. 그러니 마음이 가는 사람은 셈이 안 맞고, 셈이 맞는 사람은 마음이 안 붙는 게 평생 숙제여.`;
+      good = `현실 감각과 돈의 눈은 확실하다.`; warn = `정을 돈으로 재면 사람이 떠난다.`; rx = `마음은 셈 없이 주고, 돈은 문서로 해라.`;
+    } else if (dB === '편관' || dB === '정관') {
+      symptom = `일간 ${ds}(${dEl})에 배우자 자리 <b>${dB}</b>가 앉았어. 세상 기준·체면·책임이 가까운 자리에까지 들어와 있어서, 가까운 사람일수록 잣대를 들이대고 “이 정도는 해 줘야지” 하는 마음이 먼저 든다. 숨이 막히면 내가 누르거나, 누르는 사람한테서 도망치려 한다.`;
+      good = `책임감과 원칙이 있어 맡기면 해낸다.`; warn = `잣대를 들이대면 가까운 사람이 제일 먼저 다친다.`; rx = `집에서는 잣대를 내려놓고, 밖에서만 체면을 챙겨라.`;
+    } else if (dB === '편인' || dB === '정인') {
+      symptom = `일간 ${ds}(${dEl})에 배우자 자리 <b>${dB}</b>가 앉았어. 나를 감싸 주는 사람이 있어야 편한데, 막상 그 감싸는 손이 커지면 “내가 이 사람 없이는 안 되나” 하는 불안과 기대가 뒤섞여. 밤에 혼자 생각이 꼬리에 꼬리를 무는 것도 이 자리 탓이여.`;
+      good = `배움·문서·기획의 복이 있다.`; warn = `기대는 버릇이 커지면 내 힘으로 서는 법을 잊는다.`; rx = `한 가지는 내 손으로 결정해라.`;
+    } else {
+      symptom = `일간 ${ds}(${dEl})에 배우자 자리 <b>${dB}</b>가 앉았어. 가장 가까운 사람과 친구처럼 지내지만 자존심은 산같이 세서, 둘 다 굽히질 못하고 누가 먼저 고개 숙여 본 적이 없다. 이기고 싶어서 한 말이 사람을 떠나게 만들었을 것이여.`;
+      good = `혼자 서는 독립심과 배짱은 누구에게도 안 진다.`; warn = `자존심 싸움에서 이기면 사람을 잃는다.`; rx = `가까운 사람에게는 한 번씩 먼저 굽혀라.`;
+    }
+    return { name: '일간과 배우자 자리가 부딪치는 기본 갈등', tag: '기본', domains: ['life', 'love'], symptom, good, warn, rx };
+  }
+  function comboDetail(cb, ch) {
+    let info = COMBO_INFO[cb.id];
+    if (cb.id === 'core_yong_gi') info = coreYongGiInfo(ch);
+    else if (cb.id === 'core_ilju') info = coreIljuInfo(ch);
+    if (!info) return null;
+    return Object.assign({}, cb, info);
+  }
+  function allCombos(ch) {
+    return (ch.clashCombos || []).map(cb => comboDetail(cb, ch)).filter(Boolean);
+  }
+  function clashBlockFor(ch, domain, limit) {
+    const list = allCombos(ch);
+    const filtered = list.filter(x => x.domains.includes(domain));
+    const pickList = (filtered.length ? filtered : list).slice(0, limit || 2);
+    return { list: pickList, html: combosHTML(pickList) };
+  }
+  function combosHTML(list, opts) {
+    opts = opts || {};
+    if (!list || !list.length) return '';
+    return `<div class="clash-list">` + list.map((c, i) => `
+      <article class="clash-card">
+        <div class="clash-head"><span class="clash-no">${opts.startNo ? opts.startNo + i : i + 1}</span><h4>${esc(c.name)}</h4></div>
+        <div class="clash-ev">${(c.evidence || []).map(e => `<span class="clash-chip">${esc(e)}</span>`).join('')}</div>
+        <p class="clash-p"><span class="clash-lab bad">현실 증상</span>${c.symptom}</p>
+        ${opts.compact ? '' : `<p class="clash-p"><span class="clash-lab good">좋은 말 · 살려 쓰는 법</span>${c.good}</p>`}
+        <p class="clash-p"><span class="clash-lab bad">뼈 때리는 경고</span>${c.warn}</p>
+        <p class="clash-rx"><b>할매 한 줄 —</b> ${c.rx}</p>
+      </article>`).join('') + `</div>`;
+  }
+
+  // ============================================================
+  // 「할매 눈에 걸린 인생의 큰 고비」 — 대운 판을 할매 말로 풀어낸다
+  // ============================================================
+  function crisisCopy(ev, ch) {
+    const s = ch.saju, ys = ch.yongsin, prof = ch.prof;
+    const gzStr = gz(ev.gz), fut = ev.status !== 'past';
+    const dB = BRANCHES[s.d.b], mB = BRANCHES[s.m.b];
+    const soft = ev.kind === 'calm' || ev.kind === 'turn';
+    let name, symptom, clue, rx;
+    switch (ev.key) {
+      case 'chung_ilji':
+        if (fut) {
+          name = '살던 터·가까운 사람과 판이 뒤집힐 판';
+          symptom = `대운 ${gzStr}이 네 배우자 자리(일지 ${dB})를 정면으로 칠 판이여. 살던 집, 같이 사는 사람, 아니면 제일 가까웠던 사람하고 사이가 갈라질 만큼 크게 흔들릴 수 있어. 그때는 붙잡을수록 멀어지니, 한 걸음 떨어져 제 방을 따로 둬야 한다.`;
+          clue = `${ev.hits.chung.includes('월지') ? '사회 자리까지 같이 치니 일·삶의 터전이 통째로 바뀔 수 있다. ' : ''}이사·가정사·돈 문제가 겹치지 않게, 큰 계약·큰 지출은 그 판을 지나서 해라.`;
+        } else {
+          name = '살던 터·가까운 사람과 판이 뒤집힌 판';
+          symptom = `대운 ${gzStr}이 네 배우자 자리(일지 ${dB})를 정면으로 쳤던 판이여. 살던 집, 같이 살던 사람, 아니면 제일 가까웠던 사람하고 사이가 갈라질 만큼 크게 흔들린 적이 있을 것이여. 남들은 네가 태연한 줄 알았겠지만, 속은 이미 바닥까지 내려갔던 시기여.`;
+          clue = `그 판에 이사·가정사·돈 문제가 한꺼번에 겹쳐서 통장까지 같이 흔들렸을 겨.${ev.hits.chung.includes('월지') ? ' 다니던 자리까지 같이 치니 일·삶의 터전이 통째로 바뀌었을 것이여.' : ''} 네가 모자라서 그랬던 게 아니여 — 운이 그 자리를 흔든 것이니, 그 시기 네가 얼마나 버텨 냈는지를 먼저 알아 줘라.`;
+        }
+        rx = `가까운 사람일수록 붙잡을수록 멀어진다. 그 판에선 한 걸음 떨어져 제 방을 따로 둬야 산다.`; break;
+      case 'chung_wolji':
+        if (fut) {
+          name = '다니던 곳·하던 일을 통째로 갈아엎을 판';
+          symptom = `대운 ${gzStr}이 네 사회 자리(월지 ${mB})를 정면으로 칠 판이여. 다니던 곳, 하던 일, 몸담고 있던 울타리를 통째로 놓고 나와야 할 일이 생길 수 있어. 주변이 뭐라 해도 미련 두지 말고, 옮길 자리를 미리 그려 둬라.`;
+          clue = `터를 밀어엎는 충은 사람을 다른 판으로 옮겨 놓는 일이여. 그 판이 오기 전에 손에 남길 것 하나(기술·자격·단골)를 미리 챙겨 둬라.`;
+        } else {
+          name = '다니던 곳·하던 일 통째로 갈아엎은 판';
+          symptom = `대운 ${gzStr}이 네 사회 자리(월지 ${mB})를 정면으로 쳤던 판이여. 다니던 직장, 하던 가게, 몸담고 있던 울타리를 통째로 놓고 나와야 했던 일이 겹쳤을 것이여. 주변에서는 “미쳤나” 소리도 들었겠지만, 너는 답답해서 못 있겠다는 게 먼저였제.`;
+          clue = `근데 그게 망한 게 아니여. 터를 밀어엎는 충은 사람을 다른 판으로 옮겨 놓는 일이여. 그때 손에 남은 것 하나가 지금까지 너를 먹여 살리고 있을 것이야.`;
+        }
+        rx = `옛 터에 미련 두지 마라. 충은 끝이 아니라 자리 옮김이다.`; break;
+      case 'chung_other':
+        if (fut) {
+          name = '울타리·자식 자리가 흔들릴 판';
+          symptom = `대운 ${gzStr}이 네 ${ev.hits.chung[0] || '년지'}를 칠 판이여. 가족의 울타리가 흔들리거나, 자식이 멀리 가고 싶어 하거나, 집을 옮겨야 할 일이 생길 수 있어. 잡으면 멀어지고 놓으면 돌아오니, 그 판에는 기다리는 쪽이 되어라.`;
+          clue = `집이나 자식은 네가 다 감싸 안으려 할수록 서로가 지친다.`;
+        } else {
+          name = '울타리·자식 자리가 흔들린 판';
+          symptom = `대운 ${gzStr}이 네 ${ev.hits.chung[0] || '년지'}를 쳤던 판이여. 가족의 울타리가 흔들리거나, 자식이 멀리 가고 싶어 하거나, 집을 옮겨야 했던 일이 겹쳤을 것이여. 겉으로는 별일 아닌 척해도 속으로는 “다 흩어지나” 하는 생각에 밤이 길었을 겨.`;
+          clue = `집이나 자식은 붙잡으면 멀어지고 놓으면 돌아오는 법이여. 그 판에 네가 다 감싸 안으려 할수록 서로가 지쳤을 것이여.`;
+        }
+        rx = `자식·가족은 잡지 말고 기다려라. 기다리는 사람이 이긴다.`; break;
+      case 'yangin':
+        if (fut) {
+          name = '칼날을 꺼내 승부수를 던질 판';
+          symptom = `대운 ${gzStr}이 네 양인살 자리로 들어올 판이여. 승부수·수술·사고가 따라붙기 쉬운 판이니, 큰 결정은 하루 뒤에 하고 운전·과로를 조심해라. 그 칼을 승부가 아닌 데 쓰면 제가 제일 다친다.`;
+          clue = `${prof.strengthKey === '약' ? '몸이 약한데 칼만 세우면 그 한 번이 사람도 몸도 같이 다친다. ' : ''}그 판에 지르고 싶은 일이 생기면 셋을 세고 다음 날에 결정해라.`;
+        } else {
+          name = '칼날을 꺼내 승부수를 던진 판';
+          symptom = `대운 ${gzStr}이 네 양인살 자리로 들어왔던 판이여. 병원 날을 한 번 잡았거나(수술·사고), 아니면 목숨 걸고 승부수를 던져서 앞뒤가 통째로 바뀐 일이 있었을 것이여. 그때 너는 물러서는 법을 몰랐제.`;
+          clue = `그 칼이 너를 살린 자리도 있고 베인 자리도 있을 것이여. 한 번은 “남들이 못 하는 일을 내가 했다”고 뿌듯했겠지만, 그 뒤에 남은 몸과 사람을 생각하면 가슴이 쓰릴 것이야.`;
+        }
+        rx = `칼은 승부처에만 꺼내는 거다. 지르기 전에 셋만 세고 하루 뒤에 결정해라.`; break;
+      case 'hyeong':
+        if (fut) {
+          name = '가까운 사람과 서운함이 곪을 판';
+          symptom = `대운 ${gzStr}이 네 ${ev.hits.hyung[0] || ev.hits.wonjin[0] || ev.hits.geumun[0] || '가까운'} 자리와 형(刑)·원진으로 엮일 판이여. 가까운 사람일수록 서운함이 곪고 말 한마디에 뒤끝이 길어지기 쉬워. 기준을 높게 잡은 네 눈이 남을 못 견디니, 말은 짧게 하고 선은 분명히 그어라.`;
+          clue = `그 판에 정으로 얽힌 사람과 돈·일을 같이 묶으면 판단까지 흐려진다.`;
+        } else {
+          name = '가까운 사람에게 가슴 베이고 혼자 앓은 판';
+          symptom = `대운 ${gzStr}이 네 ${ev.hits.hyung[0] || ev.hits.wonjin[0] || ev.hits.geumun[0] || '가까운'} 자리와 형(刑)·원진으로 엮였던 판이여. 효자·불효자 소리 들을 만큼 가까운 사람한테 마음 상한 일, 아니면 이유 없이 서운해서 뒤끝 오래 갔던 사람 하나가 있었을 것이여. 너는 겉으로 괜찮은 척하고 밤에 혼자 곱씹었겠지.`;
+          clue = `그 판에 기준이 높아진 네 눈이 남을 못 견뎌서 가까운 사람을 더 세게 베었을 것이여. 남이 문제인 척했지만, 사실은 네 속이 제일 먼저 지친 시기였어.`;
+        }
+        rx = `그 사람과는 선을 그어라. 정으로 엮인 사람일수록 거리를 둬야 서로 안 다친다.`; break;
+      case 'bigyeop':
+        if (fut) {
+          name = '사람에게 돈·자리를 나눠 줄 판';
+          symptom = `대운 ${gzStr}에 ${ev.tenS === '겁재' || ev.tenB === '겁재' ? '겁재' : '비견'}가 들어올 판이여. 내 코가 석 자인데 가까운 사람 부탁·동업·보증·이름 빌려주는 일에 지갑이 먼저 열리기 쉬워. “나중에 갚을게”라는 말에 고개 끄덕이면 그 돈은 이미 남의 돈이 된다.`;
+          clue = `사람과 돈 거래는 문서로만 해라. 큰돈이 들어오면 그날 바로 네 눈앞에서 치워 둬라.`;
+        } else {
+          name = '사람 믿었다가 돈·자리 나눠 준 판';
+          symptom = `대운 ${gzStr}에 ${ev.tenS === '겁재' || ev.tenB === '겁재' ? '겁재' : '비견'}가 들어왔던 판이여. 내 코가 석 자인데, 가까운 사람 부탁·동업·보증·이름 빌려주는 일에 지갑이 먼저 열려서 돈이 새나간 시기여. “나중에 갚을게”라는 말에 고개 끄덕였으면, 그 돈은 이미 남의 돈이 된 것이여.`;
+          clue = `있던 사람 하나가 내 몫을 떠먹거나, 같이 벌인 판에서 끝에 가서 “내 몫이 왜 이거냐”로 싸운 일도 있을 것이여.${ch.prof.counts.재성 >= 1 ? ' 네 원국에 재성이 있으니 더 그랬을 것이야 — 돈이 보이니까 사람이 먼저 손을 뻗는 거여.' : ''}`;
+        }
+        rx = `보증·돈 빌려주기·이름 빌려주기는 칼같이 거절해라. 큰돈 들어오면 3일 안에 네 눈앞에서 치워 둬. 묶어 놔야 남의 돈이 안 돼.`; break;
+      case 'gwansung':
+        if (prof.strengthKey === '약') {
+          if (fut) {
+            name = '압박에 눌려 몸부터 내려앉을 판';
+            symptom = `대운 ${gzStr}에 편관(칠살)이 들어와 네 여린 몸을 누를 판이여. 일은 몰리고 위에서는 닦달하고 집에서는 기대는 일이 겹치기 쉬워. “내가 한 번만 더 버티면 된다”고 버티다 몸이 먼저 내려앉으니, 그 전에 일의 순서와 쉬는 날을 정해 둬라.`;
+            clue = `그 판에 앓게 되는 데가 지금부터 조심할 자리다. 검진 한 번 받아 두고, 밤샘·과로는 접어라.`;
+          } else {
+            name = '압박에 눌려 몸부터 내려앉은 판';
+            symptom = `대운 ${gzStr}에 편관(칠살)이 들어와 네 여린 몸을 눌렀던 판이여. 일은 몰리고 위에서는 닦달하고 집에서는 기대고… 정신없이 끌려가다 결국 제 몸 하나 못 챙겨서 내려앉았던 시기여.`;
+            clue = `그 판에 “내가 한 번만 더 버티면 된다”고 버텼겠지만, 몸이 먼저 신호를 보냈을 것이여. 그때 앓은 데가 지금도 부실 수 있으니 거기부터 챙겨야 한다.`;
+          }
+          rx = `압박이 오면 정면으로 받지 마라. 순서대로 하나씩만 처리하고 저녁엔 일찍 문 닫아라.`;
+        } else if (prof.strengthKey === '강') {
+          if (fut) {
+            name = '위에서 누르는 판에 부딪쳐 자리 잡을 판';
+            symptom = `대운 ${gzStr}에 편관이 들어와 승부처에 세울 판이여. 위에서 누르는데 지기 싫어서 받아쳐 자리를 잡을 수 있어. 다만 그 판에 사람을 한둘 밟고 오면 이기고도 고립된다 — 옳아도 한 번은 굽혀라.`;
+            clue = `압박을 이기는 힘과 사람을 남기는 힘은 다른 거여. 그 판엔 자리보다 사람을 챙겨라.`;
+          } else {
+            name = '위에서 누르는 판에 부딪쳐 자리 잡은 판';
+            symptom = `대운 ${gzStr}에 편관이 들어와 승부처에 세웠던 판이여. 위에서 누르는데 너는 지기 싫어서 받아쳐서 자리를 잡았겠지만, 그 판에 사람도 한둘 밟으면서 왔을 것이여.`;
+            clue = `그 판에 이긴 건 맞는디, 이기고 나서 “왜 이리 고립스럽냐” 하는 소리가 들었을 것이야. 압박을 이긴 힘이 사람을 밀어낸 거여.`;
+          }
+          rx = `자리를 이기려 하지 말고 사람을 남겨라. 옳아도 한 번은 굽혀라.`;
+        } else {
+          name = fut ? '책임과 체면이 무겁게 올라올 판' : '책임과 체면이 무겁게 올라왔던 판';
+          symptom = fut
+            ? `대운 ${gzStr}에 관성이 들어와 책임·자리·체면이 무겁게 올라올 판이여. 남한테 잘 보이려고 다 떠안고, 시키지 않아도 다 챙기다가 정작 제 속은 아무한테도 못 보여 줄 수 있어. 다 떠안지 말고, 안 맡아도 굴러가는 일은 굴러가게 둬라.`
+            : `대운 ${gzStr}에 관성이 들어와 책임·자리·체면이 무겁게 올라왔던 판이여. 남한테 잘 보이려고 다 떠안고, 시키지 않아도 다 챙기다가 정작 제 속은 아무한테도 못 보여 줬을 것이여.`;
+          clue = fut ? `그 판엔 “내가 안 하면 누가 하냐”는 말을 입에서 떼야 몸이 산다.` : `그 판에 맡은 일은 무사히 했겠지만, 그 뒤에 남은 건 “다들 나만 보면 뭐 좀 해달라고 한다”는 서운함이었을 것이야.`;
+          rx = `다 떠안지 마라. 안 맡아도 굴러가는 일은 굴러가게 둬라.`;
+        }
+        break;
+      case 'jaesung':
+        if (prof.strengthKey === '약') {
+          name = fut ? '돈이 들어와서 너를 누를 판' : '돈이 들어와서 너를 눌렀던 판';
+          symptom = fut
+            ? `대운 ${gzStr}에 재성이 들어와 돈이 직접 움직일 판인데, 네 힘이 약해서 돈이 너를 누를 수 있어. 일은 들어오는데 빚·할부·보증·무리한 투자로 나가는 쪽이 더 커지니, “돈만 좀 더 굴리면” 하는 유혹을 제일 조심해라.`
+            : `대운 ${gzStr}에 재성이 들어와 돈이 직접 움직였던 판인데, 네 힘이 약해서 돈이 너를 눌렀던 것이여. 일은 들어오는데 빚·할부·보증·무리한 투자로 나가는 쪽이 더 커서, 바쁜데 통장은 빈 시기였을 것이여.`;
+          clue = fut ? `재다신약은 벌려다 몸과 돈을 같이 잃는 팔자여. 통장 분리부터 해 둬라 — 쓸 돈·묶을 돈·손대지 않을 돈.` : `그때 “돈만 좀 더 굴리면” 하고 손댄 게 제일 큰 함정이었을 것이야. 재다신약은 벌려다 몸과 돈을 같이 잃는 팔자여.`;
+          rx = `돈이 보여도 큰 빚·보증·투자에 손대지 마라. 통장 분리부터 해라 — 쓸 돈·묶을 돈·손대지 않을 돈.`;
+        } else {
+          name = fut ? '돈이 크게 들어왔다가 손에서 흘러갈 판' : '돈이 크게 들어왔다가 손에서 흘러간 판';
+          symptom = fut
+            ? `대운 ${gzStr}에 재성이 들어와 돈이 직접 들어올 판이여. 들어오는 돈은 큰데 지키는 걸 모르면 손에 잡히기도 전에 밖으로 흘러갈 수 있어. “왜 큰돈이 왔다 갔는데 남은 게 없냐” 하는 일이 없도록, 들어온 그날 묶어 둬라.`
+            : `대운 ${gzStr}에 재성이 들어와 돈이 직접 들어왔던 판이여. 들어오는 돈은 컸겠지만, 지키는 걸 몰라서 손에 잡히기도 전에 밖으로 흘렀을 것이여.`;
+          clue = fut ? `재주로 벌어도 통장을 만들어 놓지 않으면 다 지나간다.` : `“들어온 돈은 큰데 왜 남은 게 없냐” 하는 게 그 시기 너의 속이었을 것이다. 재주로 벌어도 통장을 만들어 놓지 않으면 다 지나간다.`;
+          rx = `돈은 들어온 그날 묶어라. 24시간 안에 자산으로 바꿔 두면 그 돈이 남는다.`;
+        }
+        break;
+      case 'siksang':
+        if (fut) {
+          name = '입과 손이 열려 이름이 나고, 말실수도 커질 판';
+          symptom = `대운 ${gzStr}에 식상이 들어와 입과 손이 열릴 판이여. 재주를 팔고 말이 세져서 이름이 날 수 있는디, 윗사람과 부딪치거나 말실수로 옳음만 남고 사람이 떠날 수 있어. 옳은 말을 세게 하지 말고 반만 해라.`;
+          clue = `${ch.prof.counts.관성 >= 1 ? '네 원국에 관성이 있어 윗사람이 눈에 밟히는디, 식상이 나오면 그게 정면 부딪침을 만든다.' : '관성이 없어 브레이크가 없는 것도 문제여 — “그만하자”고 잡아 줄 사람을 곁에 둬라.'}`;
+        } else {
+          name = '입과 손이 열려 이름이 나고, 말실수로 판이 접힌 판';
+          symptom = `대운 ${gzStr}에 식상이 들어왔던 판이여. 재주를 팔고 말이 세져서 이름이 나는가 하면, 윗사람과 부딪치거나 말실수로 판을 접은 일도 있었을 것이여. 옳은 말을 세게 해서 옳음만 남고 사람은 떠났겠제.`;
+          clue = `${ch.prof.counts.관성 >= 1 ? '네 원국에 관성이 있어 윗사람이 눈에 밟히는디, 식상이 나오면 그게 정면 부딪침을 만드는 것이여.' : '관성이 없어 브레이크가 없는 것도 문제여 — “그만하자”고 잡아 줄 사람이 없었을 것이야.'}`;
+        }
+        rx = `옳은 말도 고운 말로. 말을 반만 해도 이기는 판이다.`; break;
+      case 'insung':
+        name = fut ? '머리는 커지는데 첫발을 못 뗄 판' : '머리는 커졌는데 첫발을 못 뗀 판';
+        symptom = fut
+          ? `대운 ${gzStr}에 인성이 들어올 판이여. 공부·자격·문서·집의 기운이 붙어서 머리는 커지는데, 생각만 백 번 하다 첫발을 못 떼면 판을 놓칠 수 있어. 밤에 혼자 꼬아 생각이 깊어지지 않게, 생각이 길어지면 몸부터 움직여라.`
+          : `대운 ${gzStr}에 인성이 들어왔던 판이여. 공부·자격·문서·집의 기운이 붙어서 머리는 커졌는데, 생각만 백 번 하다 첫발을 못 떼서 판을 놓친 시기여. 남 모르게 혼자 꼬아 생각이 깊어져 밤잠도 줄었을 것이여.`;
+        clue = fut ? `배움은 좋은데 “더 준비되면”이 습관이 되면 그 판을 통째로 놓친다.` : `그 시기 배운 건 지금도 너를 먹여 살린다. 다만 그때 “더 준비되면” 하고 미룬 일이 하나쯤 있으면, 지금이라도 손대라.`;
+        rx = `생각이 반이면 몸을 먼저 움직여라. 첫발만 떼면 길은 따라온다.`; break;
+      case 'gi':
+        name = fut ? '몸이 먼저 무겁고 조급해질 판' : '몸이 먼저 무겁고 조급해졌던 판';
+        symptom = fut
+          ? `대운 ${gzStr}이 네 기신(${ys.gi})을 싣고 올 판이여. 몸이 먼저 무겁고 마음이 조급해지면서, 무리한 투자·차용·계약에 손대고 싶어질 수 있어. 그 판에선 큰돈·큰 걸음을 미루고 기존 판만 지켜라.`
+          : `대운 ${gzStr}이 네 기신(${ys.gi})을 싣고 왔던 판이여. 몸이 먼저 무겁고 마음이 조급해지면서, 무리한 투자·차용·계약에 손대다 통째로 들어앉았던 시기여.`;
+        clue = `${ev.tags.includes('공망운') ? '게다가 공망 자리까지 겹치니 그 판에 벌인 일은 애써도 허로 돌아갈 수 있다. ' : ''}${fut ? '그 판에 큰 결정을 서두르면 돌아올 때 원망이 남는다.' : '그 판에 큰 결정을 서둘렀다면 반드시 돌아올 때 원망이 남았을 것이다.'}`;
+        rx = `그 판에선 큰돈·큰 걸음 금지. 기존 판만 지켜도 너는 이긴다.`; break;
+      case 'gongmang':
+        name = fut ? '애써도 허로 돌아가기 쉬운 판' : '애써도 허로 돌아갔던 판';
+        symptom = fut
+          ? `대운 ${gzStr}이 네 공망 자리로 들어올 판이여. 그 판에 벌인 일은 애써도 허로 돌아가고, 기대한 수익·회수는 반도 안 올 수 있어. 크게 벌이지 말고 씨앗만 뿌려라.`
+          : `대운 ${gzStr}이 네 공망 자리로 들어왔던 판이여. 그 판에 벌인 일은 애써도 허로 돌아가고, 기대한 수익·회수는 반도 안 왔을 것이여. 사람도 돈도 겉만 번지르르하게 왔다가 그 자리에서 빠져나갔을 겨.`;
+        clue = fut ? `공망은 채우려 할수록 더 새는 자리여 — 옆 기둥으로 옮겨 앉는 게 답이다.` : `${ev.tags.includes('역마살운') ? '게다가 역마까지 걸려 떠돌기만 했을 것이다. ' : ''}채우려 하지 말고 옆 기둥으로 옮겨 앉았으면 그게 답이었을 것이다.`;
+        rx = `그 판에 벌인 일은 미련 두지 말고, 남은 기술·사람 하나만 들고 나와라.`; break;
+      default:
+        name = fut ? '무난하게 흐를 판' : '크게 흔들리지 않은 무난한 판';
+        symptom = fut
+          ? `대운 ${gzStr}의 ${ev.tenS}·${ev.tenB} 판이여. 큰 충·형도 없고 기운도 크게 치우치지 않아 무난하게 흘러갈 판이여. 크게 늘지도 줄지도 않으니, 다음에 뚫리는 판을 준비해라.`
+          : `대운 ${gzStr}의 ${ev.tenS}·${ev.tenB} 판이여. 큰 충·형도 없고 기운도 크게 치우치지 않아서 무난하게 흘렀을 겨. 다만 “그때 좀 더 움직였으면” 하는 아쉬움 하나가 남았을 것이야.`;
+        clue = `무난한 판은 안전한 대신 남는 게 적게 마련이여.`;
+        rx = `평범한 판에 어깨 힘 빼고, 다음에 뚫리는 판을 준비해라.`;
+    }
+    if (soft && !['chung_ilji', 'chung_wolji', 'yangin', 'gi', 'gongmang'].includes(ev.key)) {
+      // 크게 무너진 판이 아닌 '흔들린 판'은 단정을 조금 낮춘다
+      symptom = symptom.replace('판을 접은 일도 있었을 것이여', '판을 접을 뻔한 일도 있었을 것이여');
+    }
+    return { name, symptom, clue, rx };
+  }
+
+  function breakCopy(ev, ch) {
+    const ys = ch.yongsin, prof = ch.prof;
+    const gzStr = gz(ev.gz), fut = ev.status !== 'past';
+    const tenLine = ev.tenGroupS === '재성' || ev.tenGroupB === '재성'
+      ? '돈이 직접 움직이는 판이니, 들어온 돈을 자산으로 묶어 두는 것까지 해야 그 복이 남는다.'
+      : ev.tenGroupS === '관성' || ev.tenGroupB === '관성'
+      ? '자리와 이름이 올라가는 판이니, 책임을 겁내지 말고 받아라.'
+      : ev.tenGroupS === '식상' || ev.tenGroupB === '식상'
+      ? '재주와 이름이 세상에 드러나는 판이니, 숨기지 말고 밀어라.'
+      : '사람과 실력이 같이 붙는 판이니, 곁에 둘 사람을 가려라.';
+    const chungLine = ev.hits && ev.hits.chung && ev.hits.chung.length
+      ? ' 다만 그 판에 충이 같이 걸려 판이 통째로 흔들린다 — 옮길 자리를 미리 그려 두고, 붙잡을 사람은 단 한 명만 남겨라.' : '';
+    const name = fut ? '막혔던 물꼬가 트이고 판이 커질 판' : '막혔던 물꼬가 트이고 판이 커졌던 판';
+    const symptom = fut
+      ? `대운 ${gzStr}이 네가 제일 쓸 기운(${ys.yong})을 싣고 들어올 판이여. 그 판에 들어서면 막혀 있던 일에 사람이 붙고 돈이 같이 따라 붙어. 사방에서 “그 사람 뭐 대단한 짓 했나” 소리가 나올 만큼 겉이 달라질 판이니, 그때 오면 물러서지 말고 벌일 건 다 벌여라. ${tenLine}${chungLine}`
+      : `대운 ${gzStr}이 네가 제일 쓸 기운(${ys.yong})을 싣고 왔던 판이여. 그 판에 들어서서 막혀 있던 일에 사람이 붙고 돈이 같이 따라 붙었을 것이여. 사방에서 “그 사람 뭐 대단한 짓 했나” 소리가 나올 만큼 겉이 달라졌던 시기여. ${tenLine}${chungLine}`;
+    const rx = fut ? `그때가 오기 전에 몸과 실력을 다져 둬라. 준비된 사람만 그 판을 받는다.`
+      : `그때 벌여 놓은 씨앗이 지금까지 너를 먹여 살린다. 그 판의 기운을 아직도 가까이 둬라 — ${ys.yong} 기운.`;
+    return { name, symptom, rx };
+  }
+
+  function renderCrisisCard(ev, ch) {
+    const c = crisisCopy(ev, ch);
+    const tagTxt = ev.status === 'future' ? (ev.kind === 'crisis' ? '앞으로 올 큰 고비' : '앞으로 흔들릴 판') : (ev.kind === 'crisis' ? '지나온 큰 고비' : ev.kind === 'turn' ? '흔들린 판' : '지나온 판');
+    const tagCls = ev.status === 'future' ? 'future' : 'past';
+    return `<article class="crisis-card ${tagCls}">
+      <div class="crisis-top"><span class="crisis-band">${esc(ev.band)}</span><span class="crisis-age">${esc(ev.ageTxt)}</span><span class="crisis-tag ${tagCls}">${tagTxt}</span></div>
+      <h4 class="crisis-title">${esc(c.name)}</h4>
+      <p class="crisis-sym">${c.symptom}</p>
+      ${c.clue ? `<p class="crisis-clue">${c.clue}</p>` : ''}
+      <p class="crisis-rx"><b>할매 처방 —</b> ${c.rx}</p>
+    </article>`;
+  }
+  function renderBreakCard(ev, ch) {
+    const c = breakCopy(ev, ch);
+    const fut = ev.status === 'future';
+    return `<article class="crisis-card break">
+      <div class="crisis-top"><span class="crisis-band">${esc(ev.band)}</span><span class="crisis-age">${esc(ev.ageTxt)}</span><span class="crisis-tag break">${fut ? '크게 뚫릴 판' : '크게 뚫렸던 판'}</span></div>
+      <h4 class="crisis-title">${esc(c.name)}</h4>
+      <p class="crisis-sym">${c.symptom}</p>
+      <p class="crisis-rx"><b>할매 처방 —</b> ${c.rx}</p>
+    </article>`;
+  }
+  function plainClip(html, maxLen) {
+    const t = String(html || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    if (t.length <= maxLen) return t;
+    const cut = t.slice(0, maxLen);
+    const lastEnd = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf('?'));
+    return (lastEnd > maxLen * 0.55 ? cut.slice(0, lastEnd + 1) : cut + '…');
+  }
+
+  // 무료 첫눈 훅 — 가장 강렬한 고비 하나만 살짝
+  function crisisHookBlock(ch) {
+    const lp = ch.lifePhases; if (!lp || !lp.hook) return null;
+    const ev = lp.hook;
+    const cp = crisisCopy(ev, ch);
+    const open = ch.prof.strengthKey === '강'
+      ? `어허…. 기둥을 펴 놓자마자 눈에 확 걸리는 게 있네. 너는 겉으론 안 죽는 척, 씩씩한 척하고 다녀도 밤에 혼자 속 끓이는 성미여. 남한테 “나 힘들다” 소리 죽어도 못 하지?`
+      : ch.prof.strengthKey === '약'
+      ? `어허…. 기둥을 펴 놓자마자 눈에 확 걸리는 게 있네. 겉으론 아무렇지 않은 척 웃고 다녀도 속은 한마디에 무너질 만큼 여린 사람이여. 그걸 숨기느라 얼마나 혼자 앓았겠어.`
+      : `어허…. 기둥을 펴 놓자마자 눈에 확 걸리는 게 있네. 겉은 태연한데 속은 계산이 백 가지여. 그 머리로 밤마다 혼자 속 끓인 것, 다 보인다.`;
+    const whenTxt = ev.status === 'past' ? `${ev.band}(${ev.ageTxt})` : ev.status === 'now' ? `지금 ${ev.band}(${ev.ageTxt})` : `앞으로 ${ev.band}(${ev.ageTxt})`;
+    const body = `<p class="fs-open">${open}</p>
+      <p class="fs-p">그중에 할매 눈에 딱 걸리는 판이 하나 있네 — <b>${whenTxt}</b>, <b>${esc(cp.name)}</b>.</p>
+      <p class="fs-p hit">${cp.symptom}</p>
+      <p class="fs-p">${ev.status === 'past' ? '그 판을 어떻게 버텨 냈는지가 지금의 너를 만들었어.' : '이 판이 오기 전에 미리 알아 두면 피해 갈 것도 있다.'} 나머지 고비가 몇 개 더 걸리고, 앞으로 어느 판에 뚫리고 어느 판에 조심해야 하는지 — 할매가 장부 뒷장에 다 적어 놨다.</p>`;
+    return { h: '⑤ 할매 눈에 걸린 인생의 큰 고비 — 한 조각', body };
+  }
+  function comboHookBlock(ch) {
+    const list = allCombos(ch);
+    if (!list.length) return null;
+    const top = list[0];
+    const body = `<p class="fs-p">네 원국에서 제일 세게 부딪치는 기운 하나만 콕 집어 보자면 — <b>${esc(top.name)}</b>이여.</p>
+      <p class="fs-p hit">${top.symptom}</p>
+      <p class="fs-p"><b class="warn-t">⚠ ${top.warn}</b></p>
+      <p class="fs-rx"><b>할매 한 줄 —</b> ${top.rx}</p>
+      <p class="fs-p muted">이 판에서 부딪치는 조합이 몇 개 더 있는디, 그건 장부 뒷장에 하나하나 풀어 놨다.</p>`;
+    return { h: '⑥ 기운이 부딪칠 때 — 제일 센 충돌 하나', body };
+  }
+
+  // 평생 팔자용 — 지나온 고비 / 앞으로 올 고비와 뚫리는 판
+  function lifeCrisisBlocks(ch) {
+    const lp = ch.lifePhases; if (!lp) return { past: '', future: '' };
+    let pastHtml = `<p class="muted">지금 만 ${lp.manAge}세. 그 나이를 기준으로 지나온 판과 앞으로 올 판을 갈라 놨다.</p>`;
+    if (lp.past.length) {
+      pastHtml += lp.past.map(ev => (ev.kind === 'break' ? renderBreakCard(ev, ch) : renderCrisisCard(ev, ch))).join('');
+    } else {
+      pastHtml += `<p>아직 크게 지나온 판이 없다. 어린 나이라 지나온 고비는 적은디, 앞으로가 더 중요하다 — 아래 장부를 똑똑히 봐 둬라.</p>`;
+    }
+    let futureHtml = '';
+    if (lp.now) {
+      if (lp.now.kind === 'break') futureHtml += `<p class="hit"><b>지금 서 있는 ${lp.now.band}(${lp.now.ageTxt}) ${gz(lp.now.gz)} 판이 벌써 뚫려 있다(${lp.now.score}점).</b> 이 판을 지나치면 같은 기회 다시 안 온다.</p>`;
+      else futureHtml += `<p>지금 서 있는 판은 <b>${lp.now.band}(${lp.now.ageTxt}) ${gz(lp.now.gz)}</b> — ${lp.now.score}점, ${lp.now.kind === 'crisis' ? '조심해야 할 판' : '다지는 판'}이여.</p>`;
+    }
+    if (lp.future.length) {
+      futureHtml += lp.future.map(ev => renderCrisisCard(ev, ch)).join('');
+    } else {
+      futureHtml += `<p>앞으로 크게 꺾이는 판은 보이지 않는다 — 지금 판을 단단히 지키면 된다.</p>`;
+    }
+    if (lp.bestFuture) futureHtml += `<p class="sec-title" style="margin-top:16px">평생 가장 크게 뚫리는 판</p>` + renderBreakCard(lp.bestFuture, ch);
+    else if (lp.bestPast) futureHtml += `<p class="sec-title" style="margin-top:16px">평생 가장 크게 뚫렸던 판</p>` + renderBreakCard(lp.bestPast, ch);
+    return { past: pastHtml, future: futureHtml };
+  }
+
+  // 궁합 — 두 사람이 각자 안고 있는 충돌 + 둘 사이에 터지는 것
+  function matchClashBlock(cha, chb, rel, na, nb) {
+    const domain = rel === 'love' ? 'love' : rel === 'partner' ? 'biz' : 'people';
+    const pickTop = (ch) => {
+      const list = allCombos(ch);
+      const f = list.filter(c => c.domains.includes(domain));
+      return (f.length ? f : list)[0] || null;
+    };
+    const aTop = pickTop(cha), bTop = pickTop(chb);
+    let html = `<p>두 사람이 각자 안고 있는 부딪침을 마주 보면 —</p><div class="clash-list">`;
+    [[na, aTop], [nb, bTop]].forEach(([who, c]) => {
+      if (!c) return;
+      html += `<article class="clash-card"><div class="clash-head"><span class="clash-no">${esc(who.slice(0, 1))}</span><h4>${esc(who)} — ${esc(c.name)}</h4></div>
+        <p class="clash-p"><span class="clash-lab bad">현실 증상</span>${c.symptom}</p>
+        <p class="clash-p"><span class="clash-lab bad">뼈 때리는 경고</span>${c.warn}</p>
+        <p class="clash-rx"><b>할매 한 줄 —</b> ${c.rx}</p></article>`;
+    });
+    html += `</div>`;
+    const A = cha.saju, B = chb.saju;
+    const relAB = SD.branchRelBetween(A.d.b, B.d.b);
+    const sa = cha.shinsalClass.sal.map(x => x.name), sb = chb.shinsalClass.sal.map(x => x.name);
+    const pairBits = [];
+    if (relAB.includes('충')) pairBits.push('일지가 충(沖)이다 — 생활 리듬과 감정 표현이 정반대라 붙어 있으면 부딪힌다. 각자 시간을 둬라.');
+    const strongSal = ['양인살', '백호대살', '괴강살'];
+    if (sa.some(x => strongSal.includes(x)) && sb.some(x => strongSal.includes(x))) pairBits.push('두 사람 다 칼을 품었다 — 부딪치면 둘 다 안 물러선다. 한 사람이 나가서 바람 쐬고 오는 규칙을 정해라.');
+    const talkA = (cha.prof.detail['상관'] >= 1) || cha.prof.counts.식상 >= 2;
+    const talkB = (chb.prof.detail['상관'] >= 1) || chb.prof.counts.식상 >= 2;
+    if (talkA && talkB) pairBits.push('둘 다 입이 세다 — “옳다고 말하는 사람이 진다”로 규칙을 정해라.');
+    if (pairBits.length) html += `<p class="hit">${pairBits.join(' ')}</p>`;
+    else html += `<p class="muted">둘 사이를 정면으로 가르는 충돌은 크지 않다 — 각자 안고 있는 부딪침만 서로 알아 주면 된다.</p>`;
+    return html;
+  }
 
   function forceCard(ch) {
     const cls = ch.shinsalClass;
@@ -1127,6 +1670,8 @@
     const dontText = `<ol class="dontlist"><li><b>${c.비겁 >= 2 ? '보증·동업·빌려주기 금지' : '사업 동전은 손으로 만지지 마라'}</b> — ${c.비겁 >= 2 ? '비겁이 있어 사람이 먼저 돈을 가져간다.' : '길게 보고 내 손으로 써라.'}</li><li><b>${ch.gongmang.hits.length ? '기대한 수익·회수는 반만' : '투기·도박·남의 말만 듣고 뛰어들기 금지'}</b> — ${ch.gongmang.hits.length ? '공망이 걸려 기대한 만큼은 꼭 안 온다.' : '네 팔자엔 한 방보다 꾸준함이 복이다.'}</li><li><b>${c.재성 === 0 ? '현금으로 들고 다니지 마라' : '손에 들어온 돈은 24시간 안에 묶어라'}</b> — ${c.재성 === 0 ? '형체가 남는 것(부동산·적금·자격)으로 바꿔야 남는다.' : '그냥 두면 새는 구멍으로 빠져나간다.'}</li></ol>`;
     const rx = c.비겁 >= 3 ? '돈은 사람을 거쳐 나간다. 사람을 끊지 말고, 거래만 문서로 해라.' : c.재성 === 0 ? '벌면 24시간 안에 형태가 남는 것으로 바꿔라.' : '돈이 들어오면 시키지 말고 쪼개라 — 쓸 돈·묶을 돈·잃어도 될 돈.';
 
+    const clash = clashBlockFor(ch, 'money', 2);
+    const clashHtml = `<p>네 돈 패턴을 흔드는 부딪침을 골라 봤다 — 증상·경고·처방을 한눈에 보게 적어 놨다.</p>` + clash.html;
     const summary = `[청양 강수덕 · 돈복] ${fullGz(ch)} · 돈그릇 ${m.score}점(등급 ${m.grade}) · ${head}`;
     return {
       no: 4, seal: '四', id: 'money', title: '내 팔자에 돈복은 얼마나 있나', sub: `돈그릇 ${m.score}점 · 등급 ${m.grade}`, teaser: `${m.score}점(등급 ${m.grade}) — ${head}`, lead, premiumKey: 'money',
@@ -1134,9 +1679,10 @@
         { h: '① 돈그릇 — 몇 점인고 하니', body: b1 },
         { h: '② 버는 재주 — 돈이 들어오는 통로', body: earn },
         { h: '③ 새는 구멍 — 어디로 빠져나가나', body: leakHtml },
-        { h: '④ 평생 돈의 흐름 — 목돈이 들어오는 해', body: flow, premium: true },
-        { h: '⑤ 네가 돈을 버는 방식과 업종', body: bizText, premium: true },
-        { h: '⑥ 재물 3계명 — 이건 하지 마라', body: dontText, premium: true }
+        { h: '④ 기운이 부딪칠 때 — 돈이 새는 충돌 조합', body: clashHtml, premium: true },
+        { h: '⑤ 평생 돈의 흐름 — 목돈이 들어오는 해', body: flow, premium: true },
+        { h: '⑥ 네가 돈을 버는 방식과 업종', body: bizText, premium: true },
+        { h: '⑦ 재물 3계명 — 이건 하지 마라', body: dontText, premium: true }
       ],
       rx, summary
     };
@@ -1257,16 +1803,19 @@
     </ol>`;
     const rx = isHon ? '고르는 눈을 고치기 전에는 아무도 정답이 아니다.' : L.star === 0 ? '사람은 운에서 온다. 오기 전에 내 자리를 갖춰 둬라.' : '사람을 고르지 말고, 내가 사람답게 대하는 사람을 골라라.';
 
+    const clash = clashBlockFor(ch, 'love', 2);
+    const clashHtml = `<p>네 인연을 흔드는 부딪침을 골라 봤다 — 증상·경고·처방을 한눈에 보게 적어 놨다.</p>` + clash.html;
     const summary = `[청양 강수덕 · 인연] ${fullGz(ch)} · 인연운 ${L.score}점 · ${head}`;
     return {
       no: 5, seal: '五', id: 'love', title: '내 인연은 어디에 있나', sub: `인연운 ${L.score}점 · ${isF ? '관성(남자 별)' : '재성(여자 별)'} ${L.star}개`, teaser: `${L.score}점 — ${head}`, lead, premiumKey: 'love',
       blocks: [
         { h: '① 타고난 인연의 별 — 몇 개인고 하니', body: st },
         { h: '② 배우자 자리(일지) — 어떤 사람이 앉나', body: seat },
-        { h: '③ 끌리는 사람 · 붙는 사람', body: pull, premium: true },
-        { h: '④ 조심할 유형 — 네가 데이는 패턴', body: toxicHtml, premium: true },
-        { h: '⑤ 인연이 들어오는 시기', body: timing, premium: true },
-        { h: '⑥ 결혼·재혼·동거 — 할매의 처방', body: marry, premium: true }
+        { h: '③ 기운이 부딪칠 때 — 인연을 흔드는 충돌 조합', body: clashHtml, premium: true },
+        { h: '④ 끌리는 사람 · 붙는 사람', body: pull, premium: true },
+        { h: '⑤ 조심할 유형 — 네가 데이는 패턴', body: toxicHtml, premium: true },
+        { h: '⑥ 인연이 들어오는 시기', body: timing, premium: true },
+        { h: '⑦ 결혼·재혼·동거 — 할매의 처방', body: marry, premium: true }
       ],
       rx, summary
     };
@@ -1421,6 +1970,7 @@
     }
     const b6 = `<ol class="dontlist">${tips.map(t => `<li>${t}</li>`).join('')}</ol><p class="rxline">할매의 한 줄 — ${sc >= 74 ? '이 인연, 함부로 놓지 마라. 말만 아끼면 평생 간다.' : sc >= 50 ? '붙는 힘은 있다. 다만 부딪히는 자리를 피하고, 사는 방식을 줄여라.' : '이 사람과는 멀리 있는 게 정이다. 억지로 묶으면 둘 다 다친다.'}</p>`;
 
+    const clashHtml = matchClashBlock(cha, chb, rel, na, nb);
     const summary = `[청양 강수덕 · 궁합] ${na}(${gz(A.d)}) × ${nb}(${gz(B.d)}) · ${relLabel} · ${sc}점(${grade}) ${headline}`;
     return {
       no: 6, seal: '六', id: 'match', title: '둘이 함께 살 팔자인가', sub: `${na}(${gz(A.d)}) × ${nb}(${gz(B.d)}) · ${relLabel}`, teaser: `${sc}점 ${grade} — ${headline}`, lead: `${sc}점 <b>${grade}</b> — ${headline}`, score: sc, grade, premiumKey: 'match',
@@ -1428,9 +1978,10 @@
         { h: '① 한눈에 보는 궁합', body: b1 },
         { h: '② 기질 호흡 — 물과 기름인가, 손과 장갑인가', body: b2 },
         { h: '③ 감정과 생활 리듬 — 붙는 자리, 틀어지는 자리', body: b3 },
-        { h: '④ 돈과 현실 — 누가 벌고 누가 새나', body: b4, premium: true },
-        { h: '⑤ 말과 다툼 — 어디서 터지나', body: b5, premium: true },
-        { h: '⑥ 오래 사는 법 — 처방 세 줄', body: b6, premium: true }
+        { h: '④ 기운이 부딪칠 때 — 두 사람 사이에 터지는 충돌', body: clashHtml, premium: true },
+        { h: '⑤ 돈과 현실 — 누가 벌고 누가 새나', body: b4, premium: true },
+        { h: '⑥ 말과 다툼 — 어디서 터지나', body: b5, premium: true },
+        { h: '⑦ 오래 사는 법 — 처방 세 줄', body: b6, premium: true }
       ],
       rx: sc >= 74 ? '말만 아끼면 평생 간다.' : sc >= 50 ? '부딪힐 자리를 피하고 사는 방식을 줄여라.' : '거리를 둬라. 그게 서로를 살린다.',
       summary
@@ -1512,6 +2063,8 @@
       <p><b>피할 업종:</b> ${ys.gi} 기운이 강한 분야 — 오래 버티기 어렵고, 돈이 나가도 이유를 모른다.</p>
       <p><b>확장은</b> ${ch.daeunList.slice().sort((a, b) => b.score - a.score)[0].age}~${ch.daeunList.slice().sort((a, b) => b.score - a.score)[0].age + 9}세(${gz(ch.daeunList.slice().sort((a, b) => b.score - a.score)[0])}) 대운이 제일 좋다. 그 전까지는 한 점포·한 상품으로 실력을 쌓아라.</p>`;
 
+    const clash = clashBlockFor(ch, 'biz', 2);
+    const clashHtml = `<p>사업 판에서 너를 흔드는 부딪침을 골라 봤다 — 현실 증상·경고·처방을 한눈에 보게 적어 놨다.</p>` + clash.html;
     const rx = c.관성 === 0 ? '시작만 하지 말고, 접는 선부터 종이에 적어 둬라.' : c.비겁 >= 3 ? '사람 들이지 마라. 혼자 해라.' : '크게 벌이기보다 오래 갈 구조를 만들어라.';
     const summary = `[청양 강수덕 · 사업] ${fullGz(ch)} · 사업 체질 ${B.score}점 · ${head}`;
     return {
@@ -1520,10 +2073,11 @@
         { h: '① 사업 체질 — 몇 점인고 하니', body: b1 },
         { h: '② 벌이는 재주 — 판을 여는 힘', body: earn },
         { h: '③ 접는 재주 — 판을 접는 힘', body: closeT },
-        { h: '④ 현금흐름과 계약 — 새는 자리', body: cash, premium: true },
-        { h: '⑤ 동업과 사람 — 누구를 곁에 둬야 하나', body: people, premium: true },
-        { h: '⑥ 지금 2026~2027 — 계속해도 되나', body: now, premium: true },
-        { h: '⑦ 업종과 확장 시기', body: b7, premium: true }
+        { h: '④ 기운이 부딪칠 때 — 판을 흔드는 충돌 조합', body: clashHtml, premium: true },
+        { h: '⑤ 현금흐름과 계약 — 새는 자리', body: cash, premium: true },
+        { h: '⑥ 동업과 사람 — 누구를 곁에 둬야 하나', body: people, premium: true },
+        { h: '⑦ 지금 2026~2027 — 계속해도 되나', body: now, premium: true },
+        { h: '⑧ 업종과 확장 시기', body: b7, premium: true }
       ],
       rx, summary
     };
@@ -1684,6 +2238,7 @@
     firstSight, today, lifetime, year, money, love, match, business, family, daeun,
     worstMonth2027, monthStartSolar, TEN_OF_BRANCH, describeSeunHook, coreOneLiner, tenPlaces, placesStr, fullGz,
     REL_LABEL, SAL_STORY, GUIIN_STORY, forceCard,
+    COMBO_INFO, allCombos, comboDetail, clashBlockFor, combosHTML, crisisCopy, breakCopy, crisisHookBlock, comboHookBlock, lifeCrisisBlocks, matchClashBlock,
     LUCKY_COLOR, LUCKY_DIR, LUCKY_NUM, LUCKY_HABIT, SURNAME_BY_EL, HEALTH_WEAK, HEALTH_OVER, scoreMeter, breakdown, deltaOf,
     _internal: { ohBluntOver, ohBluntZero, palaceBlunt, daeunBluntLine, finaleBlunt, gmBlunt, yongsinBlunt, relBlunt, buildRelBlunt, tenDistText, daeunTag: DAEUN_TAG } };
 })(typeof window !== 'undefined' ? window : globalThis);
