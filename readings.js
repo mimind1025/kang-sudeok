@@ -33,6 +33,20 @@
   function meter(p) { return `<div class="meter"><i style="width:${p}%"></i></div>`; }
   function tag(t, k) { return `<span class="tg ${k || ''}">${esc(t)}</span>`; }
   function nameOf(ch, fallback) { return (ch.person && ch.person.label) ? ch.person.label : (fallback || '너'); }
+  // 한국어 조사 도우미 — 마지막 글자의 받침 유무로 '가/이', '는/은', '와/과'를 고른다.
+  function josaK(w, a, b) {
+    const t = String(w || '').trim();
+    if (!t) return a;
+    const code = t.charCodeAt(t.length - 1);
+    let fin;
+    if (code >= 0xAC00 && code <= 0xD7A3) fin = ((code - 0xAC00) % 28) !== 0;
+    else if (code >= 48 && code <= 57) fin = [0, 1, 3, 6, 7, 8].indexOf(code - 48) >= 0;
+    else if (code === 41) { // ')' 뒤에 오는 괄호 — 괄호 앞 글자로 판단
+      const m = /([가-힣])[^가-힣]*\)$/.exec(t);
+      if (m) { const c2 = m[1].charCodeAt(0); fin = ((c2 - 0xAC00) % 28) !== 0; } else fin = false;
+    } else fin = false;
+    return fin ? b : a;
+  }
 
   // ---------- 일간(천간) 성격 사전 ----------
   const DM = [
@@ -165,10 +179,9 @@
   }
   function trueSolarNote(ch) {
     const s = ch.saju, ts = s.trueSolar;
-    if (!ts || s.time < 0) return '';
+    if (!ts || !ts.hasClock || s.time < 0) return '';
     const br = SD.HOUR_LABELS[s.time] ? SD.HOUR_LABELS[s.time].split(' ')[0] : '';
-    if (ts.hasClock) return `<span class="true-solar-note">${esc(ts.clock)}생 · <b>${esc(ts.note)}</b> → ${esc(br)}${ts.dayShift ? ' (날짜 ' + (ts.dayShift < 0 ? '하루 앞' : '하루 뒤') + '로 보정)' : ''}</span>`;
-    return `<span class="true-solar-note">${esc(ts.note ? ts.note + ' → ' + br : '')}</span>`;
+    return `<span class="true-solar-note">${esc(ts.clock)}생 → ${esc(br)} · 기본 만세력 기준</span>`;
   }
   function c0Cap(ch) {
     const s = ch.saju;
@@ -497,11 +510,16 @@
     const mB = SD.getTenGod(ds, BRANCH_MAIN_STEM[s.m.b]);
     const season = { 2: '이른 봄 문턱', 3: '봄 한가운데', 4: '봄 끝자락', 5: '초여름', 6: '한여름 뙤약볕', 7: '여름 끝자락', 8: '초가을', 9: '가을 한가운데', 10: '가을 끝자락', 11: '초겨울', 0: '한겨울 한복판', 1: '겨울 끝자락' }[s.m.b];
     const oh = s.oh;
-    const sortedEl = EL_ORDER.slice().sort((a, b) => oh[b] - oh[a]);
-    const maxEl = sortedEl[0], minEl = sortedEl[4];
+    const maxV = Math.max(...EL_ORDER.map(e => oh[e]));
+    const minV = Math.min(...EL_ORDER.map(e => oh[e]));
+    const maxEls = EL_ORDER.filter(e => oh[e] === maxV);
+    const minEls = EL_ORDER.filter(e => oh[e] === minV);
+    const maxEl = maxEls[0], minEl = minEls[0];
     const zeroEls = EL_ORDER.filter(e => oh[e] === 0);
     const overEls = EL_ORDER.filter(e => oh[e] >= 3);
     const elName = { '목': '나무', '화': '불', '토': '흙', '금': '쇠', '수': '물' };
+    const elCountLabel = els => els.length > 1 ? `${els.join('·')}(각 ${oh[els[0]]}개)` : `${els[0]}(${oh[els[0]]}개)`;
+    const maxLab = elCountLabel(maxEls), minLab = elCountLabel(minEls);
 
     // ---- 총평
     const lead = `${season}, ${dm.img} 한 그루. <b>${dm.title}</b>에 일지는 <b>${BRANCHES_HAN[s.d.b]}(${dB})</b>, 몸은 <b>${prof.strength}</b> — 한마디로 <b>“${coreOneLiner(ch)}”</b>. 할매가 기둥 하나하나 짚어 줄 테니, 천천히 앉아서 읽어 봐라.`;
@@ -511,14 +529,15 @@
       <p class="hit">${dm.shadow}</p>`;
 
     // ---- 오행
-    let ohText = `<p>오행을 하나하나 세어 보면 <b>${maxEl}(${oh[maxEl]}개)</b>가 제일 세고, <b>${minEl}(${oh[minEl]}개)</b>가 제일 얇더라.</p>`;
+    let ohText = `<p>오행을 <b>글자 수</b>로 하나하나 세어 보면(위 막대그래프와 같은 셈이여 — 천간·지지에 드러난 글자만 세고, 숨은 지장간은 빼고 센 것) <b>${maxLab}</b>${josaK(maxEls.join('·'), '가', '이')} 제일 세고, <b>${minLab}</b>${josaK(minEls.join('·'), '가', '이')} 제일 얇더라.</p>`;
     if (overEls.length) {
       ohText += `<p class="hit"><b>${overEls.join('·')} 기운이 넘쳐.</b> ${ohBluntOver(overEls[0])}</p>`;
     }
     if (zeroEls.length) {
       ohText += `<p><b>${zeroEls.join('·')} 기운은 아예 없어.</b> ${ohBluntZero(zeroEls[0])}</p>`;
     } else if (oh[minEl] <= 1) {
-      ohText += `<p><b>${minEl}가 겨우 ${oh[minEl]}개야.</b> ${ohBluntZero(minEl)}</p>`;
+      if (minEls.length === 1) ohText += `<p><b>${minEls[0]}${josaK(minEls[0], '가', '이')} 겨우 ${oh[minEl]}개야.</b> ${ohBluntZero(minEls[0])}</p>`;
+      else ohText += `<p><b>${minEls.join('·')}${josaK(minEls.join('·'), '가', '이')} 겨우 ${oh[minEl]}개씩이야.</b> 얇은 기운이 여럿이니 하나씩 짚어 줄게 — ` + minEls.map(e => `<b>${e}</b>: ${ohBluntZero(e)}`).join(' ') + `</p>`;
     }
     ohText += `<p>${ohWText(ch)}</p>`;
 
@@ -529,7 +548,7 @@
     tenText += `<p><b>부모·사회 자리(월주 ${gz(s.m)})</b>는 ${SD.getTenGod(ds, s.m.s)}·${mB} — ${palaceBlunt('m', s.m.s, BRANCH_MAIN_STEM[s.m.b], ch)} 이 자리 사람은 <b>직장 동료·동업자·거래처</b>여.</p>`;
     tenText += `<p><b>배우자 자리(일지 ${BRANCHES_HAN[s.d.b]} ${dB})</b> — ${palaceBlunt('d', s.d.b, BRANCH_MAIN_STEM[s.d.b], ch)} 이 자리 사람은 <b>배우자·연인</b>이여.</p>`;
     if (s.h) tenText += `<p><b>자식·말년 자리(시주 ${gz(s.h)})</b>는 ${SD.getTenGod(ds, s.h.s)}·${SD.getTenGod(ds, BRANCH_MAIN_STEM[s.h.b])} — ${palaceBlunt('h', s.h.s, BRANCH_MAIN_STEM[s.h.b], ch)} 이 자리 사람은 <b>아랫사람·직원·후배·자식</b>이여.</p>`;
-    else tenText += `<p><b>시주를 모른다</b> — 자식·아랫사람 자리는 장부 뒤쪽에 따로 적어 놨다. 태어난 시만 알면 그 칸도 채울 수 있어 — 시각을 알면 출생지까지 보정해서 더 정확하게 짚어 준다.</p>`;
+    else tenText += `<p><b>시주를 모른다</b> — 자식·아랫사람 자리는 장부 뒤쪽에 따로 적어 놨다. 태어난 시만 알면 그 칸도 채울 수 있어 — 시각까지 넣으면 시주를 더 정확하게 짚어 준다.</p>`;
     tenText += `<p class="muted">이 분포가 곧 “네 주변에 누가 서 있느냐”여. 아래 <b>내 옆의 사람</b>에서 한 명씩 콕 집어 준다.</p>`;
 
     // ---- 용신·기신 (프리미엄)
@@ -680,9 +699,15 @@
   }
   function ohWText(ch) {
     const w = ch.saju.ohW;
-    const top = EL_ORDER.slice().sort((a, b) => w[b] - w[a])[0];
-    const bot = EL_ORDER.slice().sort((a, b) => w[a] - w[b])[0];
-    return `지장간까지 합쳐 무게를 재면 <b>${top}</b>가 제일 무겁고(속에까지 깔린 기운), <b>${bot}</b>가 제일 가볍더라. 겉으로 보이는 글자와 속에 숨은 글자가 다를 때 사람은 “겉은 이렇다는데 속은 왜 저래” 하는 소리를 듣게 되는 거여 — 네가 그렇지.`;
+    const r2 = v => Math.round(v * 100) / 100;
+    const maxW = Math.max(...EL_ORDER.map(e => r2(w[e])));
+    const minW = Math.min(...EL_ORDER.map(e => r2(w[e])));
+    const tops = EL_ORDER.filter(e => r2(w[e]) === maxW);
+    const bots = EL_ORDER.filter(e => r2(w[e]) === minW);
+    const fmt = v => { const x = Math.round(v * 10) / 10; return Number.isInteger(x) ? String(x) : x.toFixed(1); };
+    const topTxt = tops.length > 1 ? `${tops.join('·')}(각 ${fmt(maxW)})` : `${tops[0]}(${fmt(maxW)})`;
+    const botTxt = bots.length > 1 ? `${bots.join('·')}(각 ${fmt(minW)})` : `${bots[0]}(${fmt(minW)})`;
+    return `위 막대가 겉으로 드러난 글자만 센 '글자 수'라면, 여기부터는 셈법이 다르다 — 지지는 속에 지장간(숨은 기운)을 품고 있어서, 그 숨은 기운까지 무게를 더한 <b>지장간 가중치</b> 기준이여. 그렇게 다시 재 보면 <b>${topTxt}</b>${josaK(tops.join('·'), '가', '이')} 제일 무겁고(속에까지 깔린 기운), <b>${botTxt}</b>${josaK(bots.join('·'), '가', '이')} 제일 가볍더라. 글자 수와 속 무게가 다르게 나오는 건 셈법이 달라서여 — 겉으로 보이는 글자와 속에 숨은 글자가 다를 때 사람은 “겉은 이렇다는데 속은 왜 저래” 하는 소리를 듣게 되는 거여. 네가 그렇지.`;
   }
   function tenDistText(ch, dom) {
     const c = ch.prof.counts;
@@ -1654,7 +1679,7 @@
     const guNames = cls.guiin.map(x => x.name);
     const topG = fsTopGroup(c);
     const timeTxt = s.time >= 0 ? SD.HOUR_LABELS[s.time].split(' ')[1] || SD.HOUR_LABELS[s.time].split(' ')[0] : '태어난 시 모름';
-    const tsNote = (s.trueSolar && s.trueSolar.hasClock && s.time >= 0) ? ` · ${s.trueSolar.clock}생 ${s.trueSolar.note} (${SD.HOUR_LABELS[s.time].split(' ')[0]})` : '';
+    const tsNote = (s.trueSolar && s.trueSolar.hasClock && s.time >= 0) ? ` · ${s.trueSolar.clock}생 ${SD.HOUR_LABELS[s.time].split(' ')[0]}` : '';
     const birthLine = `${s.solar.y}.${String(s.solar.m).padStart(2, '0')}.${String(s.solar.d).padStart(2, '0')} · ${timeTxt}${tsNote} · ${s.gender === 'F' ? '여자' : '남자'}`;
 
     // ---------- ① 魂 · 네란 사람 (타고난 기운 & 강점 3~4줄) ----------
@@ -2015,7 +2040,7 @@
     const josa = ['비견', '상관', '편관', '정관', '식신', '편인', '정인'].indexOf(hero) >= 0 ? '이' : '가';
     const whoNames = { 년주: '어릴 적 집안 식구', 월주: '직장 동료·동업자', 일주: '배우자·연인', 시주: '아랫사람·직원·후배' };
     const pill = [...new Set(spots.map(x => LAB_PILLAR[x.lab]))];
-    return `그리고 네 사주엔 <b>${hero}${josa} ${d[hero]}개</b>야 — ${spots.map(x => x.lab).join('·')}에 박혀 있어서, ${pill.map(x => whoNames[x]).join('·')} 쪽에서 그 기운을 겪는단 말여.`;
+    return `그리고 네 사주엔 ${hero}${josa} ${d[hero]}개야 — ${spots.map(x => x.lab).join('·')}에 박혀 있어서, ${pill.map(x => whoNames[x]).join('·')} 쪽에서 그 기운을 겪는단 말여.`;
   }
 
   // 짧은 맛보기 — 첫눈 진단용. 가장 먼저 짚어 줄 한 사람만 보여 준다.
@@ -3201,9 +3226,13 @@
   function gaewoon(ch) {
     const oh = ch.saju.oh, ys = ch.yongsin;
     const zeroEls = EL_ORDER.filter(e => oh[e] === 0);
-    const sorted = EL_ORDER.slice().sort((a, b) => oh[a] - oh[b]);
-    const minEl = sorted[0], maxEl = sorted.slice().reverse()[0];
-    const lackEls = zeroEls.length ? zeroEls.slice(0, 2) : [minEl];
+    const minV = Math.min(...EL_ORDER.map(e => oh[e])), maxV = Math.max(...EL_ORDER.map(e => oh[e]));
+    const minEls = EL_ORDER.filter(e => oh[e] === minV), maxEls = EL_ORDER.filter(e => oh[e] === maxV);
+    const minEl = minEls[0], maxEl = maxEls[0];
+    const lackEls = zeroEls.length ? zeroEls.slice(0, 2) : minEls.slice(0, 2);
+    const lackAll = zeroEls.length ? zeroEls : minEls;
+    const lackNote = zeroEls.length ? ' — 아예 없는 기운이여' : (minEls.length > 1 ? `(${minV}개씩으로 제일 얇다)` : `(${minV}개로 제일 얇다)`);
+    const maxNote = maxEls.length > 1 ? `${maxEls.join('·')}(각 ${maxV}개)` : `${maxEls[0]}(${maxV}개)`;
     const primary = ys.yong;
     const showEls = Array.from(new Set(lackEls.concat([primary]))).slice(0, 2);
     const salList = ch.shinsalClass.sal || [];
@@ -3212,7 +3241,7 @@
       const g = EL_GAEWOON[el];
       return `<div class="gw-card"><div class="gw-title"><span class="gw-el el-${el}">${el}</span> ${g.name} 기운 채우기${el === primary ? ' <em>· 네 용신</em>' : ''}</div><ul class="gw-list"><li><b>색깔</b> ${g.color}</li><li><b>숫자</b> ${g.num}</li><li><b>방향</b> ${g.dir}</li><li><b>음식·차</b> ${g.food}</li><li><b>일상 습관</b> ${g.habit}</li><li><b>환경·취미</b> ${g.env} · ${g.hobby}</li></ul></div>`;
     }).join('');
-    const elHtml = `<p>오행을 세어 보니 <b>부족한 기운은 ${lackEls.join('·')}</b>${zeroEls.length ? ' — 아예 없는 기운이여' : `(${oh[minEl]}개로 제일 얇다)`}, <b>넘치는 기운은 ${maxEl}(${oh[maxEl]}개)</b>여. 그래서 네가 일상에서 채워야 할 기운은 <b>${showEls.join('·')}</b>${showEls.includes(primary) ? ` — 그중 <b>${primary}</b>가 네 용신이다` : `, 그리고 네 용신은 <b>${primary}</b>다`}.</p>
+    const elHtml = `<p>오행을 세어 보니 <b>부족한 기운은 ${lackAll.join('·')}</b>${lackNote}, <b>넘치는 기운은 ${maxNote}</b>여. 그래서 네가 일상에서 채워야 할 기운은 <b>${showEls.join('·')}</b>${showEls.includes(primary) ? ` — 그중 <b>${primary}</b>가 네 용신이다` : `, 그리고 네 용신은 <b>${primary}</b>다`}.</p>
       ${elCards}
       <p class="gw-reduce"><b>넘치는 ${maxEl} 기운 덜어내기 —</b> ${EL_REDUCE[maxEl]}</p>
       <p class="muted">부적이나 굿에 돈 쓸 필요 없다. 옷 색 하나, 밥상 한 접시, 방 안 소품 하나, 하루 습관 하나에서 기운은 얼마든지 채운다.</p>`;
