@@ -39,7 +39,7 @@
     const paras = [];
     paras.push(`왔냐${nm ? ', ' + nm : ''}.`);
     paras.push(`${R.fullGz(ch)}… 기둥은 잘 앉아 있구먼. ${DM[ds].title.split('·')[0].trim()}에 ${prof.strength} — ${sal ? `어허, ${sal.name}이 서려 있구나. ` : ''}${gu ? `${gu.name}이 붙어 있으니 그 살도 함부로 못 하겠네.` : (sal ? '' : '살도 귀인도 크게 드러난 건 없구나.')}`.replace(/\s+$/, ''));
-    paras.push(`뭣이 그리 궁금해서 왔어. 돈이여, 사람이여, 아니면 앞으로 살아갈 일이 걱정인 겨? 아래 칩을 눌러도 되고, 직접 물어도 된다.`);
+    paras.push(`뭣이 그리 궁금해서 왔어. 돈이여, 사람이여, 아니면 앞으로 살아갈 일이 걱정인 겨? 아래 칩을 눌러도 되고, 직접 물어도 된단다.`);
     return paras;
   }
 
@@ -72,11 +72,12 @@
     ['health', /(건강|병|아프|수술|몸이|몸은|잠|불면|다이어트|혈압|소화|기력)/],
     ['move', /(이사|이직|옮겨|옮길|차 사|집 사|집을|주택|부동산)/],
     ['daeun', /(대운|10년|십년|황금기|언제.*트|언제.*풀|운.*언제 열)/],
-    ['month', /(조심할 달|조심할|달이|몇 월|몇월|어느 달|어느달|월별)/],
+    ['month', /(조심할 달|조심할 달|몇 월|몇월|어느 달|어느달|월별|달이 조심)/],
     ['year', /(올해|내년|2026|2027|세운|삼재|아홉수|토정|한 해|신년|내년 운)/],
     ['shinsal', /(살이|귀인|신살|공망|도화|역마|화개|천을|백호|괴강|양인|귀문|원진|현침|홍염|학당|태극|금여|암록|고신|과숙|고란)/],
     ['personality', /(성격|나는 어떤|내가 어떤|말투|고집|버릇|내 장점|단점)/],
     ['people', /(사람|인간관계|친구|동료|데이|배신|사람이)/],
+    ['ten', /(겁재|비견|상관|편관|아랫사람|직원|후배|동업자|동업|직장.?동료|배우자|옆에.?누가|누가.?돈|누가.?빼앗)/],
     ['why', /(왜.*안|왜.*힘들|안 풀|막혀|자꾸.*안|왜 이래|힘들어|지쳐)/],
     ['exam', /(시험|공부|자격|합격|자격증|학업)/],
     ['today', /(오늘|지금 기분|오늘운)/],
@@ -106,26 +107,55 @@
     return parts.join(', ');
   }
 
+  // ---- 십성 개수 × 궁위(기둥) 사람 매칭 — 풀이 장부(readings.js)와 같은 잣대 ----
+  //   년주: 집안·초년 / 월주: 직장 동료·동업자 / 일주(일지): 배우자·연인 / 시주: 아랫사람·직원·자식
+  const PILLAR_WHO = { 년주: '어릴 적 집안·초년 사람', 월주: '직장 동료·동업자·거래처', 일주: '배우자·연인', 시주: '아랫사람·직원·후배·자식' };
+  function tpOf(ch, ten) { return (R.tenSpots ? R.tenSpots(ch, ten) : []) || []; }
+  function tpPillars(sp) { const out = []; sp.forEach(x => { const p = x.lab === '일지' ? '일주' : x.lab.indexOf('년') === 0 ? '년주' : x.lab.indexOf('월') === 0 ? '월주' : '시주'; if (out.indexOf(p) < 0) out.push(p); }); return out; }
+  function tpLine(ch, ten) {
+    const n = ch.prof.detail[ten], sp = tpOf(ch, ten);
+    if (!n) return '';
+    const labs = sp.map(x => x.lab).join('·');
+    const who = tpPillars(sp).map(p => `${p}(${PILLAR_WHO[p]})`).join(', ');
+    return `<b>${ten} ${n}개</b>가 <b>${labs}</b>에 박혀 있어 — 그 자리가 ${who} 자리여`;
+  }
+  function tpTalk(ch, list) {
+    const out = [];
+    list.forEach(t => {
+      const n = ch.prof.detail[t]; if (!n) return;
+      const sp = tpOf(ch, t);
+      const by = tpPillars(sp).map(p => (R.PEOPLE_TEN && R.PEOPLE_TEN[t] && R.PEOPLE_TEN[t].by) ? R.PEOPLE_TEN[t].by[p] : '').filter(Boolean);
+      out.push(`<b>${t}</b>가 ${n}개(${sp.map(x => x.lab).join('·')}) — ${by.join(' ')}`);
+    });
+    return out;
+  }
+
   // ---- 의도별 응답 ----
   function ansMoney(ch) {
     const c = ch.prof.counts, m = ch.money, prof = ch.prof, ys = ch.yongsin;
     const leak = m.rows.filter(r => r.delta < 0).sort((a, b) => a.delta - b.delta)[0];
     const p = [];
-    p.push(`네 돈그릇은 <b>${m.score}점 · ${R.scoreBand(m.score).label}</b>(등급 ${m.grade} · ${R.scoreBand(m.score).desc})이여. ${c.재성 === 0 ? '원국에 재성이 없어서 돈이 손안에 머무는 통로가 안 뚫려 있다.' : `재성이 ${c.재성}개 있으니 돈 냄새는 맡는다.`} ${c.식상 >= 2 ? `식상이 ${c.식상}개라 재주로 벌 줄도 안다.` : ''}`);
-    if (leak) p.push(`그런데 새는 구멍이 확실하다 — <b>${leak.why}</b>. ${c.비겁 >= 2 ? '사람에게 먼저 샌다. 동업·보증·빌려주기는 종이 없이는 절대 하지 마라.' : c.식상 >= 3 ? '흥이 오르면 지갑이 먼저 열린다. 쇼핑·과시·모임에서 나가는 돈을 한 달만 적어 봐라.' : '들어온 돈을 그대로 두지 말고 24시간 안에 쪼개라 — 쓸 돈·묶을 돈·잃어도 될 돈.'}`);
-    else p.push(`딱히 큰 구멍은 없다. 대신 들어오는 구멍도 좁다 — 한 우물을 깊게 파는 수밖에 없다.`);
+    p.push(`네 돈그릇은 <b>${m.score}점 · ${R.scoreBand(m.score).label}</b>(등급 ${m.grade} · ${R.scoreBand(m.score).desc})이여. ${c.재성 === 0 ? '원국에 재성이 없어서 돈이 손안에 머무는 통로가 안 뚫려 있구먼.' : `재성이 ${c.재성}개 있으니 돈 냄새는 맡지.`} ${c.식상 >= 2 ? `식상이 ${c.식상}개라 재주로 벌 줄도 알고.` : ''}`);
+    if (leak) p.push(`그런데 새는 구멍이 확실하다 — <b>${leak.why}</b>. ${c.비겁 >= 2 ? '사람에게 먼저 새제. 동업·보증·빌려주기는 종이 없이는 절대 하지 마라.' : c.식상 >= 3 ? '흥이 오르면 지갑이 먼저 열리제. 쇼핑·과시·모임에서 나가는 돈을 한 달만 적어 봐라.' : '들어온 돈을 그대로 두지 말고 24시간 안에 쪼개라 — 쓸 돈·묶을 돈·잃어도 될 돈.'}`);
+    else p.push(`딱히 큰 구멍은 없어. 대신 들어오는 구멍도 좁지 — 한 우물을 깊게 파는 수밖에 없어.`);
     const g = yrsAddr(ch);
-    p.push(`돈이 들어오는 해는 <b>${g.map(y => y.year + '년 ' + gz(y)).join(', ')}</b>이여. ${g[0].year === 2027 ? '내년 2027 정미년부터 돈이 움직인다.' : `${g[0].year}년 ${gz(g[0])}에 목돈이 제일 크게 움직인다.`} 그 전까지는 <b>${ys.yong}</b> 기운이 붙는 일·사람을 곁에 둬라.`);
+    p.push(`돈이 들어오는 해는 <b>${g.map(y => y.year + '년 ' + gz(y)).join(', ')}</b>이여. ${g[0].year === 2027 ? '내년 2027 정미년부터 돈이 움직여.' : `${g[0].year}년 ${gz(g[0])}에 목돈이 제일 크게 움직인단 말여.`} 그 전까지는 <b>${ys.yong}</b> 기운이 붙는 일·사람을 곁에 둬라.`);
+    const gSp = tpOf(ch, '겁재'), bSp = tpOf(ch, '비견');
+    if (gSp.length) p.push(`돈을 들고 가는 사람부터 짚어 줄게 — ${tpLine(ch, '겁재')}. ${tpPillars(gSp).map(x => PILLAR_WHO[x]).join('·')} 중에 하나가 네 돈을 먼저 챙긴단 말여. 지분·보증·공동명의는 안 주고, 거래는 계좌로만 해라.`);
+    else if (bSp.length) p.push(`겁재는 0개여 — 대놓고 가져가는 사람은 드물어. 다만 ${tpLine(ch, '비견')} — “같이 하자”는 말에 돈이 나뉘니 친구와 돈은 섞지 마라.`);
     if (c.재성 >= 1 && (c.비겁 >= 1 || leak)) p.push(`할매가 한 마디 하지. “<b>돈복은 있는디 돈이 너한테 오래 머물지를 않는구먼. 돈한테도 정 붙일 시간을 좀 줘 봐.</b>”`);
     return p;
   }
   function ansBiz(ch) {
     const c = ch.prof.counts, B = ch.biz, y26 = ch.seun[2026], y27 = ch.seun[2027];
     const p = [];
-    p.push(`사업 체질은 <b>${B.score}점 · ${R.scoreBand(B.score).label}</b>이여. ${c.관성 === 0 ? '관성이 없어서 접는 재주가 없다 — 시작은 잘 하는데 손절을 못 한다.' : c.관성 >= 3 ? '관성이 세서 규율은 좋지만, 남을 못 견디고 혼자 짐을 진다.' : '접는 기준은 있으니 숫자로 선을 그어 두면 된다.'}`);
+    p.push(`사업 체질은 <b>${B.score}점 · ${R.scoreBand(B.score).label}</b>이여. ${c.관성 === 0 ? '관성이 없어서 접는 재주가 없어 — 시작은 잘 하는디 손절을 못 하지.' : c.관성 >= 3 ? '관성이 세서 규율은 좋은디, 남을 못 견디고 혼자 짐을 지제.' : '접는 기준은 있으니 숫자로 선을 그어 두면 돼.'}`);
     if (c.비겁 >= 3) p.push(`그리고 <b>비겁이 ${c.비겁}개</b>다. 동업은 네 팔자에 제일 나쁜 선택이여. 사람 들이지 말고 혼자 해라.`);
-    else p.push(`사람을 쓸 때는 “정”이 아니라 “시스템”으로 굴려라. 감정이 섞이면 반드시 돈 문제가 된다.`);
-    p.push(`지금 <b>2026 병오년 ${y26.score}점</b>, 내년 <b>2027 정미년 ${y27.score}점</b>이여. ${y26.score >= 58 ? '올해는 밀어붙일 만하다.' : '올해는 지키는 해다. 확장·차용은 피해라.'} ${y27.score >= 62 ? '내년은 잡아야 할 해 — 새 계약·점포·상품을 내년에 맞춰라.' : y27.score >= 48 ? '내년은 평년 — 기존 고객을 단단히 묶어라.' : '내년은 꺾이는 해 — 확장 금지, 기존 판만 지켜라.'}`);
+    else p.push(`사람을 쓸 때는 “정”이 아니라 “시스템”으로 굴려라. 감정이 섞이면 반드시 돈 문제가 되제.`);
+    { const gSp = tpOf(ch, '겁재'), bSp = tpOf(ch, '비견');
+      if (gSp.length) p.push(`그리고 ${tpLine(ch, '겁재')} — ${tpPillars(gSp).map(x => PILLAR_WHO[x]).join('·')} 쪽에서 네 공이랑 거래처가 샐 수 있어. 월주에 있으면 동업자·거래처, 시주에 있으면 직원·후배를 조심해라.`);
+      else p.push(`겁재는 0개여 — 동업으로 크게 뜯길 자리는 아니여. 다만 ${bSp.length ? tpLine(ch, '비견') + ' — 라이벌과 역할을 나눠라.' : '혼자 해도 되는 팔자니 욕심내지 말고 한 점포만 하라.'}`); }
+    p.push(`지금 <b>2026 병오년 ${y26.score}점</b>, 내년 <b>2027 정미년 ${y27.score}점</b>이여. ${y26.score >= 58 ? '올해는 밀어붙일 만해.' : '올해는 지키는 해여. 확장·차용은 피해라.'} ${y27.score >= 62 ? '내년은 잡아야 할 해 — 새 계약·점포·상품을 내년에 맞춰라.' : y27.score >= 48 ? '내년은 평년이여 — 기존 고객을 단단히 묶어라.' : '내년은 꺾이는 해여 — 확장 금지, 기존 판만 지켜라.'}`);
     return p;
   }
   function ansLove(ch) {
@@ -133,11 +163,15 @@
     const starGroup = isF ? '관성' : '재성';
     const star = ch.love.star;
     const p = [];
-    if (star === 0) p.push(`네 원국엔 <b>${isF ? '관성(남자 별)' : '재성(여자 별)'}</b>이 하나도 없다. ${isF ? '남자가 없어서가 아니라, 네가 혼자 다 해결하며 살아서 남자가 들어올 틈이 없다는 것이여.' : '여자가 없어서가 아니라, 눈에 차는 사람이 손에 안 잡히는 것이여.'} 이 별은 운에서 온다.`);
-    else p.push(`네 사주엔 <b>${isF ? '관성' : '재성'} ${star}개</b>가 있다. ${isF && detail['편관'] >= 1 && detail['정관'] >= 1 ? '그런데 정관·편관이 둘 다 있어(관살 혼잡) — 착한 양반도, 매운 양반도 다 붙는데 정작 마음 붙일 사람은 없다.' : isF ? (detail['정관'] >= 1 ? '바르고 자리 있는 사람이 인연이다. 화려하지 않아도 손이 따뜻한 사람.' : '카리스마 있고 밀어붙이는 사람에게 약하다. 다만 그 사람이 너를 누르면 빨리 손절해라.') : (detail['정재'] >= 1 ? '알뜰하고 셈 밝은 사람이 인연이다.' : '화려하고 인기 있는 사람에게 약한데, 그런 사람은 대개 남이 먼저 잡아 놨다.')}`);
+    if (star === 0) p.push(`네 원국엔 <b>${isF ? '관성(남자 별)' : '재성(여자 별)'}</b>이 하나도 없어. ${isF ? '남자가 없어서가 아니라, 네가 혼자 다 해결하며 살아서 남자가 들어올 틈이 없다는 것이여.' : '여자가 없어서가 아니라, 눈에 차는 사람이 손에 안 잡히는 것이여.'} 이 별은 운에서 오제.`);
+    else p.push(`네 사주엔 <b>${isF ? '관성' : '재성'} ${star}개</b>가 있어. ${isF && detail['편관'] >= 1 && detail['정관'] >= 1 ? '그런디 정관·편관이 둘 다 있어(관살 혼잡) — 착한 양반도, 매운 양반도 다 붙는디 정작 마음 붙일 사람은 없지.' : isF ? (detail['정관'] >= 1 ? '바르고 자리 있는 사람이 인연이다. 화려하지 않아도 손이 따뜻한 사람.' : '카리스마 있고 밀어붙이는 사람에게 약하다. 다만 그 사람이 너를 누르면 빨리 손절해라.') : (detail['정재'] >= 1 ? '알뜰하고 셈 밝은 사람이 인연이다.' : '화려하고 인기 있는 사람에게 약한데, 그런 사람은 대개 남이 먼저 잡아 놨다.')}`);
     const hits = ch.years.filter(y => y.year >= 2027 && y.year <= 2032 && (TEN_GROUP[y.tenS] === starGroup || TEN_GROUP[y.tenB] === starGroup || y.hits.yuk.includes('일지') || y.hits.banhap.includes('일지')));
-    if (hits.length) p.push(`인연이 들어오는 해는 <b>${hits.slice(0, 3).map(y => y.year + '년 ' + gz(y)).join(', ')}</b>이여. ${hits[0].hits.yuk.includes('일지') ? '그 해 일지에 합이 걸려 사람이 붙는다.' : '그 해 이성 별이 직접 들어온다.'}`);
-    else p.push(`내년·내후년엔 이성 별이 직접 들어오진 않는다. 소개보다 일·배움 자리에서 천천히 붙는 쪽이 맞다.`);
+    if (hits.length) p.push(`인연이 들어오는 해는 <b>${hits.slice(0, 3).map(y => y.year + '년 ' + gz(y)).join(', ')}</b>이여. ${hits[0].hits.yuk.includes('일지') ? '그 해 일지에 합이 걸려 사람이 붙는단 말여.' : '그 해 이성 별이 직접 들어온단 말여.'}`);
+    else p.push(`내년·내후년엔 이성 별이 직접 들어오진 않아. 소개보다 일·배움 자리에서 천천히 붙는 쪽이 맞아.`);
+    { const dB2 = SD.getTenGod(s.d.s, SD.BRANCH_MAIN_STEM[s.d.b]); const dS = SD.BRANCHES[s.d.b];
+      p.push(`배우자 자리(일지 ${dS})에는 <b>${dB2}</b>가 앉아 있어 — 그 자리 사람은 배우자·연인이여. ${tpOf(ch, '겁재').some(x => x.lab === '일지') ? '그런디 일지에 겁재가 박혀 있어 — 가장 가까운 사람이 네 것을 같이 쓰려 드는 자리니 셈은 따로 둬라.' : tpOf(ch, '비견').some(x => x.lab === '일지') ? '일지에 비견이 앉았어 — 친구처럼 편한디, 둘 다 고개를 안 숙여 결정 하나에 부딪힌다.' : ''}`);
+      const stSp = isF ? tpOf(ch, '정관').concat(tpOf(ch, '편관')) : tpOf(ch, '정재').concat(tpOf(ch, '편재'));
+      if (stSp.length) p.push(`이성 별은 ${stSp.map(x => x.lab + '(' + x.ten + ')').join('·')}에 앉아 있어 — ${tpPillars(stSp).map(x => PILLAR_WHO[x]).join('·')} 쪽에서 인연이 들어온단 말여.`); }
     p.push(`인연운은 <b>${ch.love.score}점 · ${R.scoreBand(ch.love.score).label}</b>이여. 그 양반이 니 인연인지 묻기 전에 — <b>니가 그 양반한테 사람대접은 받고 사는지부터 봐.</b>`);
     const gwL2 = R.gaewoon(ch); p.push(`개운 한 줄 — ${gwL2.line}`);
     return p;
@@ -147,17 +181,17 @@
     const childStar = isF ? '식상' : '관성';
     const n = c[childStar];
     const p = [];
-    p.push(`네 자식·가족운은 <b>${ch.fam.score}점 · ${R.scoreBand(ch.fam.score).label}</b>이여. 자식 별은 <b>${isF ? '식상' : '관성'} ${n}개</b>이여. ${n >= 2 ? '인연은 깊다. 자식이 제 주관이 뚜렷하고 재주가 살아 있다.' : n === 1 ? '한 명에게 정이 다 쏠린다 — 그 한 명에게 기대가 무거워지지 않게 네 삶을 따로 가져라.' : '원국엔 자식 별이 없어 운에서 들어온다.'}`);
-    if (ch.gongmang.hits.includes('시지')) p.push(`시지가 <b>공망</b>이여. 자식·노후 기대에 매달리면 허망하다. 노후 자산은 따로 챙겨 둬라.`);
-    p.push(`자식 걱정을 그만큼 했으면 인제 자식도 니 걱정을 좀 해야 되는 거 아녀? 네가 편해야 자식도 편해진다.`);
+    p.push(`네 자식·가족운은 <b>${ch.fam.score}점 · ${R.scoreBand(ch.fam.score).label}</b>이여. 자식 별은 <b>${isF ? '식상' : '관성'} ${n}개</b>이여. ${n >= 2 ? '인연은 깊어. 자식이 제 주관이 뚜렷하고 재주가 살아 있지.' : n === 1 ? '한 명에게 정이 다 쏠리제 — 그 한 명에게 기대가 무거워지지 않게 네 삶을 따로 가져라.' : '원국엔 자식 별이 없어 운에서 들어온단 말여.'}`);
+    if (ch.gongmang.hits.includes('시지')) p.push(`시지가 <b>공망</b>이여. 자식·노후 기대에 매달리면 허망해. 노후 자산은 따로 챙겨 둬라.`);
+    p.push(`자식 걱정을 그만큼 했으면 인제 자식도 네 걱정을 좀 해야 되는 거 아녀? 네가 편해야 자식도 편해진단 말여.`);
     return p;
   }
   function ansFamily(ch) {
     const c = ch.prof.counts;
     const p = [];
     p.push(`인성(어머니·집 보호) <b>${c.인성}개</b> · 재성(아버지·돈) <b>${c.재성}개</b> · 비겁(형제·친구) <b>${c.비겁}개</b>여.`);
-    p.push(`${c.인성 === 0 ? '원국에 인성이 없어 어릴 적부터 혼자 어른 노릇을 했다.' : c.인성 >= 2 ? '집의 보호가 깊은데, 그 감싸는 손이 자꾸 너를 잡아당긴다 — “내가 알아서 한다”를 익혀라.' : '집과의 인연은 무난하다.'} ${c.비겁 >= 3 ? '형제·친구가 많아 정은 주되 돈은 주지 마라.' : c.비겁 === 0 ? '형제·친구와 담을 쌓고 혼자 해결하려 든다.' : ''}`);
-    p.push(`가족일수록 <b>선</b>을 그어라. 가까운 사이에서 서운함이 제일 오래 간다.`);
+    p.push(`${c.인성 === 0 ? '원국에 인성이 없어 어릴 적부터 혼자 어른 노릇을 했제.' : c.인성 >= 2 ? '집의 보호가 깊은디, 그 감싸는 손이 자꾸 너를 잡아당겨 — “내가 알아서 한다”를 익혀라.' : '집과의 인연은 무난해.'} ${c.비겁 >= 3 ? '형제·친구가 많아 정은 주되 돈은 주지 마라.' : c.비겁 === 0 ? '형제·친구와 담을 쌓고 혼자 해결하려 든다.' : ''}`);
+    p.push(`가족일수록 <b>선</b>을 그어라. 가까운 사이에서 서운함이 제일 오래 간단 말여.`);
     return p;
   }
   function ansHealth(ch) {
@@ -166,7 +200,7 @@
     const over = SD.EL_ORDER.slice().sort((a, b) => oh[b] - oh[a])[0];
     const p = [];
     p.push(`네 사주에서 제일 얇은 기운은 <b>${weak}</b>이여. ${R.HEALTH_WEAK[weak]} ${oh[over] >= 3 ? `그리고 <b>${over}</b>가 넘쳐서 ${R.HEALTH_OVER[over]}` : ''}`);
-    p.push(`${ch.gongmang.hits.length ? '공망이 걸린 자리도 함께 챙겨 봐야 한다. ' : ''}술·밤·화를 멀리하고 <b>${ch.yongsin.yong}</b> 기운이 붙는 음식·운동·시간을 가까이 해라.`);
+    p.push(`${ch.gongmang.hits.length ? '공망이 걸린 자리도 함께 챙겨 봐야 해. ' : ''}술·밤·화를 멀리하고 <b>${ch.yongsin.yong}</b> 기운이 붙는 음식·운동·시간을 가까이 해라.`);
     const gwH = R.gaewoon(ch); p.push(`개운 한 줄 — ${gwH.line}`);
     return p;
   }
@@ -174,7 +208,7 @@
     const cur = ch.curDaeun, best = ch.bestDaeun, c = ch.prof.counts;
     const p = [];
     p.push(`지금 네가 서 있는 건 <b>${cur.age}~${cur.age + 9}세 ${gz(cur)} 대운</b> — ${cur.tenS}·${cur.tenB}, <b>${cur.score}점 · ${R.scoreBand(cur.score).label}</b>(${R.scoreBand(cur.score).desc})이여. ${R._internal.daeunTag[cur.tenS]}.`);
-    p.push(`${cur.score >= 70 ? '이건 잡아야 할 판이다. 벌이고 키우고 내 이름을 걸어라.' : cur.score >= 55 ? '나쁘지 않은 판이다. 큰 승부보다 내 전문성·신용을 다지는 쪽으로 써라.' : '버텨야 할 판이다. 무리한 확장·차용·투자는 금지. 몸과 기존 판만 지켜라.'} ${cur.tenS === '겁재' || cur.tenB === '겁재' || cur.tenS === '비견' ? '비겁이 들어온 대운이라 사람한테 돈이 샌다. 보증·동업·빌려주기는 절대 하지 마라.' : ''}`);
+    p.push(`${cur.score >= 70 ? '이건 잡아야 할 판이여. 벌이고 키우고 내 이름을 걸어라.' : cur.score >= 55 ? '나쁘지 않은 판이여. 큰 승부보다 내 전문성·신용을 다지는 쪽으로 써라.' : '버텨야 할 판이여. 무리한 확장·차용·투자는 금지. 몸과 기존 판만 지켜라.'} ${cur.tenS === '겁재' || cur.tenB === '겁재' || cur.tenS === '비견' ? '비겁이 들어온 대운이라 사람한테 돈이 샌다. 보증·동업·빌려주기는 절대 하지 마라.' : ''}`);
     p.push(`평생 제일 좋은 대운은 <b>${best.age}~${best.age + 9}세(${best.year}년~) ${gz(best)}</b>, ${best.score}점 · ${R.scoreBand(best.score).label}이여. ${R._internal.daeunBluntLine(ch, best)}`);
     return p;
   }
@@ -182,33 +216,33 @@
     const wm = R.worstMonth2027(ch);
     const c = ch.prof.counts;
     const tips = [];
-    tips.push(`2027 정미년에서 가장 조심할 달은 <b>${wm.label}</b>이여 — 거기서 네 <b>${wm.hit}</b>가 걸린다.`);
+    tips.push(`2027 정미년에서 가장 조심할 달은 <b>${wm.label}</b>이여 — 거기서 네 <b>${wm.hit}</b>가 걸리제.`);
     const y26 = ch.seun[2026];
-    if (y26.hits.chung.length) tips.push(`그리고 올해 2026 병오년은 이미 <b>${y26.hits.chung.join('·')} 충</b>이 들어와 있다 — 이사·관계·건강이 흔들리는 해다.`);
-    else if (y26.hits.hyung.length) tips.push(`올해 2026 병오년은 <b>${y26.hits.hyung.join('·')} 형</b>이 걸려 가까운 사람과 틀어지기 쉽다.`);
+    if (y26.hits.chung.length) tips.push(`그리고 올해 2026 병오년은 이미 <b>${y26.hits.chung.join('·')} 충</b>이 들어와 있다 — 이사·관계·건강이 흔들리는 해여.`);
+    else if (y26.hits.hyung.length) tips.push(`올해 2026 병오년은 <b>${y26.hits.hyung.join('·')} 형</b>이 걸려 가까운 사람과 틀어지기 쉬워.`);
     tips.push(`그 달엔 큰 계약·이사·큰 지출·말다툼을 피하고, ${ch.yongsin.yong} 기운(색·방향·습관)으로 몸을 지켜라.`);
-    if (c.상관 >= 1) tips.push(`특히 말을 조심해라. 네 입이 그 달에 제일 먼저 불을 붙인다.`);
+    if (c.상관 >= 1) tips.push(`특히 말을 조심해라. 네 입이 그 달에 제일 먼저 불을 붙인단 말여.`);
     return tips;
   }
   function ansYear(ch) {
     const y26 = ch.seun[2026], y27 = ch.seun[2027], tg = ch.tojeong;
     const p = [];
-    p.push(`<b>2026 병오년 ${y26.score}점 · ${R.scoreBand(y26.score).label}</b> — ${R.describeSeunHook(y26, ch)}. ${y26.samjae ? `삼재(${y26.samjae.phase})가 걸려 있다. ` : ''}${y26.nine ? '아홉수 해다. 마음이 자꾸 흔들린다. ' : ''}`);
-    p.push(`<b>2027 정미년 ${y27.score}점 · ${R.scoreBand(y27.score).label}</b> — ${R.describeSeunHook(y27, ch)}. ${y27.isGuiin ? '천을귀인이 들어온다. ' : ''}${y27.samjae ? `${y27.samjae.phase} — 삼재다. 몸과 서류를 조심해라. ` : ''}${y27.nine ? `세는나이 ${y27.age}세, 아홉수다. ` : ''}`);
+    p.push(`<b>2026 병오년 ${y26.score}점 · ${R.scoreBand(y26.score).label}</b> — ${R.describeSeunHook(y26, ch)}. ${y26.samjae ? `삼재(${y26.samjae.phase})가 걸려 있어. ` : ''}${y26.nine ? '아홉수 해여. 마음이 자꾸 흔들리지. ' : ''}`);
+    p.push(`<b>2027 정미년 ${y27.score}점 · ${R.scoreBand(y27.score).label}</b> — ${R.describeSeunHook(y27, ch)}. ${y27.isGuiin ? '천을귀인이 들어온단 말여. ' : ''}${y27.samjae ? `${y27.samjae.phase} — 삼재여. 몸과 서류를 조심해라. ` : ''}${y27.nine ? `세는나이 ${y27.age}세, 아홉수여. ` : ''}`);
     p.push(`2027 토정비결은 <b>${tg.code}괘</b>다. ${TOJEONG_SANG[tg.sang]} ${TOJEONG_JUNG[tg.jung]} ${TOJEONG_HA[tg.ha]}`);
     return p;
   }
   const TOJEONG_SANG = {
-    1: '새 판을 여는 해다 — 문만 열지 말고 안으로 들어가라.', 2: '주변과 발을 맞추는 해다 — 혼자 뛰면 남 떨어뜨린다.',
-    3: '재주가 밖으로 드러나는 해다 — 숨기지 마라.', 4: '터를 다지는 해다 — 잔돈보다 아래를 단단히.',
-    5: '자리가 올라간다 — 무거워지는 만큼 견뎌라.', 6: '판이 흔들린다 — 무엇을 남길지 미리 정해라.',
-    7: '안을 채우는 해다 — 욕심을 비우면 귀인이 들어온다.', 8: '매듭이 풀린다 — 벌인 걸 거둬라. 새로 벌이면 다시 엉킨다.'
+    1: '새 판을 여는 해여 — 문만 열지 말고 안으로 들어가라.', 2: '주변과 발을 맞추는 해여 — 혼자 뛰면 남 떨어뜨리제.',
+    3: '재주가 밖으로 드러나는 해여 — 숨기지 마라.', 4: '터를 다지는 해여 — 잔돈보다 아래를 단단히.',
+    5: '자리가 올라가제 — 무거워지는 만큼 견뎌라.', 6: '판이 흔들리제 — 무엇을 남길지 미리 정해 둬라.',
+    7: '안을 채우는 해여 — 욕심을 비우면 귀인이 들어온단 말여.', 8: '매듭이 풀리제 — 벌인 걸 거둬라. 새로 벌이면 다시 엉킨단 말여.'
   };
   const TOJEONG_JUNG = {
-    1: '상반기에 다듬고 하반기에 펴는 흐름이다.', 2: '꾸준한 성실함이 복으로 돌아온다.', 3: '움직이고 바꾸는 안에 길이 있다.',
-    4: '혼자 안 된다 — 귀인 손을 잡아라.', 5: '분별해서 받으면 쌓이고, 다 받으면 뺏긴다.', 6: '오래 준비한 일이 결실로 온다.'
+    1: '상반기에 다듬고 하반기에 펴는 흐름이여.', 2: '꾸준한 성실함이 복으로 돌아오제.', 3: '움직이고 바꾸는 안에 길이 있단 말여.',
+    4: '혼자 안 돼 — 귀인 손을 잡아라.', 5: '분별해서 받으면 쌓이고, 다 받으면 뺏기제.', 6: '오래 준비한 일이 결실로 온단 말여.'
   };
-  const TOJEONG_HA = { 1: '서두르지 말고 서류·약속을 챙겨라.', 2: '중반 이후 인연과 재물 소식이 열린다.', 3: '작은 물줄기가 모여 바다를 이룬다 — 포기만 안 하면 너가 이긴다.' };
+  const TOJEONG_HA = { 1: '서두르지 말고 서류·약속을 챙겨라.', 2: '중반 이후 인연과 재물 소식이 열린단 말여.', 3: '작은 물줄기가 모여 바다를 이루제 — 포기만 안 하면 네가 이긴단 말여.' };
 
   function ansShinsal(ch, text) {
     const allNames = SD.SAL_NAMES.concat(SD.GUIIN_NAMES);
@@ -226,9 +260,9 @@
       return p;
     }
     if (cls.sal.length) p.push(`네 기둥에 서린 살은 <b>${cls.sal.map(x => x.name + '(' + x.where.join('·') + ')').join(', ')}</b>이여. ${R.SAL_STORY[cls.sal[0].name] ? R.SAL_STORY[cls.sal[0].name].grandma : ''}`);
-    else p.push(`네 기둥엔 사람을 베는 살(煞)은 안 보인다.`);
+    else p.push(`네 기둥엔 사람을 베는 살(煞)은 안 보여.`);
     if (cls.guiin.length) p.push(`허나 돕는 귀인은 <b>${cls.guiin.map(x => x.name + '(' + x.where.join('·') + ')').join(', ')}</b>이 붙어 있다 — ${R.GUIIN_STORY[cls.guiin[0].name] ? R.GUIIN_STORY[cls.guiin[0].name].short : ''}`);
-    else p.push(`귀인도 안 보인다. 귀인 없이 혼자 버틴 사주여.`);
+    else p.push(`귀인도 안 보여. 귀인 없이 혼자 버틴 사주여.`);
     p.push(`어느 살이 어느 해에 깨어나는지가 궁금하면 풀이 소반에서 <b>평생 팔자</b>를 펼쳐 봐라.`);
     return p;
   }
@@ -239,19 +273,41 @@
   function ansPeople(ch) {
     const c = ch.prof.counts, detail = ch.prof.detail;
     const p = [];
-    p.push(`${c.비겁 >= 3 ? `비겁이 ${c.비겁}개나 깔려 있어 — 사람에게 돈이 먼저 샌다. “나중에 갚을게” 하는 사람한테는 귀를 닫아라.` : c.비겁 >= 2 ? '비겁이 둘이라 사람과 엮이면 돈이 나뉜다. 친구와 돈은 섞지 마라.' : '비겁은 많지 않아 사람에게 크게 뜯기는 팔자는 아니다.'} ${detail['상관'] >= 1 ? '상관이 있어 옳은 말을 세게 해서 사람 기를 빼는 버릇이 있다 — 앞에서는 다들 웃어도 뒤에서 등을 돌린다.' : ''}`);
-    if (ch.shinsal.some(x => x.name === '도화살' || x.name === '홍염살')) p.push(`도화·홍염이 있어 사람이 따라붙는다. 그런데 “호감인 척”하다 오해를 사는 게 네 함정이여. 마음이 없으면 미리 선을 그어라.`);
-    if (ch.rels.some(r => r.type === '해' || r.type === '형')) p.push(`원국에 ${ch.rels.filter(r => r.type === '해' || r.type === '형').map(r => r.type).join('·')}가 있어 가까운 사이에서 서운함이 곪는다. 불편한 건 그날그날 털어라.`);
-    p.push(`사람은 나를 비추는 거울이다. 네가 늘 같은 유형에게 데인다면, 그 사람을 바꾸지 말고 <b>네 고르는 눈</b>을 바꿔라.`);
+    const g = detail['겁재'], b = detail['비견'], sg = detail['상관'], pg = c.관성;
+    p.push(`사람한테 데이는 데는 다 자리가 있어. 할매가 네 기둥을 펴 놓고 하나씩 짚어 줄게. 일간(너 자신)을 뺀 글자 ${ch.saju.h ? 7 : 5}개에서 뽑은 거여.`);
+    if (g >= 1) p.push(`아이고, 네 사주에 <b>겁재가 ${g}개</b>야. ${tpLine(ch, '겁재')}. 다시 말해서, 멀리 있는 도둑이 아니라 ${tpPillars(tpOf(ch, '겁재')).map(x => PILLAR_WHO[x]).join('·')} 중에 하나가 네 공이랑 돈을 슬쩍 가져간단 말여. ${tpTalk(ch, ['겁재']).join(' ')}`);
+    else p.push(`<b>겁재는 0개</b>여. 대놓고 네 것을 가져가는 사람은 드물어 — 대신 “이 정도면 됐지” 하고 스스로 손해 보거나 정 들면 못 끊는 데서 샌단 말여. ${tpLine(ch, '비견') ? tpLine(ch, '비견') + ' — 라이벌이지 도둑은 아니여.' : ''}`);
+    if (b >= 1 && g >= 2) p.push(`<b>비견도 ${b}개</b>(${tpOf(ch, '비견').map(x => x.lab).join('·')}) — ${tpTalk(ch, ['비견'])[0].split('—')[1]}`);
+    if (sg >= 1) p.push(`<b>상관이 ${sg}개</b>(${tpOf(ch, '상관').map(x => x.lab).join('·')}) — 입이 칼이 되는 재주여. ${tpTalk(ch, ['상관']).join(' ')} 옳은 말도 세게 하면 사람 기를 빼니, 한 마디 덜 하는 게 네가 데이는 걸 막는 길이여.`);
+    if (pg >= 1) p.push(`<b>관성(윗사람·압박)이 ${pg}개</b> — ${tpTalk(ch, ['편관', '정관']).filter(Boolean).join(' ') || '네 기둥에 윗사람 자리가 보여.'} 누르는 사람과 부딪치면 그 자리에서 손해 보는 건 늘 너여.`);
+    if (ch.shinsal.some(x => x.name === '도화살' || x.name === '홍염살')) p.push(`도화·홍염이 있어서 사람이 따라붙어. 그런디 “호감인 척”하다 오해를 사는 게 네 함정이여. 마음이 없으면 미리 선을 그어라.`);
+    if (ch.rels.some(r => r.type === '해' || r.type === '형')) p.push(`원국에 ${ch.rels.filter(r => r.type === '해' || r.type === '형').map(r => r.type).join('·')}가 있어 가까운 사이에서 서운함이 곪아. 불편한 건 그날그날 털어라.`);
+    p.push(`사람은 나를 비추는 거울이여. 네가 늘 같은 유형에게 데인다면, 그 사람을 바꾸지 말고 <b>네 고르는 눈</b>을 바꿔라 — 그리고 그 “한 사람”에게는 셈을 종이에 박아라.`);
+    return p;
+  }
+  function ansTen(ch, text) {
+    const d = ch.prof.detail;
+    const p = [];
+    const asked = ['겁재', '비견', '상관', '편관', '정관', '편재', '정재', '식신', '편인', '정인'].filter(t => text.indexOf(t) >= 0);
+    const who = /(동업|직원|아랫사람|후배)/.test(text) ? ['겁재', '비견'] : /(배우자|연인|일지)/.test(text) ? ['겁재', '비견', '상관'] : (asked.length ? asked : ['겁재', '비견', '상관', '편관']);
+    const hero = who.find(t => d[t] > 0);
+    if (!hero) { p.push(`그 글자는 네 기둥에 하나도 없어. ${who.join('·')}가 0개라는 말이여 — 그 자리 사람은 네 팔자에 안 붙어 있단 뜻이지.`); }
+    p.push(`네 기둥에서 일간(너 자신)을 뺀 글자 ${ch.saju.h ? 7 : 5}개에서 뽑아 본 것이여.`);
+    who.forEach(t => {
+      const n = d[t], sp = tpOf(ch, t);
+      if (!n) { p.push(`<b>${t}는 0개</b>여 — ${t === '겁재' ? '대놓고 빼앗는 사람은 드물어. 대신 스스로 손해 보고 정에 못 끊는 데서 샌단 말여.' : '그 기운은 원국에 안 보여.'}`); return; }
+      p.push(`<b>${t} ${n}개</b> — ${tpLine(ch, t)}. ${tpTalk(ch, [t]).join(' ')}`);
+    });
+    p.push(`다시 말해서, 십성은 “네 옆에 누가 서 있느냐”여 — 년주는 집안·초년, 월주는 직장 동료·동업자, 일지는 배우자·연인, 시주는 아랫사람·직원·자식이여. 같은 글자도 어느 기둥에 앉았느냐에 따라 그 사람이 달라진단 말여.`);
     return p;
   }
   function ansWhy(ch) {
     const y26 = ch.seun[2026], cur = ch.curDaeun;
     const p = [];
-    p.push(`안 풀리는 데는 다 이유가 있다. 지금 <b>2026 병오년 ${y26.score}점</b>, <b>${gz(cur)} 대운 ${cur.score}점</b>이여. ${y26.score <= 45 || cur.score <= 50 ? '지금은 기운이 눌린 판이다 — 네 능력 문제가 아니라 때의 문제다. 이 시기엔 벌이지 말고 지키는 쪽이 맞다.' : '기운은 열려 있는데 방향이 틀려서 막힌다.'}`);
+    p.push(`안 풀리는 데는 다 이유가 있어. 지금 <b>2026 병오년 ${y26.score}점</b>, <b>${gz(cur)} 대운 ${cur.score}점</b>이여. ${y26.score <= 45 || cur.score <= 50 ? '지금은 기운이 눌린 판이여 — 네 능력 문제가 아니라 때의 문제야. 이 시기엔 벌이지 말고 지키는 쪽이 맞제.' : '기운은 열려 있는디 방향이 틀려서 막히는 거여.'}`);
     const leak = ch.money.rows.filter(r => r.delta < 0).sort((a, b) => a.delta - b.delta)[0];
-    if (leak) p.push(`그리고 <b>${leak.why}</b> — 같은 구멍에 자꾸 발이 빠진다. 한 가지만 고쳐도 판이 달라진다.`);
-    if (ch.prof.counts.관성 === 0) p.push(`관성이 0이라 마무리·손절을 못 한다. 안 되는 일에 오래 매달린다.`);
+    if (leak) p.push(`그리고 <b>${leak.why}</b> — 같은 구멍에 자꾸 발이 빠지제. 한 가지만 고쳐도 판이 달라진단 말여.`);
+    if (ch.prof.counts.관성 === 0) p.push(`관성이 0이라 마무리·손절을 못 해. 안 되는 일에 오래 매달리제.`);
     const g = yrsAddr(ch)[0];
     p.push(`기운이 돌아서는 해는 <b>${g.year}년 ${gz(g)}</b>이여. 그 전까지는 몸과 기존 판을 지켜라.`);
     return p;
@@ -259,16 +315,16 @@
   function ansMove(ch) {
     const y26 = ch.seun[2026], y27 = ch.seun[2027];
     const p = [];
-    p.push(`이사·이직은 <b>${y27.score > y26.score ? '2027년' : '2026년'}</b> 쪽이 낫다. ${y26.hits.chung.length ? '2026년은 충이 걸려 환경이 흔들리는 해다 — 급하게 옮기면 두 번 옮긴다.' : '2026년은 크게 흔들림이 없다.'}`);
-    p.push(`${ch.yongsin.yong === '목' ? '동쪽' : ch.yongsin.yong === '화' ? '남쪽' : ch.yongsin.yong === '토' ? '중앙·남서' : ch.yongsin.yong === '금' ? '서쪽' : '북쪽'} 방향이 네 용신 방위다.`);
+    p.push(`이사·이직은 <b>${y27.score > y26.score ? '2027년' : '2026년'}</b> 쪽이 낫다. ${y26.hits.chung.length ? '2026년은 충이 걸려 환경이 흔들리는 해여 — 급하게 옮기면 두 번 옮긴단 말여.' : '2026년은 크게 흔들림이 없어.'}`);
+    p.push(`${ch.yongsin.yong === '목' ? '동쪽' : ch.yongsin.yong === '화' ? '남쪽' : ch.yongsin.yong === '토' ? '중앙·남서' : ch.yongsin.yong === '금' ? '서쪽' : '북쪽'} 방향이 네 용신 방위여.`);
     p.push(`이사 전에 계약서에 공망이 걸려 있지 않은지 꼭 다시 읽어라.`);
     return p;
   }
   function ansExam(ch) {
     const y27 = ch.seun[2027], c = ch.prof.counts;
     const p = [];
-    p.push(`공부·시험은 ${c.인성 >= 2 ? '인성이 넉넉해 배우면 남보다 빨리 손에 잡는다.' : c.인성 === 0 ? '인성이 없어 배우는 데 오래 걸리지만, 한번 익히면 평생 간다.' : '인성이 하나쯤 있어 자격 하나는 딸 수 있다.'}`);
-    p.push(`2027 정미년은 ${y27.score >= 55 ? '재주와 이름이 드러나는 해다 — 자격증·시험에 도전하기 좋다.' : '기운이 눌린 해다 — 큰 시험보다 내년으로 미루는 것을 생각해 봐라.'}`);
+    p.push(`공부·시험은 ${c.인성 >= 2 ? '인성이 넉넉해 배우면 남보다 빨리 손에 잡히제.' : c.인성 === 0 ? '인성이 없어 배우는 데 오래 걸리지만, 한번 익히면 평생 간단 말여.' : '인성이 하나쯤 있어 자격 하나는 딸 수 있어.'}`);
+    p.push(`2027 정미년은 ${y27.score >= 55 ? '재주와 이름이 드러나는 해여 — 자격증·시험에 도전하기 좋아.' : '기운이 눌린 해여 — 큰 시험보다 내년으로 미루는 것을 생각해 봐라.'}`);
     if (ch.shinsal.some(x => x.name === '문창귀인' || x.name === '학당귀인')) p.push(`게다가 <b>${ch.shinsal.find(x => x.name === '문창귀인' || x.name === '학당귀인').name}</b>이 있어 말과 글로 먹고사는 복이 있다.`);
     return p;
   }
@@ -283,7 +339,7 @@
     const p = [];
     p.push(`허허, 그건 장부에 바로 적힌 질문은 아니구먼. 그래도 네 기둥을 다시 짚어 보자.`);
     p.push(`${R.fullGz(ch)} — ${DM[ch.saju.d.s].title.split('·')[0].trim()}, ${ch.prof.strength}. ${sal ? `${sal.name}이 ${sal.where.join('·')}에 서 있고, ` : ''}${gu ? `${gu.name}이 ${gu.where.join('·')}에 붙어 있다.` : sal ? '' : '살도 귀인도 크게 드러난 건 없다.'}`);
-    p.push(`넓게 물으면 넓게밖에 못 한다. 돈·사람·앞으로 살아갈 일 중에 하나를 골라 물어 봐라. 그중에서 네 팔자에 제일 걸리는 것부터 말해 줄게.`);
+    p.push(`넓게 물으면 넓게밖에 못 해. 돈·사람·앞으로 살아갈 일 중에 하나를 골라 물어 봐라. 그중에서 네 팔자에 제일 걸리는 것부터 말해 줄게.`);
     return p;
   }
 
@@ -306,6 +362,7 @@
       case 'shinsal': paras = ansShinsal(ch, q); break;
       case 'personality': paras = ansPersonality(ch); break;
       case 'people': paras = ansPeople(ch); break;
+      case 'ten': paras = ansTen(ch, q); break;
       case 'why': paras = ansWhy(ch); break;
       case 'move': paras = ansMove(ch); break;
       case 'exam': paras = ansExam(ch); break;

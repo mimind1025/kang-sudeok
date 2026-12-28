@@ -37,6 +37,26 @@
 
   const HOUR_LABELS = ['자시(子時) 23~01시', '축시(丑時) 01~03시', '인시(寅時) 03~05시', '묘시(卯時) 05~07시', '진시(辰時) 07~09시', '사시(巳時) 09~11시', '오시(午時) 11~13시', '미시(未時) 13~15시', '신시(申時) 15~17시', '유시(酉時) 17~19시', '술시(戌時) 19~21시', '해시(亥時) 21~23시'];
 
+  // ===== 출생지 — 진태양시 보정(분) =====
+  // 대한민국 표준시(동경 135°)와 실제 그 지방의 태양시 차이를 분으로 뺀 값.
+  const BIRTH_PLACES = [
+    { key: 'kr', label: '대한민국 평균 / 잘 모름', short: '대한민국 평균', offset: -30 },
+    { key: 'seoul', label: '서울·경기·인천', short: '서울·경기·인천', offset: -32 },
+    { key: 'gangwon', label: '강원(춘천·강릉)', short: '강원', offset: -26 },
+    { key: 'chungcheong', label: '충청(대전·청주·청양)', short: '충청', offset: -30 },
+    { key: 'jeolla', label: '전라(전주·광주·목포)', short: '전라', offset: -34 },
+    { key: 'gyeongsang', label: '경상(대구·울산·부산)', short: '경상', offset: -25 },
+    { key: 'jeju', label: '제주', short: '제주', offset: -34 },
+    { key: 'none', label: '해외 / 보정 안 함', short: '보정 안 함', offset: 0 }
+  ];
+  const BIRTH_PLACE_MAP = {};
+  BIRTH_PLACES.forEach(b => { BIRTH_PLACE_MAP[b.key] = b; });
+  function placeInfo(key) {
+    return BIRTH_PLACE_MAP[key] || BIRTH_PLACE_MAP['kr'];
+  }
+  function pad2(n) { n = Math.abs(Math.round(n)); return (n < 10 ? '0' : '') + n; }
+  function hhmmOf(mins) { mins = ((mins % 1440) + 1440) % 1440; return pad2(Math.floor(mins / 60)) + ':' + pad2(mins % 60); }
+
   // ===== 음양력 변환 =====
   function daysSince1900(y, m, d) {
     const dt = Date.UTC(y, m - 1, d);
@@ -132,8 +152,23 @@
 
     const hourMap = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22];
     const timeIdx = (typeof p.time === 'number' && p.time >= 0 && p.time <= 11) ? p.time : -1;
-    const hour = timeIdx >= 0 ? hourMap[timeIdx] : 12;
-    const birthMins = daysSince1900(solar.y, solar.m, solar.d) * 1440 + hour * 60;
+    // 정확한 시각(HH:MM)을 알려주면 그 시각으로, 모르면 기존 「시(時)」 칸(지지 구간의 가운데 시각)으로 계산한다.
+    const clockStr = (typeof p.clock === 'string' && /^([01]?\d|2[0-3]):[0-5]\d$/.test(p.clock.trim())) ? p.clock.trim() : '';
+    const hasClock = !!clockStr;
+    const rawMin = hasClock ? (function () { const q = clockStr.split(':'); return (+q[0]) * 60 + (+q[1]); })() : (timeIdx >= 0 ? hourMap[timeIdx] * 60 : -1);
+    // 출생지 진태양시 보정 — 출생지 미입력(기존 저장값)은 대한민국 평균(-30분)으로 안전 처리
+    const placeKey = p.birthPlace && BIRTH_PLACE_MAP[p.birthPlace] ? p.birthPlace : 'kr';
+    const place = placeInfo(placeKey);
+    const offset = rawMin >= 0 ? place.offset : 0;
+    let corrMin = rawMin >= 0 ? rawMin + offset : -1;
+    let dayShift = 0;
+    if (rawMin >= 0) {
+      if (corrMin < 0) { corrMin += 1440; if (hasClock) dayShift = -1; }
+      if (corrMin >= 1440) { corrMin -= 1440; if (hasClock) dayShift = +1; }
+    }
+    const hour = hasClock && corrMin >= 0 ? Math.floor(corrMin / 60) + (corrMin % 60) / 60 : (timeIdx >= 0 ? hourMap[timeIdx] : 12);
+    const baseDays = daysSince1900(solar.y, solar.m, solar.d);
+    const birthMins = (baseDays + dayShift) * 1440 + (corrMin >= 0 ? corrMin : hour * 60);
 
     const tCur = TERMS_TBL[solar.y];
     const tPrev = TERMS_TBL[solar.y - 1];
@@ -172,17 +207,30 @@
     const mStem = (yinStem + mOrder - 1) % 10;
 
     // 일주: 2000-01-01 = 무오(54)
-    const dIdx = ((54 + (daysSince1900(solar.y, solar.m, solar.d) - daysSince1900(2000, 1, 1))) % 60 + 60) % 60;
+    const dIdx = ((54 + ((baseDays + dayShift) - daysSince1900(2000, 1, 1))) % 60 + 60) % 60;
     const dStem = dIdx % 10;
     const dBranch = dIdx % 12;
 
     // 시주
     let hStem = -1, hBranch = -1;
-    if (timeIdx >= 0) {
+    if (hasClock) {
+      // 진태양시로 보정한 시각의 時支 — 자시 23~01, 축시 01~03 … (60분을 더해 23시도 자시로 묶는다)
+      hBranch = Math.floor((((corrMin + 60) % 1440) + 1440) % 1440 / 120);
+      const ziStemC = [0, 2, 4, 6, 8][dStem % 5];
+      hStem = (ziStemC + hBranch) % 10;
+    } else if (timeIdx >= 0) {
       hBranch = timeIdx;
       const ziStem = [0, 2, 4, 6, 8][dStem % 5];
       hStem = (ziStem + hBranch) % 10;
     }
+    const trueSolar = {
+      placeKey: placeKey, placeLabel: place.label, placeShort: place.short, offset: offset,
+      clock: hasClock ? clockStr : '', hasClock: hasClock, dayShift: dayShift,
+      rawMin: rawMin, corrMin: corrMin,
+      corrClock: corrMin >= 0 ? hhmmOf(corrMin) : '',
+      branch: hBranch,
+      note: corrMin >= 0 ? (offset === 0 ? (place.short + ' · 보정 없음 → ' + hhmmOf(corrMin)) : (place.short + ' 기준 ' + (offset < 0 ? '-' : '+') + Math.abs(offset) + '분 진태양시 보정 → ' + hhmmOf(corrMin))) : ''
+    };
 
     // 대운: 양년남 / 음년여 순행, 음년남 / 양년여 역행
     const yYang = STEM_YY[yStem] === 1;
@@ -232,7 +280,8 @@
     return {
       name: p.name || '',
       gender: p.gender === 'M' ? 'M' : 'F',
-      solar, lunar, time: timeIdx, calUsed,
+      solar, lunar, time: hBranch >= 0 ? hBranch : timeIdx, calUsed,
+      clock: hasClock ? clockStr : '', birthPlace: placeKey, trueSolar,
       y: { s: yStem, b: yBranch },
       m: { s: mStem, b: mBranch },
       d: { s: dStem, b: dBranch },
@@ -1146,6 +1195,7 @@
     analyze, scoreMoney, scoreLove, scoreBiz, scoreFam,
     calcManAge, bandOfAge, analyzeLifePhases, analyzeClashCombos,
     getGanzhiDay, getYearGanzhi, getMonthGanzhi, getTermList24, tsToDate, GUIIN_MAP,
+    BIRTH_PLACES, BIRTH_PLACE_MAP, placeInfo, hhmmOf,
     SAL_NAMES, GUIIN_NAMES, classifyShinsal
   });
 })(typeof window !== 'undefined' ? window : globalThis);

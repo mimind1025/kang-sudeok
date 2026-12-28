@@ -328,15 +328,16 @@
   function personLabel(p) { return p.name ? p.name : (p.relation === '나' ? '나' : p.relation); }
   function fmtBirth(p) {
     const calTxt = p.cal === 'solar' ? '양력' : p.cal === 'leap' ? '음력(윤달)' : '음력';
-    const t = p.time >= 0 ? SD.HOUR_LABELS[p.time].split(' ')[0] : '시 모름';
-    return `${calTxt} ${p.y}.${String(p.m).padStart(2, '0')}.${String(p.d).padStart(2, '0')} · ${t} · ${p.gender === 'F' ? '여자' : '남자'}`;
+    const t = p.clock ? p.clock + '(' + (p.time >= 0 ? SD.HOUR_LABELS[p.time].split(' ')[0] : '시') + ')' : (p.time >= 0 ? SD.HOUR_LABELS[p.time].split(' ')[0] : '시 모름');
+    const plc = p.clock && p.birthPlace && p.birthPlace !== 'none' ? ' · ' + (SD.placeInfo ? SD.placeInfo(p.birthPlace).short : '') + ' 기준' : '';
+    return `${calTxt} ${p.y}.${String(p.m).padStart(2, '0')}.${String(p.d).padStart(2, '0')} · ${t}${plc} · ${p.gender === 'F' ? '여자' : '남자'}`;
   }
   function activePerson() { return state.people.find(p => p.id === state.activeId) || state.people[0] || null; }
   function getChartById(id) {
     const p = state.people.find(x => x.id === id); if (!p) return null;
-    const key = JSON.stringify([p.id, p.gender, p.cal, p.y, p.m, p.d, p.time, p.name, p.relation]);
+    const key = JSON.stringify([p.id, p.gender, p.cal, p.y, p.m, p.d, p.time, p.clock || '', p.birthPlace || '', p.name, p.relation]);
     if (state.chartCache[key]) return state.chartCache[key];
-    const ch = SD.analyze({ id: p.id, name: p.name || '', label: personLabel(p), relation: p.relation, gender: p.gender, cal: p.cal, y: p.y, m: p.m, d: p.d, time: p.time });
+    const ch = SD.analyze({ id: p.id, name: p.name || '', label: personLabel(p), relation: p.relation, gender: p.gender, cal: p.cal, y: p.y, m: p.m, d: p.d, time: p.time, clock: p.clock || '', birthPlace: p.birthPlace || 'kr' });
     state.chartCache[key] = ch;
     return ch;
   }
@@ -550,9 +551,8 @@
 
   // ---------- 부트 ----------
   function populateTimeSelect() {
-    const opts = ['<option value="-1">모름</option>'];
-    SD.HOUR_LABELS.forEach((l, i) => opts.push(`<option value="${i}">${l}</option>`));
-    const sel = $('#ob-time'); if (sel) sel.innerHTML = opts.join('');
+    const wrap = $('#ob-time-wrap');
+    if (wrap) wrap.innerHTML = timeFieldHTML('ob', '', 'kr', '태어난 시');
   }
   function boot() {
     populateTimeSelect();
@@ -615,8 +615,8 @@
     const v = readDateFields('ob', state.ob.cal);
     if (!v.ok) { toast(v.msg); return; }
     const name = ($('#ob-name').value || '').trim().slice(0, 12);
-    const time = Number($('#ob-time').value);
-    const p = { id: uid('p'), name, relation: '나', gender: state.ob.gender, cal: state.ob.cal, y: v.dt.y, m: v.dt.m, d: v.dt.d, time, createdAt: Date.now() };
+    const tm = readTimeFields('ob');
+    const p = { id: uid('p'), name, relation: '나', gender: state.ob.gender, cal: state.ob.cal, y: v.dt.y, m: v.dt.m, d: v.dt.d, time: tm.time, clock: tm.clock, birthPlace: tm.birthPlace, createdAt: Date.now() };
     state.people = [p];
     state.activeId = p.id;
     state.onboarded = true;
@@ -1041,7 +1041,7 @@
             </div></div>
         </div>
         <div class="field"><div class="field-label">생년월일 <small>연도는 숫자로, 월·일은 눌러서</small></div>${dateFieldHTML('mf', dp.y, dp.m, dp.d, m.newCal || 'solar')}</div>
-        <div class="field"><div class="field-label">태어난 시</div><select class="inp" id="mf-time">${timeOptions(m.newTime === undefined ? -1 : m.newTime)}</select></div>`;
+        ${timeFieldHTML('mf', m.newClock || '', m.newPlace || 'kr', '상대 태어난 시')}`;
     }
     html += `<div class="field">
         <div class="field-label">어떤 사이인가</div>
@@ -1055,8 +1055,51 @@
     html += detailFoot('match');
     return html;
   }
-  function timeOptions(sel) {
-    return ['<option value="-1">모름</option>'].concat(SD.HOUR_LABELS.map((l, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${l}</option>`)).join('');
+  // ---------- 태어난 시(시·분) + 출생지(진태양시 보정) ----------
+  function hourOptions(sel) {
+    let h = `<option value="-1"${sel === -1 ? ' selected' : ''}>시 모름</option>`;
+    for (let i = 0; i < 24; i++) h += `<option value="${i}"${Number(sel) === i ? ' selected' : ''}>${i}시</option>`;
+    return h;
+  }
+  function minuteOptions(sel) {
+    let h = '';
+    for (let i = 0; i < 60; i += 5) { const v = pad2(i); h += `<option value="${v}"${String(sel || '00') === v ? ' selected' : ''}>${v}분</option>`; }
+    return h;
+  }
+  function placeOptions(sel) {
+    const list = SD.BIRTH_PLACES || [];
+    return list.map(b => `<option value="${b.key}"${(sel || 'kr') === b.key ? ' selected' : ''}>${esc(b.label)} (${b.offset === 0 ? '보정 없음' : b.offset + '분'})</option>`).join('');
+  }
+  function timeFieldHTML(prefix, clock, place, label) {
+    let hSel = -1, mSel = '00';
+    if (clock && /^\d{1,2}:\d{2}$/.test(clock)) { const q = clock.split(':'); hSel = +q[0]; mSel = q[1]; }
+    const off = hSel === -1;
+    return `<div class="field time-field">
+      <div class="field-label">${label || '태어난 시'} <small>모르면 그대로 둬도 된다 · 시·분까지 알면 시주가 더 정확해진다</small></div>
+      <div class="time-row">
+        <select class="inp time-hour" id="${prefix}-time" aria-label="태어난 시(몇 시)">${hourOptions(hSel)}</select>
+        <select class="inp time-min" id="${prefix}-min" aria-label="태어난 시(몇 분)">${minuteOptions(mSel)}</select>
+      </div>
+      <div class="place-box${off ? ' hidden' : ''}" id="${prefix}-place-box">
+        <div class="field-label">출생지 <small>진태양시 보정</small></div>
+        <select class="inp place-sel" id="${prefix}-place" aria-label="출생지">${placeOptions(place)}</select>
+        <p class="place-hint">출생지 기준으로 실제 태양시(진태양시)를 보정해 시주 정확도를 높여요.</p>
+      </div>
+    </div>`;
+  }
+  function readTimeFields(prefix) {
+    const hEl = $('#' + prefix + '-time'), mEl = $('#' + prefix + '-min'), pEl = $('#' + prefix + '-place');
+    const hv = hEl ? Number(hEl.value) : -1;
+    if (!(hv >= 0 && hv <= 23)) return { time: -1, clock: '', birthPlace: pEl ? pEl.value : 'kr' };
+    const mm = mEl ? String(mEl.value || '00') : '00';
+    const clock = pad2(hv) + ':' + mm;
+    const branch = Math.floor(((((hv * 60) + (+mm)) + 60) % 1440) / 120);
+    return { time: branch, clock: clock, birthPlace: pEl ? pEl.value : 'kr' };
+  }
+  function togglePlaceBox(prefix) {
+    const hEl = $('#' + prefix + '-time'), box = $('#' + prefix + '-place-box');
+    if (!hEl || !box) return;
+    box.classList.toggle('hidden', String(hEl.value) === '-1');
   }
 
   // ============================================================
@@ -1737,7 +1780,7 @@
           </div></div>
       </div>
       <div class="field"><div class="field-label">생년월일 <small>연도는 숫자로, 월·일은 눌러서</small></div>${dateFieldHTML('ap', '', '', '', f.cal)}</div>
-      <div class="field"><div class="field-label">태어난 시</div><select class="inp" id="ap-time">${timeOptions(-1)}</select></div>
+      ${timeFieldHTML('ap', '', 'kr', '태어난 시')}
       <button type="button" class="btn-primary" data-action="add-person-submit">장부에 적기</button>
       <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>`;
   }
@@ -1851,6 +1894,7 @@
       if (t.value === '__custom' && c) c.focus();
       return;
     }
+    if (t.id && /-time$/.test(t.id)) { togglePlaceBox(t.id.replace(/-time$/, '')); return; }
     if (t.classList.contains('date-month') || t.classList.contains('date-year')) {
       const prefix = t.id.replace(/-(month|year)$/, '');
       refreshDaySelect(prefix, calOfPrefix(prefix));
@@ -2035,7 +2079,8 @@
     if (a === 'add-person-submit') {
       const v = readDateFields('ap', state.form.cal);
       if (!v.ok) { toast(v.msg); return; }
-      const p = { id: uid('p'), name: ($('#ap-name').value || '').trim().slice(0, 12), relation: state.form.relation, gender: state.form.gender, cal: state.form.cal, y: v.dt.y, m: v.dt.m, d: v.dt.d, time: Number($('#ap-time').value), createdAt: Date.now() };
+      const tm = readTimeFields('ap');
+      const p = { id: uid('p'), name: ($('#ap-name').value || '').trim().slice(0, 12), relation: state.form.relation, gender: state.form.gender, cal: state.form.cal, y: v.dt.y, m: v.dt.m, d: v.dt.d, time: tm.time, clock: tm.clock, birthPlace: tm.birthPlace, createdAt: Date.now() };
       state.people.push(p); saveIndex(); store.setJSON('ksd.person.' + p.id, p);
       closeSheet(); render(); toast(personLabel(p) + ' — 장부에 적었소.');
       return;
@@ -2064,7 +2109,10 @@
       m.newY = raw.y; m.newM = raw.m; m.newD = raw.d;
       m.newDate = (raw.y && raw.m && raw.d) ? `${raw.y}-${pad2(raw.m)}-${pad2(raw.d)}` : '';
     }
-    if ($('#mf-time')) m.newTime = Number($('#mf-time').value);
+    if ($('#mf-time')) {
+      const tm = readTimeFields('mf');
+      m.newTime = tm.time; m.newClock = tm.clock; m.newPlace = tm.birthPlace;
+    }
     if (!m.newGender) m.newGender = 'F';
     if (!m.newCal) m.newCal = 'solar';
   }
@@ -2077,7 +2125,8 @@
       const v = readDateFields('mf', cal);
       if (!v.ok) { toast(v.msg); return; }
       m.newDate = v.str;
-      const person = { id: 'guest', name: (m.newName || '').trim().slice(0, 12), label: (m.newName || '').trim() || '상대', relation: '지인', gender: m.newGender || 'F', cal, y: v.dt.y, m: v.dt.m, d: v.dt.d, time: Number(isNaN(m.newTime) ? -1 : m.newTime) };
+      const tm2 = readTimeFields('mf');
+      const person = { id: 'guest', name: (m.newName || '').trim().slice(0, 12), label: (m.newName || '').trim() || '상대', relation: '지인', gender: m.newGender || 'F', cal, y: v.dt.y, m: v.dt.m, d: v.dt.d, time: tm2.time, clock: tm2.clock, birthPlace: tm2.birthPlace };
       chartB = SD.analyze(person);
     } else {
       chartB = getChartById(m.pick);
