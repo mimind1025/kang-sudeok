@@ -1,0 +1,26 @@
+{
+  "name": "청양 수덕할매",
+  "short_name": "수덕할매",
+  "description": "칠갑산 자락에서 읽어온 쉰일곱 해의 팔자",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#3D2B22",
+  "background_color": "#F6F1E7",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

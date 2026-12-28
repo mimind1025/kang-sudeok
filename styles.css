@@ -1054,3 +1054,44 @@ body.board-dark .sheet-backdrop{background:rgba(5,3,2,.72);}
 .site-footer-dark .sf-dot{color:rgba(237,227,208,.35);}
 .site-footer-dark .sf-biz{color:rgba(237,227,208,.42);}
 .site-footer-dark .sf-copy{color:rgba(237,227,208,.32);}
+
+/* ===================== 바탕화면에 앱으로 깔기 (PWA) ===================== */
+.install-entry{margin:16px 0 2px;}
+.install-btn{
+  display:flex;align-items:center;gap:11px;width:100%;min-height:58px;padding:10px 13px;text-align:left;
+  border-radius:14px;border:1px solid rgba(107,45,54,.4);color:var(--walnut);
+  background:linear-gradient(180deg,rgba(255,252,246,.94),rgba(243,233,214,.94));
+  box-shadow:0 4px 14px rgba(48,30,16,.09),inset 0 1px 0 rgba(255,255,255,.7);
+}
+.install-btn:active{transform:translateY(1px);}
+.install-emoji{flex:0 0 auto;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--walnut);color:#F7F0E1;font-size:18px;box-shadow:inset 0 0 0 1.5px rgba(247,240,225,.28);}
+.install-label{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.install-label b{font-family:var(--serif);font-size:15px;letter-spacing:.02em;line-height:1.3;}
+.install-label small{font-size:11px;color:var(--muted);line-height:1.45;}
+.install-go{flex:0 0 auto;font-family:var(--serif);font-size:16px;color:var(--burgundy);}
+.install-sub-ready{display:none;}
+.install-ready .install-sub-default{display:none;}
+.install-ready .install-sub-ready{display:inline;color:var(--olive-2);font-weight:600;}
+
+.install-card{padding:13px 14px;}
+.install-card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.install-card-ico{flex:0 0 auto;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--walnut);color:#F7F0E1;font-size:17px;}
+.install-card-title{font-family:var(--serif);font-size:15.5px;color:var(--walnut);line-height:1.3;}
+.install-card-sub{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:2px;}
+.install-card .btn-ghost{min-height:46px;font-family:var(--serif);font-size:14.5px;}
+
+.sf-install-link{display:inline-block;margin-top:6px;padding:5px 8px;border:none;background:none;font-size:11.5px;color:var(--walnut-2);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--line-2);}
+.site-footer-dark .sf-install-link{color:rgba(237,227,208,.62);text-decoration-color:rgba(237,227,208,.25);}
+
+/* 설치 안내 시트 */
+.install-sheet .ig-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;background:linear-gradient(180deg,rgba(252,248,240,.95),rgba(245,237,223,.95));}
+.install-sheet .ig-os{display:flex;align-items:center;gap:7px;font-family:var(--serif);font-size:15px;color:var(--walnut);margin-bottom:4px;}
+.install-sheet .ig-ico{font-size:16px;}
+.install-sheet .ig-item p{font-size:13px;line-height:1.65;color:var(--ink-2);margin:0;}
+.install-sheet .ig-item b{color:var(--burgundy);font-weight:600;}
+.install-sheet .ig-kakao{border-color:rgba(154,118,66,.45);background:linear-gradient(180deg,#FBF1DB,#F1E1C2);}
+.install-url-row{display:flex;gap:7px;align-items:center;margin-top:12px;}
+.install-url{flex:1;min-width:0;font-size:12px;padding:9px 10px;border-radius:9px;border:1px dashed var(--line-2);background:rgba(255,252,246,.75);color:var(--walnut-2);word-break:break-all;line-height:1.45;-webkit-user-select:all;user-select:all;}
+
+/* 이미 바탕화면에 깔려 있으면(standalone) 설치 입구를 숨긴다 */
+.is-standalone .install-entry,.is-standalone .install-card,.is-standalone .sf-install-link{display:none !important;}

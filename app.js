@@ -119,6 +119,7 @@
         <span>이메일: ${esc(BIZ.mail)}</span><span>연락처: ${esc(BIZ.phone)}</span>
       </div>
       <div class="sf-copy">청양 수덕할매 · 칠갑산 자락에서 읽어온 쉰일곱 해의 팔자</div>
+      <button type="button" class="sf-install-link" data-action="install-app">📲 바탕화면에 앱으로 깔기</button>
     </footer>`;
   }
   function legalSheetHTML(docKey) {
@@ -266,6 +267,63 @@
     t.textContent = msg; t.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
   }
+
+  // ---------- 바탕화면에 앱으로 깔기 (PWA) ----------
+  const APP_URL = 'https://mimind1025.github.io/kang-sudeok/';
+  let installPrompt = null;
+  function isStandalone() {
+    try {
+      return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true);
+    } catch (e) { return false; }
+  }
+  function syncStandaloneClass() {
+    try { document.documentElement.classList.toggle('is-standalone', isStandalone()); } catch (e) {}
+  }
+  function updateInstallUI() {
+    try { document.documentElement.classList.toggle('install-ready', !!installPrompt); } catch (e) {}
+  }
+  function registerServiceWorker() {
+    try {
+      if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function copyAppUrl() {
+    const done = function () { toast('주소를 복사했소. 크롬·사파리 주소창에 붙여 넣어 보소.'); };
+    const fallback = function () { toast('주소: ' + APP_URL + ' — 길게 눌러 복사하소.'); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(APP_URL).then(done).catch(function () { legacyCopyAppUrl(done, fallback); });
+        return;
+      }
+    } catch (e) {}
+    legacyCopyAppUrl(done, fallback);
+  }
+  function legacyCopyAppUrl(done, fail) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = APP_URL; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, APP_URL.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) done(); else fail();
+    } catch (e) { fail(); }
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installPrompt = e;
+    updateInstallUI();
+  });
+  window.addEventListener('appinstalled', function () {
+    installPrompt = null;
+    try { document.documentElement.classList.add('is-standalone'); } catch (e) {}
+    updateInstallUI();
+    toast('바탕화면에 수덕할매를 깔았소!');
+  });
   function uid(prefix) { return prefix + '_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
   function personLabel(p) { return p.name ? p.name : (p.relation === '나' ? '나' : p.relation); }
   function fmtBirth(p) {
@@ -500,6 +558,9 @@
     populateTimeSelect();
     populateObDateSelects();
     loadAll();
+    syncStandaloneClass();
+    registerServiceWorker();
+    updateInstallUI();
     const sf = $('#splash-footer');
     if (sf) sf.innerHTML = footerHTML(false);
     if (SD.api && SD.api.refresh) {
@@ -1420,6 +1481,20 @@
       </div>
     </div>`;
 
+    // 바탕화면에 앱으로 깔기 (PWA · 이미 standalone 이면 빠진다)
+    if (!isStandalone()) {
+      html += `<div class="card install-card">
+        <div class="install-card-top">
+          <span class="install-card-ico" aria-hidden="true">📲</span>
+          <div>
+            <div class="install-card-title">바탕화면에 앱으로 깔기</div>
+            <div class="install-card-sub">주소창 없이 앱처럼 바로 열린다 · 전화기 바탕화면에 수덕할매 아이콘을 놓는다</div>
+          </div>
+        </div>
+        <button type="button" class="btn-ghost btn-wood" data-action="install-app">📲 바탕화면에 앱으로 깔기</button>
+      </div>`;
+    }
+
     // 할매 이야기
     html += storyBannerHTML(true);
 
@@ -1544,6 +1619,7 @@
     else if (sh.type === 'switch') { html += switchHTML(); }
     else if (sh.type === 'summary') { html += `<div class="sheet-title">풀이 요약</div><div class="sheet-sub">길게 눌러 복사하소</div><div class="prod" style="user-select:all;-webkit-user-select:all;word-break:break-all;font-size:13.5px;line-height:1.7">${esc(sh.text)}</div><button type="button" class="sheet-x" data-action="sheet-close">닫기</button>`; }
     else if (sh.type === 'legal') { html += legalSheetHTML(sh.doc); }
+    else if (sh.type === 'install') { html += installSheetHTML(); }
     box.innerHTML = html;
   }
 
@@ -1610,6 +1686,30 @@
       <button type="button" class="test-btn" data-action="invite-success-test">[테스트] 친구 1명이 내 초대 코드를 입력했어요 — 질문권 +30회 무료</button>
       <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>
       <p class="pay-note">프로토타입 테스트용 버튼이다. 정식 출시 때는 친구가 코드를 넣으면 양쪽에 자동으로 질문권이 들어간다.</p>`;
+  }
+  function installSheetHTML() {
+    return `<div class="install-sheet">
+      <div class="sheet-title">바탕화면에 수덕할매 깔기</div>
+      <div class="sheet-sub">한 번 깔아 두면 전화기 바탕화면에서 앱처럼 바로 열린다.</div>
+      <div class="ig-item">
+        <div class="ig-os"><span class="ig-ico" aria-hidden="true">📱</span> 갤럭시 (크롬)</div>
+        <p>오른쪽 위 점 세 개 <b>⋮</b> → <b>홈 화면에 추가</b> (또는 <b>앱 설치</b>)를 누르면 끝이여.</p>
+      </div>
+      <div class="ig-item">
+        <div class="ig-os"><span class="ig-ico" aria-hidden="true">🍎</span> 아이폰 (사파리)</div>
+        <p>아래쪽 <b>공유(□↑)</b> 버튼 → <b>홈 화면에 추가</b> → <b>추가</b>를 누르면 끝이여.</p>
+      </div>
+      <div class="ig-item ig-kakao">
+        <div class="ig-os"><span class="ig-ico" aria-hidden="true">💬</span> 카카오톡에서 열었을 때</div>
+        <p>오른쪽 아래 점 세 개 <b>⋮</b> → <b>다른 브라우저로 열기</b>를 먼저 누른 뒤, 위 순서대로 추가하면 된다.</p>
+      </div>
+      <div class="install-url-row">
+        <div class="install-url" id="install-url">${esc(APP_URL)}</div>
+        <button type="button" class="btn-sm solid" data-action="copy-url">주소 복사</button>
+      </div>
+      <p class="pay-note">주소 복사 → 크롬·사파리 주소창에 붙여 넣어 열어도 같은 앱이 뜬다.</p>
+      <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>
+    </div>`;
   }
   function addPersonHTML() {
     const f = state.form;
@@ -1695,6 +1795,31 @@
   }
   function copyText(txt) {
     toast('아래 글자를 길게 눌러 복사해 주시오: ' + txt);
+  }
+  function handleInstallClick() {
+    if (isStandalone()) { toast('이미 바탕화면에 수덕할매가 깔려 있소.'); return; }
+    if (installPrompt) {
+      const p = installPrompt;
+      installPrompt = null;
+      try {
+        p.prompt();
+        const choice = p.userChoice;
+        if (choice && typeof choice.then === 'function') {
+          choice.then(function (c) {
+            if (c && c.outcome === 'accepted') toast('바탕화면에 수덕할매를 깔았소!');
+            else toast('손이 안 가면 나중에라도 바탕화면에 깔아 보소.');
+            updateInstallUI();
+          }).catch(function () { updateInstallUI(); });
+        } else {
+          updateInstallUI();
+        }
+      } catch (e) {
+        updateInstallUI();
+        openSheet({ type: 'install' });
+      }
+      return;
+    }
+    openSheet({ type: 'install' });
   }
 
   // ============================================================
@@ -1823,6 +1948,8 @@
     }
 
     // ---- 페이월 ----
+    if (a === 'install-app') { handleInstallClick(); return; }
+    if (a === 'copy-url') { copyAppUrl(); return; }
     if (a === 'open-paywall') { openSheet({ type: 'paywall', item: el.dataset.item || 'life' }); return; }
     if (a === 'sheet-close') { closeSheet(); return; }
     if (a === 'purchase') { purchase(el.dataset.key); return; }
