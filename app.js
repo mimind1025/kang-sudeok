@@ -1,5 +1,5 @@
 /* ============================================================
-   청양 강수덕 — 앱 UI · 상태 관리 (app.js)
+   청양 수덕할매 — 앱 UI · 상태 관리 (app.js)
    단일 파일, 의존: data.js · engine.js · readings.js · chat.js
    ============================================================ */
 (function () {
@@ -58,6 +58,13 @@
   ];
   const PROD_BY_KEY = {}; PRODUCTS.forEach(p => PROD_BY_KEY[p.key] = p);
 
+  // ---------- 미드리움뷰티 지인 할인 코드 (10개 · 이 기기에서 1회) ----------
+  const MIDRIUM_CODES = ['MD-A7K2', 'MD-P4M9', 'MD-R8W3', 'MD-T2N6', 'MD-H5Q4', 'MD-B9C7', 'MD-Y3X8', 'MD-F6J5', 'MD-L4V2', 'MD-Z8D9'];
+  const COUPON_STORAGE_KEY = 'ksd_used_coupons';
+  const COUPON_DISCOUNT = 3000;
+  const LIFE_PRICE = 9900;
+  const INVITE_REWARD_TICKETS = 30;
+
   const REL2MATCH = { '가족': 'family', '연인': 'love', '지인': 'friend', '동료': 'partner' };
 
   // ---------- 상태 ----------
@@ -70,6 +77,7 @@
     activeReadingId: null,
     ent: {},
     tickets: 0,
+    coupon: null,
     invite: { code: '', count: 0, used: [] },
     readLetters: [],
     letterSettings: { daily: true, term: true, birth: true, warn: true },
@@ -141,6 +149,18 @@
   }
   function addTickets(n) { state.tickets += n; saveTickets(); }
 
+  // ---------- 미드리움뷰티 지인 할인 코드 ----------
+  function won(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
+  function normCoupon(v) { return String(v == null ? '' : v).trim().toUpperCase(); }
+  function usedCoupons() { const a = store.getJSON(COUPON_STORAGE_KEY, []); return Array.isArray(a) ? a : []; }
+  function isCouponUsed(code) { return usedCoupons().indexOf(normCoupon(code)) >= 0; }
+  function markCouponUsed(code) {
+    const c = normCoupon(code); const a = usedCoupons();
+    if (a.indexOf(c) < 0) { a.push(c); store.setJSON(COUPON_STORAGE_KEY, a); }
+  }
+  function couponActive() { return !!state.coupon && MIDRIUM_CODES.indexOf(state.coupon) >= 0 && !isCouponUsed(state.coupon); }
+  function lifePrice() { return couponActive() ? LIFE_PRICE - COUPON_DISCOUNT : LIFE_PRICE; }
+
   // ---------- 초대 ----------
   function ensureInvite() {
     if (!state.invite.code) {
@@ -158,8 +178,8 @@
     ensureInvite();
     state.invite.count = (state.invite.count || 0) + 1;
     saveInvite();
-    addTickets(1);
-    toast('친구 1명이 내 초대 코드를 입력했소 — 무료 독대 질문권 +1개! (프로토타입 테스트)');
+    addTickets(INVITE_REWARD_TICKETS);
+    toast('친구 1명이 내 초대 코드를 입력했소 — 독대 질문 30회 무료가 들어왔다! (프로토타입 테스트)');
     render(); if (state.sheet) renderSheet();
   }
   function applyInvite() {
@@ -171,8 +191,8 @@
     if (state.invite.used.includes(norm)) { toast('이미 넣은 코드다. 한 번만 받는다.'); return; }
     state.invite.used.push(norm);
     saveInvite();
-    addTickets(1);
-    toast('초대 코드를 받았소 — 무료 독대 질문권 +1개!');
+    addTickets(INVITE_REWARD_TICKETS);
+    toast('초대 코드를 받았소 — 독대 질문 30회 무료가 들어왔다!');
     render();
   }
 
@@ -380,7 +400,7 @@
     $('#topbar').innerHTML = `
       <img class="topbar-avatar" src="sudeok-avatar.jpg" alt="강수덕 할매">
       <div>
-        <div class="topbar-name">청양 강수덕</div>
+        <div class="topbar-name">청양 수덕할매</div>
         <div class="topbar-sub">칠갑산 자락에서 읽어온 쉰일곱 해의 팔자</div>
       </div>
       <button type="button" class="topbar-person" data-action="open-switch" aria-label="사주 장부 전환">
@@ -434,7 +454,7 @@
 
   function renderStory() {
     state.activeReadingId = 'story';
-    let html = detailSticky({ title: '청양 강수덕은 누구인가', sub: '칠갑산 자락에서 읽어온 쉰일곱 해의 팔자', backLabel: '목록', backAction: 'story-back', seal: '德' });
+    let html = detailSticky({ title: '청양 수덕할매는 누구인가', sub: '칠갑산 자락에서 읽어온 쉰일곱 해의 팔자', backLabel: '목록', backAction: 'story-back', seal: '德' });
     html += R.storyHTML();
     html += detailFoot('today');
     return html;
@@ -444,7 +464,7 @@
       <img class="story-banner-img" src="sudeok-avatar.jpg" alt="강수덕 할매">
       <span class="story-banner-main">
         <span class="story-banner-kicker">칠갑산 자락 · 1942년생 · 명리 쉰일곱 해</span>
-        <span class="story-banner-title">청양 강수덕은 누구인가</span>
+        <span class="story-banner-title">청양 수덕할매는 누구인가</span>
         <span class="story-banner-sub">${compact ? '1942년 소녀 시절부터 쉰일곱 해 장부까지 — 할매 이야기' : '시외버스를 갈아타고 찾아오던 산골 할매의 이야기 — 눌러서 펼쳐 보기'}</span>
       </span>
       <span class="story-banner-arrow">→</span>
@@ -542,10 +562,11 @@
     </div>`;
 
     // ⑤ 잠금 3줄 미리보기(블러) + 단일 CTA
+    const fsCtaLabel = couponActive() ? fs.cta.label.replace('9,900원', won(lifePrice())) : fs.cta.label;
     html += `<div class="fs-lock">
       <div class="fs-lock-blur" aria-hidden="true">${fs.lockItems.map(it => `<p>${esc(it.sub)}</p>`).join('')}</div>
       <ul class="fs-lock-list">${fs.lockItems.map(it => `<li class="fs-lock-item"><span class="fs-lock-ico">🔒</span><span class="fs-lock-main"><span class="fs-lock-h">${esc(it.h)}</span></span></li>`).join('')}</ul>
-      <button type="button" class="btn-more fs-cta-btn" data-action="open-paywall" data-item="life">${esc(fs.cta.label)}</button>
+      <button type="button" class="btn-more fs-cta-btn" data-action="open-paywall" data-item="life">${esc(fsCtaLabel)}</button>
       <p class="fs-cta-sub">${esc(fs.cta.sub)}</p>
     </div>`;
 
@@ -642,7 +663,7 @@
         <div class="lock-seal">封</div>
         <div class="lock-title">여기서부터는 할매의 장부 뒷장</div>
         <ul class="lock-list">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        <button type="button" class="btn-more" data-action="open-paywall" data-item="life">한 번에 다 열기 · 9,900원</button>
+        <button type="button" class="btn-more" data-action="open-paywall" data-item="life">한 번에 다 열기 · ${couponActive() ? won(lifePrice()) : '9,900원'}</button>
         <div class="lock-price">단품 없이 딱 한 번 결제로 전부 열립니다</div>
         <div class="lock-sub">평생 팔자 · 재물 · 인연 · 사업 · 궁합 · 대운 · 올해의 복 · 독대 5회 무료</div>
       </div>
@@ -888,7 +909,7 @@
           <div class="pl-now-row warn"><div class="pl-now-cap">이승에서 조심할 점</div><p>${r.warn}</p></div>
         </div>
         <div class="pl-basis"><b>할매가 본 근거</b>${r.basis.map(x => `<span>${x}</span>`).join('')}</div>
-        <div class="pl-foot">청양 강수덕 · 칠갑산 자락 · 쉰일곱 해 장부${r.friendScore != null ? ` · 이승 인연 ${r.friendScore}점` : ''}</div>
+        <div class="pl-foot">청양 수덕할매 · 칠갑산 자락 · 쉰일곱 해 장부${r.friendScore != null ? ` · 이승 인연 ${r.friendScore}점` : ''}</div>
       </div>
     </article>
     <div class="pl-actions">
@@ -1028,13 +1049,13 @@
     if (!state.chatMsgs.length || state.chatMsgsKey !== state.activeId) { state.chatMsgsKey = state.activeId; state.chatMsgs = []; loadChat(); }
     const tickets = state.tickets;
     let html = '';
-    // 질문권 바 (결제 후에도 무제한 X — 5회 무료 + 초대 +1)
+    // 질문권 바 (기본 5회 · 결제 시 +5회 · 친구 초대 시 30회 무료 · 질문마다 1회 차감)
     if (isLife()) {
       html += `<div class="ticket-bar">✦ 평생 장부 열림 · 독대 질문권 <b>${tickets}개</b> 남음
-        <span class="tb-right"><button type="button" data-action="open-invite">친구 초대 +1</button><button type="button" data-action="open-paywall" data-item="life">장부 안내</button></span></div>`;
+        <span class="tb-right"><button type="button" data-action="open-invite">친구 초대 +30회 무료</button><button type="button" data-action="open-paywall" data-item="life">장부 안내</button></span></div>`;
     } else {
       html += `<div class="ticket-bar">무료 독대 질문권 <b>${tickets}개</b> 남음
-        <span class="tb-right"><button type="button" data-action="open-invite">친구 초대 +1</button><button type="button" data-action="open-paywall" data-item="life">장부 열기</button></span></div>`;
+        <span class="tb-right"><button type="button" data-action="open-invite">친구 초대 +30회 무료</button><button type="button" data-action="open-paywall" data-item="life">장부 열기</button></span></div>`;
     }
     // 대화
     html += `<div class="chat" id="chat-list">`;
@@ -1059,10 +1080,10 @@
       html += `<div class="exhausted">
         <p>무료 독대 질문권을 다 썼구먼. 그래도 할매는 여기 앉아 있다 — 친구를 부르거나 질문권을 챙기든가.</p>
         <div class="ex-btns">
-          <button type="button" class="ex-invite" data-action="open-invite">친구 초대하고 무료 질문 1개 받기</button>
-          <button type="button" class="ex-pay" data-action="open-paywall" data-item="q3">질문권·장부 결제 보기</button>
+          <button type="button" class="ex-invite" data-action="open-invite">친구 초대하고 독대 질문 30회 무료로 받기</button>
+          <button type="button" class="ex-pay" data-action="open-paywall" data-item="life">질문권·장부 결제 보기</button>
         </div>
-        <button type="button" class="ex-test" data-action="invite-success-test">[테스트] 친구가 내 초대 코드를 입력했어요 — 질문권 +1</button>
+        <button type="button" class="ex-test" data-action="invite-success-test">[테스트] 친구가 내 초대 코드를 입력했어요 — 질문권 +30회 무료</button>
       </div>`;
     }
     return html;
@@ -1075,7 +1096,7 @@
     if (!q) { toast('뭘 물어보려고 그러는 겨? 한 마디 적어 봐라.'); return; }
     if (state.chatPending) return;
     if (state.tickets <= 0) {
-      toast('독대 질문권을 다 썼소. 친구를 초대하면 +1개 받을 수 있소.');
+      toast('독대 질문권을 다 썼소. 친구를 초대하면 30회 무료로 받을 수 있소.');
       render(); return;
     }
     state.tickets -= 1; saveTickets();
@@ -1160,7 +1181,7 @@
     const code = ensureInvite();
     html += `<div class="sec-title">친구 초대하기</div>
       <div class="card">
-        <p style="font-size:13.5px">친구가 내 초대 코드를 넣으면 — <b>나도, 친구도 무료 독대 질문권 +1개</b>씩 받는다.</p>
+        <p style="font-size:13.5px">친구가 내 초대 코드를 넣으면 — <b>나도, 친구도 독대 질문 30회 무료</b>씩 받는다.</p>
         <div class="invite-code">${esc(code)}</div>
         <div class="invite-row">
           <button type="button" class="btn-sm solid" data-action="copy-code">초대 코드 복사</button>
@@ -1172,7 +1193,7 @@
           <button type="button" class="btn-sm solid" data-action="apply-invite">등록</button>
         </div>
         <div style="font-size:12.5px;color:var(--muted);margin-top:8px">지금까지 초대 성공 <b>${state.invite.count || 0}명</b> · 내 무료 독대 질문권 <b>${state.tickets}개</b></div>
-        <button type="button" class="test-btn" data-action="invite-success-test">[테스트] 친구 1명이 내 코드를 입력했어요 — 질문권 +1</button>
+        <button type="button" class="test-btn" data-action="invite-success-test">[테스트] 친구 1명이 내 코드를 입력했어요 — 질문권 +30회 무료</button>
       </div>`;
 
     // 프리미엄 보고서
@@ -1180,7 +1201,7 @@
       <div class="premium-card">
         <div class="pc-top">
           <span class="seal">封</span>
-          <div><div class="pc-title">청양 강수덕 평생 장부 풀이</div><div class="pc-price">한 번에 다 열기 · 9,900원</div></div>
+          <div><div class="pc-title">청양 수덕할매 평생 장부 풀이</div><div class="pc-price">한 번에 다 열기 · ${couponActive() ? won(lifePrice()) : '9,900원'}</div></div>
         </div>
         <p style="font-size:13px;color:var(--ink-2);line-height:1.65">할매가 오십칠 해 장부에 적어 온 것 — 네 타고난 기운(귀인·살), 평생 팔자, 재물·인연·사업·궁합·대운·올해의 복을 끝까지 펼쳐 본다.</p>
         <ul class="lock-list">${LOCK_ITEMS.life.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -1199,7 +1220,7 @@
 
     // 고지
     html += `<p class="notice" style="margin-top:18px"><span class="notice-title">안내 — </span>${NOTICE}</p>
-      <p class="muted" style="font-size:11px;text-align:center;margin-top:10px">청양 강수덕 · 1단계 프로토타입 v0.1 · 칠갑산 자락에서</p>`;
+      <p class="muted" style="font-size:11px;text-align:center;margin-top:10px">청양 수덕할매 · 1단계 프로토타입 v0.1 · 칠갑산 자락에서</p>`;
     return html;
   }
 
@@ -1234,16 +1255,42 @@
     opts = opts || {};
     const owned = p.key === 'adfree' ? state.ent.adfree : isUnlocked(p.key);
     return `<div class="prod ${opts.hero ? 'hero' : ''}">
-      <div class="prod-head"><span class="prod-name">${esc(p.name)}</span><span class="prod-price">${esc(p.price)}</span></div>
+      <div class="prod-head"><span class="prod-name">${esc(p.name)}</span><span class="prod-price">${opts.priceHTML || esc(p.price)}</span></div>
       <div class="prod-desc">${esc(p.desc)}</div>
-      <button type="button" class="btn-ghost ${opts.hero ? 'solid' : ''}" data-action="purchase" data-key="${p.key}">${opts.btn || (owned ? '이미 열려 있소' : '[테스트] 열어 보기')}</button>
+      <button type="button" class="btn-ghost ${opts.hero ? 'solid' : ''}" data-action="purchase" data-key="${p.key}">${opts.btn || (owned ? '이미 열려 있소' : '[테스트] 열어 보기')}</button>${opts.foot || ''}
     </div>`;
   }
   function paywallHTML() {
     const hero = PROD_BY_KEY.life;
-    let h = `<div class="sheet-title">한 번에 다 열기 · 9,900원</div>
-      <div class="sheet-sub">복잡한 단품 없이 딱 한 번, 9,900원으로 장부 전부와 독대 질문 5회 무료까지 열립니다 <span class="proto-tag">프로토타입 테스트용</span></div>`;
-    h += prodCard(hero, { hero: true, btn: state.ent.life ? '평생 장부 — 이미 열려 있소' : '[테스트] 한 번에 다 열기 · 9,900원' });
+    const owned = !!state.ent.life;
+    const applied = couponActive();
+    const price = lifePrice();
+    const priceTxt = won(price);
+    const oldPrice = `<s class="pay-was">${won(LIFE_PRICE)}</s>`;
+
+    let h = `<div class="sheet-title">한 번에 다 열기 · ${applied ? oldPrice + ' ' : ''}<span class="pay-now${applied ? ' on' : ''}">${priceTxt}</span></div>
+      <div class="sheet-sub">복잡한 단품 없이 딱 한 번, ${priceTxt}으로 장부 전부와 독대 질문 5회 무료까지 열립니다 <span class="proto-tag">프로토타입 테스트용</span></div>`;
+
+    // 할인 / 쿠폰 코드 (미드리움뷰티 지인 할인 · 이 기기 1회)
+    h += `<div class="coupon-box${applied ? ' applied' : ''}">
+      <div class="coupon-label">할인 / 쿠폰 코드 입력</div>`;
+    if (applied) {
+      h += `<div class="coupon-applied" role="status">미드리움뷰티 지인 할인 적용됨 · -${won(COUPON_DISCOUNT)} <span class="coupon-code">${esc(state.coupon)}</span></div>`;
+    } else {
+      h += `<div class="coupon-row">
+        <input id="coupon-input" class="inp" type="text" maxlength="20" placeholder="예: MD-A7K2" autocomplete="off" autocapitalize="characters" aria-label="할인 쿠폰 코드">
+        <button type="button" class="btn-sm solid" data-action="apply-coupon">적용</button>
+      </div>
+      <div id="coupon-msg" class="coupon-msg" role="status" aria-live="polite"></div>`;
+    }
+    h += `<div class="coupon-note">지인 할인 코드는 이 기기에서 1회만 사용할 수 있소.</div></div>`;
+
+    h += prodCard(hero, {
+      hero: true,
+      priceHTML: applied ? `${oldPrice} ${priceTxt}` : esc(hero.price),
+      btn: owned ? '평생 장부 — 이미 열려 있소' : applied ? `[테스트 결제] ${priceTxt}으로 장부 전체 열기` : '[테스트] 한 번에 다 열기 · 9,900원',
+      foot: owned ? '' : `<div class="test-pay-label">테스트 결제(실제 청구 없음)${applied ? ' · 할인 적용가 ' + priceTxt : ''}</div>`
+    });
     h += `<div class="sec-title">구매 코드 등록</div>
       <div class="code-row"><input id="code-input" type="text" maxlength="20" placeholder="예: 수덕평생 (테스트 코드)"><button type="button" class="btn-sm solid" data-action="redeem-code">등록</button></div>
       <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>
@@ -1253,18 +1300,18 @@
   function inviteSheetHTML() {
     const code = ensureInvite();
     return `<div class="sheet-title">친구 초대하기</div>
-      <div class="sheet-sub">친구가 이 코드를 넣으면 — 나도, 친구도 <b>무료 독대 질문권 +1개</b></div>
+      <div class="sheet-sub">친구가 이 코드를 넣으면 — 나도, 친구도 <b>독대 질문 30회 무료</b></div>
       <div class="invite-code">${esc(code)}</div>
       <div style="display:flex;gap:8px">
         <button type="button" class="btn-sm solid" style="flex:1" data-action="copy-code">초대 코드 복사</button>
         <button type="button" class="btn-sm green" style="flex:1" data-action="copy-invite-text">초대 문구 복사</button>
       </div>
-      <p class="muted" style="font-size:12px;margin-top:10px;text-align:center">“칠갑산 강수덕 할매한테 사주 봤어. 내 초대 코드 <b>${esc(code)}</b> 넣으면 너도 나도 무료 독대 질문 1개씩 받는다.”</p>
+      <p class="muted" style="font-size:12px;margin-top:10px;text-align:center">“칠갑산 강수덕 할매한테 사주 봤어. 내 초대 코드 <b>${esc(code)}</b> 넣으면 너도 나도 독대 질문 30회 무료로 받는다.”</p>
       <div class="card" style="margin-top:12px">
         <div style="display:flex;justify-content:space-between;font-size:13.5px"><span>지금까지 초대 성공</span><b>${state.invite.count || 0}명</b></div>
         <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-top:4px"><span>내 무료 독대 질문권</span><b>${state.tickets}개</b></div>
       </div>
-      <button type="button" class="test-btn" data-action="invite-success-test">[테스트] 친구 1명이 내 초대 코드를 입력했어요 — 질문권 +1</button>
+      <button type="button" class="test-btn" data-action="invite-success-test">[테스트] 친구 1명이 내 초대 코드를 입력했어요 — 질문권 +30회 무료</button>
       <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>
       <p class="pay-note">프로토타입 테스트용 버튼이다. 정식 출시 때는 친구가 코드를 넣으면 양쪽에 자동으로 질문권이 들어간다.</p>`;
   }
@@ -1315,12 +1362,17 @@
 
   // ---------- 구매 / 코드 ----------
   function purchase(key) {
+    const useCode = key === 'life' && !state.ent.life && couponActive() ? state.coupon : null;
+    const paid = lifePrice();
     unlockKey(key);
+    if (useCode) markCouponUsed(useCode);
+    if (key === 'life' && state.coupon) state.coupon = null;
     if (key === 'adfree') { toast('광고 제거 구독이 켜졌소 (프로토타입 · 실제 청구 없음)'); closeSheet(); render(); return; }
     if (key === 'q3') { toast('독대 질문권 3개가 들어왔소 (프로토타입 · 실제 청구 없음)'); closeSheet(); render(); if (state.sheet) renderSheet(); return; }
     if (key === 'q10') { toast('독대 질문권 10개가 들어왔소 (프로토타입 · 실제 청구 없음)'); closeSheet(); render(); return; }
     const name = (PROD_BY_KEY[key] || {}).name || '장부';
-    toast(`${name} — 잠금이 풀렸소. 이제 끝까지 볼 수 있다. (프로토타입 · 실제 청구 없음)`);
+    if (useCode) toast(`${name} — 할인 적용 ${won(paid)} · 테스트 결제(실제 청구 없음)로 잠금이 풀렸소. 이제 끝까지 볼 수 있다.`);
+    else toast(`${name} — 잠금이 풀렸소. 이제 끝까지 볼 수 있다. (프로토타입 · 실제 청구 없음)`);
     closeSheet();
     render();
   }
@@ -1330,9 +1382,20 @@
     if (!v) { toast('구매 코드를 적어 봐라.'); return; }
     if (v === '수덕평생' || v === 'SUDEOK' || v === 'SUDEOK-ALL' || v === '수덕' || v === 'TEST') {
       state.ent.life = true; saveEnt();
+      state.coupon = null;
       toast('평생 장부 코드가 확인됐소 — 장부 전체가 열렸다.');
       closeSheet(); render();
     } else { toast('그 코드는 할매 장부에 없구먼. 다시 확인해 보소.'); }
+  }
+  function applyCoupon() {
+    const inp = $('#coupon-input');
+    const msg = $('#coupon-msg');
+    const showMsg = t => { if (msg) { msg.textContent = t; msg.classList.add('show'); } if (inp) inp.setAttribute('aria-invalid', 'true'); };
+    const code = normCoupon(inp ? inp.value : '');
+    if (!code || MIDRIUM_CODES.indexOf(code) < 0) { showMsg('코드를 다시 확인해 주세요.'); return; }
+    if (isCouponUsed(code)) { showMsg('이미 사용된 할인 코드예요.'); return; }
+    state.coupon = code;
+    renderSheet();
   }
   function copyText(txt) {
     toast('아래 글자를 길게 눌러 복사해 주시오: ' + txt);
@@ -1367,6 +1430,7 @@
       if (e.key === 'Enter' && e.target && e.target.id === 'chat-input') { e.preventDefault(); chatSend(); }
       if (e.key === 'Enter' && e.target && e.target.id === 'dream-input') { e.preventDefault(); dreamGo(); }
       if (e.key === 'Enter' && e.target && e.target.id === 'invite-input') { e.preventDefault(); applyInvite(); }
+      if (e.key === 'Enter' && e.target && e.target.id === 'coupon-input') { e.preventDefault(); applyCoupon(); }
     });
   }
 
@@ -1453,6 +1517,7 @@
     if (a === 'sheet-close') { closeSheet(); return; }
     if (a === 'purchase') { purchase(el.dataset.key); return; }
     if (a === 'redeem-code') { redeemCode(); return; }
+    if (a === 'apply-coupon') { applyCoupon(); return; }
 
     // ---- 궁합 ----
     if (a === 'open-match-form') { closeSheet(); state.activeReadingId = 'match'; state.fu = { view: 'matchForm' }; state.scrollTop = true; render(); window.scrollTo(0, 0); return; }
@@ -1492,7 +1557,7 @@
     if (a === 'open-invite') { openSheet({ type: 'invite' }); return; }
     if (a === 'invite-success-test') { inviteSuccessTest(); return; }
     if (a === 'copy-code') { copyText(ensureInvite(), '초대 코드를 복사했소: ' + ensureInvite()); return; }
-    if (a === 'copy-invite-text') { const c = ensureInvite(); copyText(`칠갑산 강수덕 할매한테 사주 봤어. 내 초대 코드 ${c} 넣으면 너도 나도 무료 독대 질문 1개씩 받는다.`, '초대 문구를 복사했소.'); return; }
+    if (a === 'copy-invite-text') { const c = ensureInvite(); copyText(`칠갑산 강수덕 할매한테 사주 봤어. 내 초대 코드 ${c} 넣으면 너도 나도 독대 질문 30회 무료로 받는다.`, '초대 문구를 복사했소.'); return; }
     if (a === 'apply-invite') { applyInvite(); return; }
 
     // ---- 내 정보 ----
@@ -1528,7 +1593,7 @@
     if (a === 'reset-arm') { state.resetArm = true; renderView(); return; }
     if (a === 'reset-confirm') {
       try { Object.keys(localStorage).filter(k => k.indexOf('ksd.') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
-      state.onboarded = false; state.people = []; state.activeId = null; state.ent = {}; state.tickets = 0; state.invite = { code: '', count: 0, used: [] }; state.readLetters = []; state.chatMsgs = []; state.chartCache = {}; state.dream = { lastQuery: '', result: null, history: [] };
+      state.onboarded = false; state.people = []; state.activeId = null; state.ent = {}; state.tickets = 0; state.coupon = null; state.invite = { code: '', count: 0, used: [] }; state.readLetters = []; state.chatMsgs = []; state.chartCache = {}; state.dream = { lastQuery: '', result: null, history: [] };
       state.resetArm = false;
       state.ob = { gender: 'F', cal: 'solar' };
       const obY = $('#ob-year'), obN = $('#ob-name'), obT = $('#ob-time');

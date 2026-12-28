@@ -1,5 +1,5 @@
 /* ============================================================
-   청양 강수덕 — 풀이 글 생성 (readings.js)
+   청양 수덕할매 — 풀이 글 생성 (readings.js)
    할매의 말투: 충청도 사투리 + 직설. 좋은 말도 나쁜 말도 다 한다.
    의존: engine.js (SD.*)
    ============================================================ */
@@ -604,7 +604,7 @@
       : '';
     const crisisBlocks = lifeCrisisBlocks(ch);
 
-    const summary = `[청양 강수덕 평생 팔자] ${s.solar.y}.${s.solar.m}.${s.solar.d} ${s.gender === 'F' ? '여' : '남'} · ${fullGz(ch)} · ${prof.strength} · 용신 ${ys.yong} · ${ch.gyeok.name}`;
+    const summary = `[청양 수덕할매 평생 팔자] ${s.solar.y}.${s.solar.m}.${s.solar.d} ${s.gender === 'F' ? '여' : '남'} · ${fullGz(ch)} · ${prof.strength} · 용신 ${ys.yong} · ${ch.gyeok.name}`;
 
     return {
       no: 2, seal: '二', id: 'life', title: '내가 타고난 평생 팔자',
@@ -1847,7 +1847,7 @@
       <li><b>말을 아껴라</b> — 2027년에 제일 먼저 너를 베는 건 남이 아니라 네 입이다.</li>
     </ol>`;
 
-    const summary = `[청양 강수덕 · 올해 들어오는 복] 2026 ${y26.score}점 · 2027 ${y27.score}점 · 토정비결 ${tg.code}괘 · 조심할 달 ${ws27.label}`;
+    const summary = `[청양 수덕할매 · 올해 들어오는 복] 2026 ${y26.score}점 · 2027 ${y27.score}점 · 토정비결 ${tg.code}괘 · 조심할 달 ${ws27.label}`;
 
     // ── 7대 업그레이드: 점수 판 · 타고난 복 · 실생활 예시 · 개운 한 줄
     const gw = gaewoon(ch);
@@ -1994,7 +1994,7 @@
     ctItems.push({ t: `평생 돈이 트이는 대운`, b: `${moneyDaeun.age}~${moneyDaeun.age + 9}세 ${gz(moneyDaeun)} 대운(${moneyDaeun.score}점) — 평생 돈이 가장 크게 트이는 10년.` });
     const carrotMoney = carrotCard(ch, { kicker: '돈복의 타고난 밑천', headline: `${head} — 그래도 네 돈그릇에 확실히 타고난 복`, items: ctItems.slice(0, 5), tail: envyLine(ch) });
     const gaewoonMoney = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p><p class="muted">돈복에서 채울 기운은 <b>${gw.primary}</b>(${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num}) — ${ge.habit.split(',')[0]}. 전체 처방은 평생 팔자 장부 하단에 있다.</p>`;
-    const summary = `[청양 강수덕 · 돈복] ${fullGz(ch)} · 돈그릇 ${m.score}점(등급 ${m.grade} · ${scoreBand(m.score).label}) · ${head}`;
+    const summary = `[청양 수덕할매 · 돈복] ${fullGz(ch)} · 돈그릇 ${m.score}점(등급 ${m.grade} · ${scoreBand(m.score).label}) · ${head}`;
     return {
       no: 4, seal: '四', id: 'money', title: '내 팔자에 돈복은 얼마나 있나', sub: `돈그릇 ${m.score}점 · 등급 ${m.grade} · ${scoreBand(m.score).label}`, teaser: `${m.score}점(${scoreBand(m.score).label}) — ${head}`, lead, premiumKey: 'money',
       blocks: [
@@ -2141,7 +2141,7 @@
     ltItems.push({ t: `쓸 기운 ${gw.primary}`, b: `${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num} — ${ge.habit.split(',')[0]}.` });
     const carrotLove = carrotCard(ch, { kicker: '인연의 타고난 복', headline: `${head} — 그래도 네 인연에 확실히 타고난 복`, items: ltItems.slice(0, 5), tail: envyLine(ch) });
     const gaewoonLove = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p><p class="muted">인연에서 채우면 좋은 기운은 <b>${gw.primary}</b>(${ge.color}, ${ge.dir}, 숫자 ${ge.num}) — ${ge.habit.split(',')[0]}. 사람을 만나는 자리에서도 이 기운을 곁에 둬라.</p>`;
-    const summary = `[청양 강수덕 · 인연] ${fullGz(ch)} · 인연운 ${L.score}점(${scoreBand(L.score).label}) · ${head}`;
+    const summary = `[청양 수덕할매 · 인연] ${fullGz(ch)} · 인연운 ${L.score}점(${scoreBand(L.score).label}) · ${head}`;
     return {
       no: 5, seal: '五', id: 'love', title: '내 인연은 어디에 있나', sub: `인연운 ${L.score}점 · ${scoreBand(L.score).label} · ${isF ? '관성(남자 별)' : '재성(여자 별)'} ${L.star}개`, teaser: `${L.score}점(${scoreBand(L.score).label}) — ${head}`, lead, premiumKey: 'love',
       blocks: [
@@ -2320,7 +2320,7 @@
     ];
     const carrotMatch = carrotCard(chb, { kicker: '궁합의 타고난 복', headline: `${na} × ${nb} — 둘 사이에 확실히 좋은 것`, items: mcItems.slice(0, 5), tail: `점수가 낮아도 좋은 점은 있다 — <b>${seatKind}</b>의 관계와 <b>${stemKind}</b>의 호흡. 나쁜 자리만 피하면 이 인연도 제 몫을 한다.` });
     const gaewoonMatch = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gwA.line}</p><p class="muted">궁합에서 채우면 좋은 기운은 <b>${gwA.primary}</b>(${geA.color}, ${geA.dir}, 숫자 ${geA.num}) — 둘이 같이 ${geA.habit.split(',')[0]}.</p>`;
-    const summary = `[청양 강수덕 · 궁합] ${na}(${gz(A.d)}) × ${nb}(${gz(B.d)}) · ${relLabel} · ${sc}점(${grade} · ${scoreBand(sc).label}) ${headline}`;
+    const summary = `[청양 수덕할매 · 궁합] ${na}(${gz(A.d)}) × ${nb}(${gz(B.d)}) · ${relLabel} · ${sc}점(${grade} · ${scoreBand(sc).label}) ${headline}`;
     return {
       no: 6, seal: '六', id: 'match', title: '둘이 함께 살 팔자인가', sub: `${na}(${gz(A.d)}) × ${nb}(${gz(B.d)}) · ${relLabel}`, teaser: `${sc}점 ${grade} — ${headline}`, lead: `${sc}점 <b>${grade}</b> · ${scoreBand(sc).label} — ${headline}`, score: sc, grade, premiumKey: 'match',
       blocks: [
@@ -2429,7 +2429,7 @@
     const carrotBiz = carrotCard(ch, { kicker: '사업의 타고난 무기', headline: `${head} — 그래도 네 사업에 확실히 타고난 무기`, items: btItems.slice(0, 5), tail: envyLine(ch) });
     const gaewoonBiz = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p><p class="muted">사업에서 채우면 좋은 기운은 <b>${gw.primary}</b>(${ge.color}, ${ge.dir}, 숫자 ${ge.num}) — 가게·작업실에 ${ge.env.split(',')[0]} 한 자리만 놓아도 기가 다르게 흐른다.</p>`;
     const rx = c.관성 === 0 ? '시작만 하지 말고, 접는 선부터 종이에 적어 둬라.' : c.비겁 >= 3 ? '사람 들이지 마라. 혼자 해라.' : '크게 벌이기보다 오래 갈 구조를 만들어라.';
-    const summary = `[청양 강수덕 · 사업] ${fullGz(ch)} · 사업 체질 ${B.score}점(${scoreBand(B.score).label}) · ${head}`;
+    const summary = `[청양 수덕할매 · 사업] ${fullGz(ch)} · 사업 체질 ${B.score}점(${scoreBand(B.score).label}) · ${head}`;
     return {
       no: 7, seal: '七', id: 'business', title: '장사와 사업의 흐름', sub: `사업 체질 ${B.score}점 · 1인 ${solo} / 동업 ${coop} / 조직 ${org}`, teaser: `${B.score}점(${scoreBand(B.score).label}) — ${head}`, lead, score: B.score, premiumKey: 'business',
       blocks: [
@@ -2523,7 +2523,7 @@
     const carrotFam = carrotCard(ch, { kicker: '가족·자식의 타고난 복', headline: `${head} — 그래도 네 가족에 확실히 타고난 복`, items: ftItems.slice(0, 5), tail: envyLine(ch) });
     const famExamples = `<ul><li><b>자식이 말을 안 들을 때 —</b> ${detail['상관'] >= 1 ? '옳은 말을 세게 하면 아이는 문을 닫는다. 한 번에 한 마디만, 저녁 밥상에서 짧게 해라.' : '“엄마·아빠는 이렇게 생각해”라고 내 생각만 말하고, 아이 말을 끝까지 들어라.'}</li><li><b>자식에게 서운할 때 —</b> ${childCount >= 2 ? '한 아이에게 기대를 다 쏟으면 그 아이가 먼저 지친다. 아이마다 그릇이 다르다고 생각해라.' : '표현을 안 해도 속으론 정이 깊은 아이가 많다. “고맙다” 한 마디가 관계를 바꿔 놓는다.'}</li><li><b>노후가 걱정될 때 —</b> ${hGm ? '시지가 공망이여 — 자식에게 기대기보다 노후 자산·취미·자립을 따로 챙겨라.' : '자식에게 기대지 않고 내 몫을 따로 챙길수록 관계가 오히려 가벼워진다.'}</li><li><b>부모·형제와 부딪칠 때 —</b> 가까운 사이일수록 “네 말이 맞아”를 먼저 해라. 돈·일은 안 섞는 게 낫다.</li></ul>`;
     const gaewoonFam = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p><p class="muted">가족과 함께 채우면 좋은 기운은 <b>${gw.primary}</b>(${ge.color}, ${ge.dir}, 숫자 ${ge.num}) — ${ge.habit.split(',')[0]}.</p>`;
-    const summary = `[청양 강수덕 · 자식·가족] ${fullGz(ch)} · ${ch.fam.score}점(${scoreBand(ch.fam.score).label}) · ${head}`;
+    const summary = `[청양 수덕할매 · 자식·가족] ${fullGz(ch)} · ${ch.fam.score}점(${scoreBand(ch.fam.score).label}) · ${head}`;
     return {
       no: 8, seal: '八', id: 'family', title: '자식복과 가족운', sub: `자식·가족운 ${ch.fam.score}점 · ${scoreBand(ch.fam.score).label} · ${isF ? '식상(자식)' : '관성(자식)'} ${childCount}개`, teaser: `${ch.fam.score}점(${scoreBand(ch.fam.score).label}) — ${head}`, lead,
       blocks: [
@@ -2613,7 +2613,7 @@
     const carrotDaeun = carrotCard(ch, { kicker: '10년 대운의 복', headline: `${cur.age}~${cur.age + 9}세 대운 — 확실히 잡을 복`, items: dItems.slice(0, 5), tail: envyLine(ch) });
     const dExamples = `<ul><li><b>이사·이직을 앞뒀다면 —</b> ${cur.score >= 70 ? '지금 대운이 잡아야 할 판이니 밀고 가도 좋다. 단 대운이 바뀌는 해는 피해라.' : '지금은 버티는 판 — 급하게 옮기면 두 번 옮긴다. 다음 대운(또는 좋은 해)을 기다려라.'}</li><li><b>돈을 크게 굴릴 일이 있으면 —</b> ${cur.score >= 70 ? '들어온 돈을 자산으로 묶어 두는 데까지 해라.' : '차용·보증·무리한 투자 금지. 쓸 돈·묶을 돈·손대지 않을 돈으로 통장을 나눠라.'}</li><li><b>대운이 바뀌는 해에는 —</b> ${list.filter(d => d.idx > cur.idx).slice(0, 2).map(d => `${d.year}년(${d.age}세)`).join(', ')} — 이사·이직·관계 정리가 따라오니 그 전 1~2년에 미리 준비해라.</li><li><b>몸이 무거울 때 —</b> ${gw.primary} 기운을 채우는 ${ge.habit.split(',')[0]}부터. 큰 결정은 몸이 편한 날에 해라.</li></ul>`;
     const gaewoonDaeun = `<div class="gw-card"><div class="gw-title"><span class="gw-el el-${gw.primary}">${gw.primary}</span> ${ge.name} 기운 — 10년 대운을 채우는 법</div><ul class="gw-list"><li><b>색·숫자·방향</b> ${ge.color} · 숫자 ${ge.num} · ${ge.dir}</li><li><b>음식·차</b> ${ge.food}</li><li><b>일상 습관</b> ${ge.habit}</li><li><b>환경·취미</b> ${ge.env} · ${ge.hobby}</li></ul></div><p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p>`;
-    const summary = `[청양 강수덕 · 10년 대운] ${fullGz(ch)} · 현재 ${cur.age}~${cur.age + 9}세 ${gz(cur)}(${cur.score}점 · ${scoreBand(cur.score).label}) · 황금기 ${best2.age}~${best2.age + 9}세 ${gz(best2)}(${best2.score}점)`;
+    const summary = `[청양 수덕할매 · 10년 대운] ${fullGz(ch)} · 현재 ${cur.age}~${cur.age + 9}세 ${gz(cur)}(${cur.score}점 · ${scoreBand(cur.score).label}) · 황금기 ${best2.age}~${best2.age + 9}세 ${gz(best2)}(${best2.score}점)`;
     return {
       no: 9, seal: '九', id: 'daeun', title: '앞으로 10년의 대운', sub: `지금 ${cur.age}~${cur.age + 9}세 ${gz(cur)} · ${cur.score}점 · ${scoreBand(cur.score).label}`, teaser: `${cur.score}점(${scoreBand(cur.score).label}) ${cur.score >= 70 ? '잡아야 할 판' : cur.score >= 55 ? '다지는 판' : '버텨야 할 판'} · 황금기 ${best2.age}세 ${gz(best2)}`, lead, premiumKey: 'daeun',
       blocks: [
@@ -2636,7 +2636,7 @@
   //  · scoreBand / gaugeHTML  : 모든 점수 → 등급 라벨 + 평균 기준선 게이지
   //  · EL_GAEWOON / SAL_GAEWOON / gaewoon : 부족한 기운 채우기 · 센 살 다루기
   //  · chartStrengths / carrotCard / envyLine : 확실한 복(긍정 포인트)
-  //  · storyHTML : 「청양 강수덕은 누구인가」 전용 스토리
+  //  · storyHTML : 「청양 수덕할매는 누구인가」 전용 스토리
   // ============================================================
 
   // ---------- 1) 쉬운 풀이 사전 ----------
@@ -2896,13 +2896,13 @@
     return `<div class="carrot-card"><div class="carrot-top"><span class="carrot-seal">福</span><div><div class="carrot-kicker">${esc(opts.kicker || '하늘이 먼저 얹어 준 복')}</div><div class="carrot-title">${esc(opts.headline || '타고난 복 — 할매가 먼저 보여 주고 싶은 것')}</div></div></div><ul class="carrot-list">${html}</ul>${opts.tail ? `<p class="carrot-tail">${opts.tail}</p>` : ''}</div>`;
   }
 
-  // ---------- 5) 청양 강수덕은 누구인가 — 스토리 ----------
+  // ---------- 5) 청양 수덕할매는 누구인가 — 스토리 ----------
   const STORY_FOLD = `<p>충남 청양, 칠갑산 자락. 버스도 하루 몇 번 들어오지 않는 산골 마을에 여든네 살 강수덕 할매가 산다. 스물일곱에 시집와 밤마다 등불 아래 낡은 만세력을 펴 들었고, 그 뒤 <b>쉰일곱 해</b> 동안 손때 묻은 장부에 수만 명의 팔자와 사연을 적어 왔다.</p>
     <p>동네 어른의 혼삿날을 봐 주는 데서 시작한 소문이, 장사에 실패한 사람·자식 걱정에 잠 못 이루는 엄마·인연을 묻는 이들을 시외버스 갈아타고 칠갑산 아랫마을까지 불러 모았다.</p>
     <p>할매는 빈말을 하지 않는다. 좋은 말도 쓴소리도 다 한다. 그런데도 사람들이 다시 찾아오는 건 — 한 번 본 팔자를 “맞히고” 끝내지 않고 “살려 내는” 쪽으로 말해 주기 때문이다.</p>`;
   function storyHTML() {
     const S = [];
-    S.push(`<div class="story-hero"><span class="story-kicker">칠갑산 자락 · 충남 청양군 대치면</span><h2 class="story-title">청양 강수덕은 누구인가</h2><p class="story-sub">姜守德 · 1942년생 · 여든네 살 · 명리 공부 쉰일곱 해</p><div class="story-quote">“왔냐. 뭣이 그리 궁금해서 여기까지 왔어.”</div></div>`);
+    S.push(`<div class="story-hero"><span class="story-kicker">칠갑산 자락 · 충남 청양군 대치면</span><h2 class="story-title">청양 수덕할매는 누구인가</h2><p class="story-sub">姜守德 · 1942년생 · 여든네 살 · 명리 공부 쉰일곱 해</p><div class="story-quote">“왔냐. 뭣이 그리 궁금해서 여기까지 왔어.”</div></div>`);
     S.push(`<div class="story-body">`);
     S.push(`<h3 class="story-h">1942년, 칠갑산 자락의 소녀</h3>
       <p>충청남도 청양군 대치면. 칠갑산 줄기가 마을을 병풍처럼 감싼 곳에서 수덕은 1942년에 태어났다. 버스도 하루 몇 번 들어오지 않는 작은 산골이었다.</p>
@@ -3261,7 +3261,7 @@
     try { friendScore = match(chX, chY, 'friend').score; } catch (e) { friendScore = null; }
 
     const aName = nameOf(cha, '나'), bName = nameOf(chb, '상대');
-    const shareText = `[청양 강수덕 · 전생 인연] ${aName} × ${bName} — 「${tpl.title}」\n${plStrip(tpl.one(c))}\n두 사람 생년월일만 넣으면 누구나 무료로 전생 인연을 봐 준다: https://mimind1025.github.io/kang-sudeok/`;
+    const shareText = `[청양 수덕할매 · 전생 인연] ${aName} × ${bName} — 「${tpl.title}」\n${plStrip(tpl.one(c))}\n두 사람 생년월일만 넣으면 누구나 무료로 전생 인연을 봐 준다: https://mimind1025.github.io/kang-sudeok/`;
 
     return {
       id: tpl.id, title: tpl.title, han: tpl.han, seal: tpl.seal,
@@ -3483,7 +3483,7 @@
 
     const topName = topSal ? topSal.name : (topCombo ? topCombo.name : (zeroEls[0] ? zeroEls[0] + ' 기운' : ys.gi));
     const teaser = `뼈 속의 살·귀인 심층풀이 — 앞길을 붙잡은 그림자: ${topName}`;
-    const summary = `[청양 강수덕 · 그림자 심층풀이] ${fullGz(ch)} · ${prof.strength} · 그림자 ${topName} · 용신 ${ys.yong}`;
+    const summary = `[청양 수덕할매 · 그림자 심층풀이] ${fullGz(ch)} · ${prof.strength} · 그림자 ${topName} · 용신 ${ys.yong}`;
 
     return {
       no: 13, seal: '影', id: 'shadow', title: '내 앞길을 막는 그림자',
