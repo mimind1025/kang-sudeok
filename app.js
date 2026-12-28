@@ -54,7 +54,7 @@
   };
 
   const PRODUCTS = [
-    { key: 'life', name: '한 번에 다 열기 · 평생 장부 전체', price: '9,900원', desc: '평생 팔자·재물·인연·사업·궁합·대운·올해의 복 — 장부 전부 + 독대 질문 무제한 + 광고 제거', hero: true }
+    { key: 'life', name: '한 번에 다 열기 · 평생 장부 전체', price: '9,900원', desc: '평생 팔자·재물·인연·사업·궁합·대운·올해의 복 — 장부 전부 + 독대 질문 5회 무료 + 광고 제거', hero: true }
   ];
   const PROD_BY_KEY = {}; PRODUCTS.forEach(p => PROD_BY_KEY[p.key] = p);
 
@@ -136,6 +136,7 @@
     if (key === 'adfree') { state.ent.adfree = true; saveEnt(); return; }
     if (key === 'q3') { addTickets(3); return; }
     if (key === 'q10') { addTickets(10); return; }
+    if (key === 'life' && !state.ent.life) { state.tickets += 5; saveTickets(); }
     state.ent[key] = true; saveEnt();
   }
   function addTickets(n) { state.tickets += n; saveTickets(); }
@@ -359,7 +360,7 @@
     store.set('ksd.onboarded', '1');
     saveIndex();
     store.setJSON('ksd.person.' + p.id, p);
-    if (store.get('ksd.tickets', null) === null) { state.tickets = 3; saveTickets(); }
+    if (store.get('ksd.tickets', null) === null) { state.tickets = 5; saveTickets(); }
     ensureInvite();
     state.tab = 'fu'; state.fu = { view: 'board' };
     showShell();
@@ -643,7 +644,7 @@
         <ul class="lock-list">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <button type="button" class="btn-more" data-action="open-paywall" data-item="life">한 번에 다 열기 · 9,900원</button>
         <div class="lock-price">단품 없이 딱 한 번 결제로 전부 열립니다</div>
-        <div class="lock-sub">평생 팔자 · 재물 · 인연 · 사업 · 궁합 · 대운 · 올해의 복 · 독대 무제한</div>
+        <div class="lock-sub">평생 팔자 · 재물 · 인연 · 사업 · 궁합 · 대운 · 올해의 복 · 독대 5회 무료</div>
       </div>
     </div>`;
   }
@@ -1025,15 +1026,15 @@
   function renderChat() {
     const ch = activeChart();
     if (!state.chatMsgs.length || state.chatMsgsKey !== state.activeId) { state.chatMsgsKey = state.activeId; state.chatMsgs = []; loadChat(); }
-    const unlimited = isLife();
     const tickets = state.tickets;
     let html = '';
-    // 질문권 바
-    if (unlimited) {
-      html += `<div class="ticket-bar">✦ 평생 장부 열림 — <b>독대 무제한</b><span class="tb-right"><button type="button" data-action="open-paywall" data-item="life">장부 안내</button></span></div>`;
+    // 질문권 바 (결제 후에도 무제한 X — 5회 무료 + 초대 +1)
+    if (isLife()) {
+      html += `<div class="ticket-bar">✦ 평생 장부 열림 · 독대 질문권 <b>${tickets}개</b> 남음
+        <span class="tb-right"><button type="button" data-action="open-invite">친구 초대 +1</button><button type="button" data-action="open-paywall" data-item="life">장부 안내</button></span></div>`;
     } else {
       html += `<div class="ticket-bar">무료 독대 질문권 <b>${tickets}개</b> 남음
-        <span class="tb-right"><button type="button" data-action="open-invite">친구 초대 +1</button><button type="button" data-action="open-paywall" data-item="q3">질문권</button></span></div>`;
+        <span class="tb-right"><button type="button" data-action="open-invite">친구 초대 +1</button><button type="button" data-action="open-paywall" data-item="life">장부 열기</button></span></div>`;
     }
     // 대화
     html += `<div class="chat" id="chat-list">`;
@@ -1049,7 +1050,7 @@
     }
     html += `<div class="pad-for-input"></div>`;
     // 입력줄 or 소진 안내
-    if (unlimited || tickets > 0) {
+    if (tickets > 0) {
       html += `<div class="chat-input">
         <input id="chat-input" type="text" maxlength="120" placeholder="할매한테 물어볼 것을 적어라" value="${esc(state.chatDraft || '')}">
         <button type="button" data-action="chat-send" ${state.chatPending ? 'disabled' : ''}>보내기</button>
@@ -1073,12 +1074,11 @@
     const q = String(forced !== undefined ? forced : (inp ? inp.value : '')).trim();
     if (!q) { toast('뭘 물어보려고 그러는 겨? 한 마디 적어 봐라.'); return; }
     if (state.chatPending) return;
-    const unlimited = isLife();
-    if (!unlimited && state.tickets <= 0) {
-      toast('무료 독대 질문권을 다 썼소. 친구를 초대하거나 질문권을 보소.');
+    if (state.tickets <= 0) {
+      toast('독대 질문권을 다 썼소. 친구를 초대하면 +1개 받을 수 있소.');
       render(); return;
     }
-    if (!unlimited) { state.tickets -= 1; saveTickets(); }
+    state.tickets -= 1; saveTickets();
     pushMsg('user', esc(q).replace(/\n/g, '<br>'));
     state.chatDraft = '';
     state.chatPending = true;
@@ -1242,7 +1242,7 @@
   function paywallHTML() {
     const hero = PROD_BY_KEY.life;
     let h = `<div class="sheet-title">한 번에 다 열기 · 9,900원</div>
-      <div class="sheet-sub">복잡한 단품 없이 딱 한 번, 9,900원으로 장부 전부와 독대 무제한까지 열립니다 <span class="proto-tag">프로토타입 테스트용</span></div>`;
+      <div class="sheet-sub">복잡한 단품 없이 딱 한 번, 9,900원으로 장부 전부와 독대 질문 5회 무료까지 열립니다 <span class="proto-tag">프로토타입 테스트용</span></div>`;
     h += prodCard(hero, { hero: true, btn: state.ent.life ? '평생 장부 — 이미 열려 있소' : '[테스트] 한 번에 다 열기 · 9,900원' });
     h += `<div class="sec-title">구매 코드 등록</div>
       <div class="code-row"><input id="code-input" type="text" maxlength="20" placeholder="예: 수덕평생 (테스트 코드)"><button type="button" class="btn-sm solid" data-action="redeem-code">등록</button></div>
