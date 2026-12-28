@@ -58,8 +58,8 @@
   ];
   const PROD_BY_KEY = {}; PRODUCTS.forEach(p => PROD_BY_KEY[p.key] = p);
 
-  // ---------- 미드리움뷰티 지인 할인 코드 (10개 · 이 기기에서 1회) ----------
-  const MIDRIUM_CODES = ['MD-A7K2', 'MD-P4M9', 'MD-R8W3', 'MD-T2N6', 'MD-H5Q4', 'MD-B9C7', 'MD-Y3X8', 'MD-F6J5', 'MD-L4V2', 'MD-Z8D9'];
+  // ---------- 지인 할인 코드 (10개 · 이 기기에서 1회) ----------
+  const FRIEND_CODES = ['MD-A7K2', 'MD-P4M9', 'MD-R8W3', 'MD-T2N6', 'MD-H5Q4', 'MD-B9C7', 'MD-Y3X8', 'MD-F6J5', 'MD-L4V2', 'MD-Z8D9'];
   const COUPON_STORAGE_KEY = 'ksd_used_coupons';
   const COUPON_DISCOUNT = 3000;
   const LIFE_PRICE = 9900;
@@ -149,7 +149,7 @@
   }
   function addTickets(n) { state.tickets += n; saveTickets(); }
 
-  // ---------- 미드리움뷰티 지인 할인 코드 ----------
+  // ---------- 지인 할인 코드 ----------
   function won(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
   function normCoupon(v) { return String(v == null ? '' : v).trim().toUpperCase(); }
   function usedCoupons() { const a = store.getJSON(COUPON_STORAGE_KEY, []); return Array.isArray(a) ? a : []; }
@@ -158,7 +158,7 @@
     const c = normCoupon(code); const a = usedCoupons();
     if (a.indexOf(c) < 0) { a.push(c); store.setJSON(COUPON_STORAGE_KEY, a); }
   }
-  function couponActive() { return !!state.coupon && MIDRIUM_CODES.indexOf(state.coupon) >= 0 && !isCouponUsed(state.coupon); }
+  function couponActive() { return !!state.coupon && FRIEND_CODES.indexOf(state.coupon) >= 0 && !isCouponUsed(state.coupon); }
   function lifePrice() { return couponActive() ? LIFE_PRICE - COUPON_DISCOUNT : LIFE_PRICE; }
 
   // ---------- 초대 ----------
@@ -1271,14 +1271,14 @@
     let h = `<div class="sheet-title">한 번에 다 열기 · ${applied ? oldPrice + ' ' : ''}<span class="pay-now${applied ? ' on' : ''}">${priceTxt}</span></div>
       <div class="sheet-sub">복잡한 단품 없이 딱 한 번, ${priceTxt}으로 장부 전부와 독대 질문 5회 무료까지 열립니다 <span class="proto-tag">프로토타입 테스트용</span></div>`;
 
-    // 할인 / 쿠폰 코드 (미드리움뷰티 지인 할인 · 이 기기 1회)
+    // 할인 / 쿠폰 코드 (지인 할인 · 이 기기 1회)
     h += `<div class="coupon-box${applied ? ' applied' : ''}">
       <div class="coupon-label">할인 / 쿠폰 코드 입력</div>`;
     if (applied) {
-      h += `<div class="coupon-applied" role="status">미드리움뷰티 지인 할인 적용됨 · -${won(COUPON_DISCOUNT)} <span class="coupon-code">${esc(state.coupon)}</span></div>`;
+      h += `<div class="coupon-applied" role="status">지인 할인 적용됨 · -${won(COUPON_DISCOUNT)} <span class="coupon-code">${esc(state.coupon)}</span></div>`;
     } else {
       h += `<div class="coupon-row">
-        <input id="coupon-input" class="inp" type="text" maxlength="20" placeholder="예: MD-A7K2" autocomplete="off" autocapitalize="characters" aria-label="할인 쿠폰 코드">
+        <input id="coupon-input" class="inp" type="text" maxlength="20" placeholder="할인 코드를 입력해 주세요" autocomplete="off" autocapitalize="characters" aria-label="할인 쿠폰 코드">
         <button type="button" class="btn-sm solid" data-action="apply-coupon">적용</button>
       </div>
       <div id="coupon-msg" class="coupon-msg" role="status" aria-live="polite"></div>`;
@@ -1392,7 +1392,7 @@
     const msg = $('#coupon-msg');
     const showMsg = t => { if (msg) { msg.textContent = t; msg.classList.add('show'); } if (inp) inp.setAttribute('aria-invalid', 'true'); };
     const code = normCoupon(inp ? inp.value : '');
-    if (!code || MIDRIUM_CODES.indexOf(code) < 0) { showMsg('코드를 다시 확인해 주세요.'); return; }
+    if (!code || FRIEND_CODES.indexOf(code) < 0) { showMsg('코드를 다시 확인해 주세요.'); return; }
     if (isCouponUsed(code)) { showMsg('이미 사용된 할인 코드예요.'); return; }
     state.coupon = code;
     renderSheet();
