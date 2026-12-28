@@ -953,3 +953,104 @@ body.board-dark .sheet-backdrop{background:rgba(5,3,2,.72);}
 .sh-chips .seal-chip b{font-size:12.5px;}
 .sh-chips .seal-chip i{font-size:9.5px;}
 .sh-chips .fc-none{color:rgba(243,232,212,.55);font-size:12px;}
+
+/* ============================================================
+   v9 — 손님 후기 게시판 · 약관/사업자 정보 푸터 · 법적 고지 모달
+   ============================================================ */
+/* 별점 공통 */
+.stars{display:inline-flex;gap:1px;font-size:14px;line-height:1;letter-spacing:0;}
+.stars span{color:rgba(61,43,34,.22);}
+.stars span.on{color:#B8862F;}
+.stars.sm{font-size:12.5px;}
+.stars.lg{font-size:20px;}
+
+/* --- 결제 전 첫 페이지(다크) 컴팩트 후기 섹션 --- */
+.fs-rev{margin:30px 0 0;padding:14px 14px 12px;border-radius:14px;border:1px solid rgba(226,194,134,.26);background:linear-gradient(160deg,rgba(255,246,228,.07),rgba(181,72,79,.08));text-align:left;}
+.fs-rev-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.fs-rev-cap{font-family:var(--serif);font-size:14.5px;letter-spacing:.08em;color:#E9D6AE;}
+.fs-rev-score{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:rgba(237,227,208,.72);white-space:nowrap;}
+.fs-rev-score b{color:#F3E6CC;font-family:var(--serif);font-size:13px;}
+.fs-rev .stars span{color:rgba(237,227,208,.25);}
+.fs-rev .stars span.on{color:#E2C286;}
+.fs-rev-latest{padding:9px 10px;border-radius:10px;background:rgba(20,14,10,.32);border:1px solid rgba(226,194,134,.16);}
+.fs-rev-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;color:#EADCC0;}
+.fs-rev-meta b{font-weight:600;}
+.fs-rev-date{margin-left:auto;font-size:10.5px;color:rgba(237,227,208,.42);}
+.fs-rev-body{margin:6px 0 0;font-size:13px;line-height:1.6;color:rgba(243,232,212,.82);word-break:keep-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.fs-rev-empty{margin:0;padding:11px 10px;border-radius:10px;background:rgba(20,14,10,.3);border:1px dashed rgba(226,194,134,.24);font-family:var(--serif);font-size:13.5px;line-height:1.6;color:rgba(243,232,212,.75);text-align:center;}
+.fs-rev-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:40px;margin-top:9px;border-radius:10px;border:1px solid rgba(226,194,134,.3);background:rgba(255,246,228,.05);color:#E8D5AE;font-size:12.5px;letter-spacing:.03em;}
+.fs-rev-more:active{background:rgba(255,246,228,.12);}
+
+/* --- 전체 후기 화면(한지) --- */
+.rev-summary{display:flex;align-items:center;gap:14px;padding:14px 15px;}
+.rev-sum-avg{display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 0 auto;padding-right:14px;border-right:1px solid var(--line);}
+.rev-sum-avg b{font-family:var(--serif);font-size:30px;line-height:1;color:var(--walnut);}
+.rev-sum-stars{display:inline-flex;}
+.rev-sum-meta{font-size:12.5px;line-height:1.6;color:var(--muted);}
+.rev-sum-meta b{color:var(--burgundy);}
+.rev-empty{text-align:center;padding:20px 16px 18px;}
+.rev-empty-seal{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:10px;border:1px solid var(--line-2);font-family:var(--serif);font-size:20px;color:var(--burgundy);margin-bottom:8px;}
+.rev-empty-t{font-family:var(--serif);font-size:16px;line-height:1.6;color:var(--walnut);margin:0 0 4px;}
+.rev-empty-s{font-size:12px;color:var(--muted);margin:0;line-height:1.6;}
+.rev-form{padding-bottom:14px;}
+.rev-stars{display:flex;gap:4px;}
+.rev-star{flex:1;min-height:44px;border-radius:9px;border:1px solid var(--line-2);background:rgba(255,252,246,.6);font-size:22px;line-height:1;color:rgba(61,43,34,.22);padding:4px 0;}
+.rev-star.on{color:#B8862F;border-color:#B8862F;background:linear-gradient(180deg,#FBF1DB,#F0DFC0);}
+.rev-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.rev-tag{min-height:38px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,252,246,.6);font-size:13px;color:var(--walnut-2);}
+.rev-tag.on{background:var(--walnut);border-color:var(--walnut);color:#F6EEDF;}
+.rev-nick-custom{margin-top:6px;}
+.rev-body{min-height:96px;resize:vertical;line-height:1.6;}
+.rev-count{font-size:11.5px;color:var(--muted);text-align:right;margin-top:3px;}
+.rev-count.short{color:#93402F;}
+.rev-submit{margin-top:4px;}
+.rev-warn{font-size:11.5px;line-height:1.6;margin-top:8px;text-align:center;}
+.rev-none{font-size:13px;line-height:1.7;text-align:center;padding:8px 4px 4px;}
+.rev-list{display:flex;flex-direction:column;gap:9px;}
+.rev-card{border:1px solid var(--line);border-radius:12px;padding:11px 12px 11px;background:linear-gradient(180deg,rgba(252,248,240,.95),rgba(245,237,223,.95));}
+.rev-card-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+.rev-card-stars{display:inline-flex;}
+.rev-card-nick{font-weight:600;font-size:13px;color:var(--walnut);}
+.rev-card-date{margin-left:auto;font-size:11px;color:var(--muted);}
+.rev-card-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.rev-card-tag{font-size:11.5px;color:var(--burgundy);background:rgba(107,45,54,.08);border:1px solid rgba(107,45,54,.2);border-radius:999px;padding:1px 8px;}
+.rev-card-body{margin:7px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-2);word-break:keep-all;white-space:pre-wrap;}
+.rev-verified{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.02em;padding:1px 6px;border-radius:4px;background:var(--olive);color:#F4F0E2;}
+
+/* --- 열린 장부 · 내 정보의 후기 진입 카드 --- */
+.rev-entry{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:12px 12px;border-radius:13px;border:1px solid var(--line-2);background:linear-gradient(160deg,#FBF4E7,#F0E2C9);min-height:66px;}
+.rev-entry:active{transform:translateY(1px);}
+.rev-entry-seal{flex:0 0 auto;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--walnut);color:#F0DDB8;font-family:var(--serif);font-size:20px;}
+.rev-entry-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.rev-entry-title{font-family:var(--serif);font-size:15.5px;font-weight:700;color:var(--walnut);line-height:1.35;}
+.rev-entry-count{font-family:var(--sans);font-size:11.5px;font-weight:600;color:var(--burgundy);margin-left:4px;}
+.rev-entry-sub{font-size:12px;color:var(--muted);line-height:1.5;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rev-entry-arrow{flex:0 0 auto;font-family:var(--serif);font-size:17px;color:var(--walnut-2);}
+.rev-me-card{padding:12px 13px;}
+.rev-me-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--serif);font-size:14.5px;color:var(--walnut);}
+.rev-me-card p{font-size:12.5px;line-height:1.6;margin-top:6px;}
+
+/* --- 약관 모달 --- */
+.legal-tabs{display:flex;gap:6px;margin:10px 0 12px;}
+.legal-tab{flex:1;min-height:38px;border-radius:9px;border:1px solid var(--line-2);background:rgba(255,252,246,.6);font-size:12px;color:var(--walnut-2);padding:4px 2px;}
+.legal-tab.on{background:var(--walnut);border-color:var(--walnut);color:#F6EEDF;}
+.legal-body{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 2px 6px;font-size:12.8px;line-height:1.75;color:var(--ink-2);}
+.legal-body h4{font-family:var(--serif);font-size:14px;color:var(--walnut);margin:12px 0 5px;letter-spacing:.01em;}
+.legal-body h4:first-child{margin-top:0;}
+.legal-body p{margin:0 0 8px;}
+.legal-body ul{padding-left:17px;margin:0 0 8px;}
+.legal-body li{margin:0 0 4px;}
+.legal-foot{font-size:11.5px;color:var(--muted);margin-top:12px !important;padding-top:8px;border-top:1px dashed var(--line);}
+
+/* --- 사업자 정보 · 약관 푸터 --- */
+.site-footer{margin-top:26px;padding:16px 2px 8px;border-top:1px solid var(--line);text-align:center;color:var(--muted);}
+.sf-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.sf-link{background:none;border:none;padding:6px 4px;font-size:12px;color:var(--walnut-2);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--line-2);}
+.sf-dot{font-size:11px;color:var(--muted);opacity:.6;}
+.sf-biz{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;font-size:10.8px;line-height:1.65;color:var(--muted);}
+.sf-copy{margin-top:7px;font-size:10.5px;letter-spacing:.02em;color:var(--muted);opacity:.85;}
+.site-footer-dark{margin:22px auto 0;max-width:440px;padding:14px 22px 6px;border-top-color:rgba(237,227,208,.1);color:rgba(237,227,208,.42);}
+.site-footer-dark .sf-link{color:rgba(237,227,208,.62);text-decoration-color:rgba(237,227,208,.25);}
+.site-footer-dark .sf-dot{color:rgba(237,227,208,.35);}
+.site-footer-dark .sf-biz{color:rgba(237,227,208,.42);}
+.site-footer-dark .sf-copy{color:rgba(237,227,208,.32);}

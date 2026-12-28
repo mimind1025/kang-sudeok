@@ -20,6 +20,170 @@
     setJSON(k, o) { this.set(k, JSON.stringify(o)); }
   };
 
+  // ---------- 사업자 정보 · 약관 · 손님 후기 (v9) ----------
+  const BIZ = {
+    shop: '미마인드', ceo: '강민경',
+    regNo: '[입력 예정]', mailOrderNo: '[입력 예정]',
+    mail: '[입력 예정]', phone: '[입력 예정]'
+  };
+  const LEGAL_ORDER = ['terms', 'privacy', 'refund'];
+  const LEGAL_LABEL = { terms: '이용약관', privacy: '개인정보처리방침', refund: '환불규정' };
+  const LEGAL_DOCS = {
+    terms: {
+      title: '이용약관',
+      sub: '시행일: 2026년 12월 28일',
+      html: `<h4>제1조 (목적)</h4>
+        <p>이 약관은 미마인드(이하 "회사")가 제공하는 '청양 수덕할매'(이하 "서비스")의 이용과 관련하여 회사와 이용자의 권리·의무 및 책임 사항을 정함을 목적으로 합니다.</p>
+        <h4>제2조 (용어의 정의)</h4>
+        <ul>
+          <li>"서비스"란 회사가 제공하는 전통 명리학 기반 사주 풀이 콘텐츠 및 이에 부수하는 기능(오늘의 운세, 평생 팔자, 궁합, 꿈풀이, 편지함, 할매와 독대하기, 후기 게시판 등)을 말합니다.</li>
+          <li>"유료 콘텐츠"란 '한 번에 다 열기' 결제 후 열람할 수 있는 장부 전체를 말합니다.</li>
+          <li>"이용자"란 이 약관에 동의하고 서비스를 이용하는 자를 말합니다.</li>
+        </ul>
+        <h4>제3조 (서비스의 제공)</h4>
+        <p>회사는 연중 24시간 서비스를 제공하도록 노력합니다. 다만 시스템 점검·교체, 통신 장애, 천재지변 등 회사의 통제를 벗어난 사유로 서비스가 일시 중단될 수 있으며, 이 경우 미리 또는 사후에 안내합니다.</p>
+        <h4>제4조 (요금 및 결제)</h4>
+        <p>유료 콘텐츠의 이용 요금은 한 번에 다 열기 9,900원(부가세 포함)이며, 결제 수단과 절차는 결제 화면에 표시합니다. 지인 할인 코드 등 할인 혜택이 적용된 경우에는 할인된 금액으로 결제됩니다.</p>
+        <h4>제5조 (청약철회 및 환불)</h4>
+        <p>청약철회 및 환불은 별도로 고지하는 「환불규정」에 따르며, 「전자상거래 등에서의 소비자보호에 관한 법률」 및 관계 법령이 우선 적용됩니다.</p>
+        <h4>제6조 (이용자의 의무)</h4>
+        <ul>
+          <li>이용자는 서비스의 콘텐츠를 회사의 허락 없이 복제·배포·판매·방송하거나 상업적으로 이용할 수 없습니다.</li>
+          <li>이용자는 후기 게시판 등에 타인을 비방하거나 허위 사실을 적지 않아야 하며, 개인정보가 담긴 글을 올려서는 안 됩니다.</li>
+        </ul>
+        <h4>제7조 (면책)</h4>
+        <p>서비스의 사주 풀이는 출생 시각·절기 경계·진태양시 기준 및 해석 관법에 따라 달라질 수 있는 참고·오락용 콘텐츠이며, 의료·법률·투자 등 중요한 결정의 근거가 될 수 없습니다. 회사는 이용자가 풀이 내용을 근거로 한 판단이나 행동의 결과에 대하여 책임을 지지 않습니다.</p>
+        <h4>제8조 (분쟁 해결)</h4>
+        <p>이 약관은 대한민국 법률에 따라 해석·적용됩니다. 서비스 이용과 관련한 분쟁은 관계 법령에 따른 소비자분쟁해결기준에 따라 처리하며, 합의가 이루어지지 않으면 관할 법원에 제기할 수 있습니다.</p>
+        <p class="legal-foot">부칙 — 이 약관은 2026년 12월 28일부터 시행합니다. · 사업자: 미마인드 · 대표자: 강민경</p>`
+    },
+    privacy: {
+      title: '개인정보처리방침',
+      sub: '시행일: 2026년 12월 28일',
+      html: `<h4>1. 수집하는 개인정보 항목</h4>
+        <ul>
+          <li>사주 입력 정보: 생년월일, 태어난 시(모르는 경우 제외), 성별, 이름 또는 별칭(선택).</li>
+          <li>결제 정보: 상품명, 결제 금액, 결제·주문 번호 및 할인 코드 사용 여부(결제대행사 또는 앱 마켓을 통해 처리).</li>
+          <li>후기 작성 정보: 닉네임, 별점, 선택 태그, 후기 내용.</li>
+          <li>자동 생성 정보: 기기 내 이용 기록(접속 일시·화면 이용 기록 등은 서비스 운영 과정에서 생성될 수 있음).</li>
+        </ul>
+        <h4>2. 보관 방식과 위치</h4>
+        <p>현재 서비스에서 입력하신 사주 정보와 후기는 이용자 기기의 브라우저 저장소(localStorage)에만 저장되며, 서버로 전송되지 않습니다. 서버 저장 방식으로 전환되는 경우에는 전환 전에 이 방침을 개정하여 알립니다.</p>
+        <h4>3. 개인정보의 수집·이용 목적</h4>
+        <ul>
+          <li>사주 풀이 결과의 생성 및 제공</li>
+          <li>유료 콘텐츠 결제·환불 처리 및 고객 문의 응대</li>
+          <li>후기 게시판 운영 및 서비스 품질 개선</li>
+        </ul>
+        <h4>4. 보유 기간 및 파기</h4>
+        <p>기기 내 저장 정보는 이용자가 '장부 데이터 초기화'를 누르거나 브라우저 저장소를 지우면 즉시 삭제됩니다. 관계 법령에 따라 보존이 필요한 결제·거래 기록은 해당 기간 동안 보관 후 파기합니다.</p>
+        <h4>5. 제3자 제공 및 처리 위탁</h4>
+        <p>회사는 이용자의 개인정보를 목적 외로 제3자에게 제공하지 않습니다. 다만 결제·환불을 위하여 필요한 범위에서 결제대행사(PG) 또는 앱 마켓 사업자에게 결제 정보가 전달될 수 있습니다.</p>
+        <h4>6. 이용자의 권리</h4>
+        <p>이용자는 언제든지 자신의 개인정보를 조회·정정·삭제하거나 처리 정지를 요청할 수 있습니다. 기기 내 정보는 '내 정보 → 장부 데이터 초기화'로 직접 삭제할 수 있으며, 그 밖의 요청은 아래 개인정보 보호책임자에게 연락할 수 있습니다.</p>
+        <h4>7. 안전성 확보 조치</h4>
+        <p>회사는 개인정보의 안전한 처리를 위하여 접근 권한 관리, 저장 정보의 최소화, 거래 기록의 접근 제한 등 합리적인 조치를 합니다.</p>
+        <h4>8. 개인정보 보호책임자</h4>
+        <p>상호: 미마인드 · 대표자: 강민경 · 연락처: [입력 예정] · 이메일: [입력 예정]</p>
+        <h4>9. 고지 의무</h4>
+        <p>이 방침의 내용이 추가·삭제·수정되는 경우 시행 전 또는 시행과 동시에 서비스 화면을 통하여 알립니다.</p>
+        <p class="legal-foot">시행일 — 2026년 12월 28일</p>`
+    },
+    refund: {
+      title: '환불규정',
+      sub: '전자상거래법 제17조 기준 · 시행일: 2026년 12월 28일',
+      html: `<h4>1. 기본 원칙</h4>
+        <p>회사는 「전자상거래 등에서의 소비자보호에 관한 법률」(이하 "전자상거래법") 제17조 및 관계 법령에 따라 청약철회 및 환불을 처리합니다.</p>
+        <h4>2. 청약철회 가능 기간 — 열람 전</h4>
+        <p>이용자는 유료 콘텐츠('한 번에 다 열기')를 결제한 날부터 7일 이내이면서 콘텐츠의 열람을 시작하기 전까지는 청약철회를 요청하고 전액 환불받을 수 있습니다.</p>
+        <h4>3. 열람을 시작한 경우 — 청약철회 제한</h4>
+        <p>사주 풀이는 전자상거래법 제17조 제2항 제5호에 따른 디지털 콘텐츠로, 결제 전 무료 맛보기(할매의 첫눈)로 내용을 미리 확인할 수 있습니다. 유료 콘텐츠의 열람(장부 펼치기)을 시작한 경우에는 청약철회가 제한됩니다. 회사는 열람을 시작하기 전이라면 언제든 결제 취소를 받아 드립니다.</p>
+        <h4>4. 열람 후에도 환불되는 경우</h4>
+        <p>표시·광고한 내용과 다르거나 계약 내용과 다르게 이행된 경우에는 전자상거래법 제17조 제3항에 따라 콘텐츠를 이용한 날부터 3개월 이내, 또는 그 사실을 안 날이나 알 수 있었던 날부터 30일 이내에 환불을 요청할 수 있습니다.</p>
+        <h4>5. 환불 요청 방법과 처리 기한</h4>
+        <p>환불 요청은 아래 연락처(이메일 또는 연락처)로 주문 정보와 결제 수단을 알려 주시면 접수합니다. 회사는 환불 사유를 확인한 날부터 3영업일 이내에 결제를 취소하고 환급 조치를 합니다. 카드 결제 취소는 결제대행사(PG) 및 카드사 사정에 따라 카드 명세서 반영까지 3~7영업일이 더 걸릴 수 있습니다.</p>
+        <h4>6. 할인 코드를 사용한 결제 건</h4>
+        <p>지인 할인 코드 등을 적용하여 결제한 경우에도 환불은 할인 적용금액을 기준으로 처리됩니다.</p>
+        <h4>7. 문의처</h4>
+        <p>상호: 미마인드 · 대표자: 강민경 · 이메일: [입력 예정] · 연락처: [입력 예정]</p>
+        <p class="legal-foot">시행일 — 2026년 12월 28일</p>`
+    }
+  };
+
+  function footerHTML(dark) {
+    return `<footer class="site-footer${dark ? ' site-footer-dark' : ''}" aria-label="약관 및 사업자 정보">
+      <div class="sf-links">${LEGAL_ORDER.map(k => `<button type="button" class="sf-link" data-action="legal-open" data-doc="${k}">${LEGAL_LABEL[k]}</button>`).join('<span class="sf-dot" aria-hidden="true">·</span>')}</div>
+      <div class="sf-biz">
+        <span>상호: ${esc(BIZ.shop)}</span><span>대표자: ${esc(BIZ.ceo)}</span>
+        <span>사업자등록번호: ${esc(BIZ.regNo)}</span><span>통신판매업신고: ${esc(BIZ.mailOrderNo)}</span>
+        <span>이메일: ${esc(BIZ.mail)}</span><span>연락처: ${esc(BIZ.phone)}</span>
+      </div>
+      <div class="sf-copy">청양 수덕할매 · 칠갑산 자락에서 읽어온 쉰일곱 해의 팔자</div>
+    </footer>`;
+  }
+  function legalSheetHTML(docKey) {
+    const d = LEGAL_DOCS[docKey] || LEGAL_DOCS.terms;
+    return `<div class="legal-sheet">
+      <div class="sheet-title">${esc(d.title)}</div>
+      <div class="sheet-sub">${esc(d.sub || '')}</div>
+      <div class="legal-tabs">${LEGAL_ORDER.map(k => `<button type="button" class="legal-tab${k === docKey ? ' on' : ''}" data-action="legal-open" data-doc="${k}">${LEGAL_LABEL[k]}</button>`).join('')}</div>
+      <div class="legal-body">${d.html}</div>
+      <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>
+    </div>`;
+  }
+
+  // ---------- 손님 후기 (SD.api 어댑터 — api.js) ----------
+  function reviewsList() { return (SD.api && SD.api.listSync) ? SD.api.listSync() : []; }
+  function reviewsSummary() { return SD.api.summary(reviewsList()); }
+  function starsHTML(rating, cls) {
+    const n = Math.round(Number(rating) || 0);
+    let h = '';
+    for (let i = 1; i <= 5; i++) h += `<span class="${i <= n ? 'on' : ''}">★</span>`;
+    return `<span class="stars${cls ? ' ' + cls : ''}" role="img" aria-label="별점 5개 중 ${n}개">${h}</span>`;
+  }
+  function fmtReviewDate(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
+  }
+  function reviewCardHTML(r) {
+    return `<article class="rev-card">
+      <div class="rev-card-top">
+        <span class="rev-card-stars">${starsHTML(r.rating)}</span>
+        <span class="rev-card-nick">${esc(r.nickname)}</span>
+        ${r.verified_buyer ? '<span class="rev-verified">구매 인증</span>' : ''}
+        <span class="rev-card-date">${esc(fmtReviewDate(r.created_at))}</span>
+      </div>
+      ${r.tags && r.tags.length ? `<div class="rev-card-tags">${r.tags.map(t => `<span class="rev-card-tag">#${esc(t)}</span>`).join('')}</div>` : ''}
+      <p class="rev-card-body">${esc(r.body)}</p>
+    </article>`;
+  }
+  // 결제 전 첫 페이지 — 9,900원 CTA 바로 위 컴팩트 후기 미리보기 (다크)
+  function compactReviewsHTML() {
+    const list = reviewsList();
+    const sum = SD.api.summary(list);
+    let inner = '';
+    if (sum.count && sum.latest) {
+      const l = sum.latest;
+      inner = `<div class="fs-rev-latest">
+          <div class="fs-rev-meta"><span class="rev-card-stars">${starsHTML(l.rating, 'sm')}</span><b>${esc(l.nickname)}</b>${l.verified_buyer ? '<span class="rev-verified">구매 인증</span>' : ''}<span class="fs-rev-date">${esc(fmtReviewDate(l.created_at))}</span></div>
+          <p class="fs-rev-body">${esc(l.body)}</p>
+        </div>
+        <button type="button" class="fs-rev-more" data-action="open-reviews">후기 더 보기 <span aria-hidden="true">→</span></button>`;
+    } else {
+      inner = `<p class="fs-rev-empty">아직 남겨진 후기가 없소. 첫 손님이 되어 주시겠소?</p>
+        <button type="button" class="fs-rev-more" data-action="open-reviews">후기 더 보기 <span aria-hidden="true">→</span></button>`;
+    }
+    return `<div class="fs-rev" id="fs-reviews" aria-label="다녀간 손님들 후기">
+      <div class="fs-rev-head">
+        <span class="fs-rev-cap">다녀간 손님들 후기</span>
+        ${sum.count ? `<span class="fs-rev-score">${starsHTML(sum.avg, 'sm')} <b>${sum.avgText}</b> · 총 ${sum.count}개</span>` : ''}
+      </div>
+      ${inner}
+    </div>`;
+  }
+
   // ---------- 메뉴 ----------
   const MENUS = [
     { id: 'today', seal: '一', title: '할매가 봐주는 오늘의 운세', key: null },
@@ -89,6 +253,7 @@
     ev: null,
     chatMsgs: [], chatPending: false, chatDraft: '',
     delArm: null, resetArm: false,
+    reviewDraft: { rating: 0, tags: [], nickname: '익명의 손님', nickCustom: '', body: '' },
     sheet: null,
     lastSummary: '',
     scrollTop: false
@@ -315,6 +480,15 @@
     render();
     window.scrollTo(0, 0);
   }
+  function openReviews() {
+    closeSheet();
+    state.tab = 'fu';
+    state.activeReadingId = 'reviews';
+    state.fu = { view: 'reviews' };
+    state.scrollTop = true;
+    render();
+    window.scrollTo(0, 0);
+  }
 
   // ---------- 부트 ----------
   function populateTimeSelect() {
@@ -326,6 +500,14 @@
     populateTimeSelect();
     populateObDateSelects();
     loadAll();
+    const sf = $('#splash-footer');
+    if (sf) sf.innerHTML = footerHTML(false);
+    if (SD.api && SD.api.refresh) {
+      SD.api.refresh().then(list => {
+        if (!list || !list.length) return;
+        if (state.onboarded && state.people.length) render();
+      }).catch(() => {});
+    }
     if (state.onboarded && state.people.length) showShell();
     else showSplash();
     bindEvents();
@@ -440,6 +622,7 @@
     if (f.view === 'letters') return renderLetters();
     if (f.view === 'letter') return renderLetter(f.letterId);
     if (f.view === 'dream') return renderDream();
+    if (f.view === 'reviews') return renderReviews();
     return renderBoard();
   }
   function stripHtml(h) { return String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -561,6 +744,9 @@
       <p class="fs-turn-dim">${esc(fs.turn.dim1)}<br>${esc(fs.turn.dim2)}</p>
     </div>`;
 
+    // ④½ 다녀간 손님들 후기 — 9,900원 CTA 바로 위 컴팩트 미리보기 (실제 후기만)
+    html += compactReviewsHTML();
+
     // ⑤ 잠금 3줄 미리보기(블러) + 단일 CTA
     const fsCtaLabel = couponActive() ? fs.cta.label.replace('9,900원', won(lifePrice())) : fs.cta.label;
     html += `<div class="fs-lock">
@@ -596,6 +782,8 @@
 
     // 맨 아래 조용히 — 컴플레인 방지 고지 원문
     html += `<p class="fs-notice fs-notice-tail"><span class="notice-title">안내 — </span>${esc(NOTICE)}</p>`;
+    // 사업자 정보 · 약관 푸터 (다크)
+    html += footerHTML(true);
     return html;
   }
 
@@ -624,6 +812,17 @@
       </button>`;
     });
     html += `</div>`;
+    // 다녀간 손님들 후기 — 전체 후기 화면 열기
+    const rsum = reviewsSummary();
+    html += `<div class="sec-title">다녀간 손님들 후기</div>
+      <button type="button" class="rev-entry" data-action="open-reviews">
+        <span class="rev-entry-seal">評</span>
+        <span class="rev-entry-main">
+          <span class="rev-entry-title">다녀간 손님들 후기${rsum.count ? `<span class="rev-entry-count">★ ${rsum.avgText} · 총 ${rsum.count}개</span>` : ''}</span>
+          <span class="rev-entry-sub">${rsum.count && rsum.latest ? esc(rsum.latest.nickname + ' — ' + rsum.latest.body.slice(0, 46)) : '아직 남겨진 후기가 없소. 첫 손님이 되어 주시겠소?'}</span>
+        </span>
+        <span class="rev-entry-arrow" aria-hidden="true">→</span>
+      </button>`;
     // 이벤트 풀이 — 무료 바이럴
     html += `<div class="sec-title">이벤트 풀이 <span class="ev-free-tag">무료</span></div>
       <button type="button" class="event-card" data-action="open-event">
@@ -635,6 +834,7 @@
         <span class="event-badge">무료</span>
       </button>`;
     html += `<p class="notice"><span class="notice-title">안내 — </span>${esc(NOTICE)}</p>`;
+    html += footerHTML(false);
     return html;
   }
 
@@ -995,6 +1195,91 @@
     return html;
   }
 
+  // ---------- 손님 후기 게시판 (전체 화면) ----------
+  function reviewSyncDraft() {
+    const d = state.reviewDraft;
+    const bodyEl = $('#review-body'); if (bodyEl) d.body = bodyEl.value;
+    const nickEl = $('#review-nick'); if (nickEl) d.nickname = nickEl.value;
+    const cEl = $('#review-nick-custom'); if (cEl) d.nickCustom = cEl.value;
+  }
+  function renderReviews() {
+    state.activeReadingId = 'reviews';
+    const list = reviewsList();
+    const sum = SD.api.summary(list);
+    const d = state.reviewDraft;
+    let html = detailSticky({ title: '다녀간 손님들 후기', sub: '할매 장부를 펼친 손님이 남긴 한 마디', backLabel: '목록', backAction: 'rd-back', seal: '評' });
+
+    // 평균 별점 · 총 후기 수 (후기가 없으면 빈 상태 문구만 — 지어낸 후기 없음)
+    if (sum.count) {
+      html += `<div class="card rev-summary">
+        <div class="rev-sum-avg"><b>${esc(sum.avgText)}</b><span class="rev-sum-stars">${starsHTML(sum.avg, 'lg')}</span></div>
+        <div class="rev-sum-meta">총 <b>${sum.count}개</b>의 후기<br>다녀간 손님들이 남긴 별점 평균이오.</div>
+      </div>`;
+    } else {
+      html += `<div class="card rev-empty">
+        <div class="rev-empty-seal">評</div>
+        <p class="rev-empty-t">아직 남겨진 후기가 없소. 첫 손님이 되어 주시겠소?</p>
+        <p class="rev-empty-s">할매 장부를 펼쳐 본 손님이 별점과 한 마디를 남기면 여기 첫 장에 적힌다.</p>
+      </div>`;
+    }
+
+    // 후기 작성 — 별점 · 태그 · 닉네임 · 한 마디(10~300자)
+    html += `<div class="card rev-form" id="rev-form">
+      <div class="sec-title" style="margin-top:0">후기 남기기</div>
+      <div class="field">
+        <div class="field-label">별점 <small>다섯 개 중 골라 주시오</small></div>
+        <div class="rev-stars" id="rev-stars" role="group" aria-label="별점 선택">
+          ${[1, 2, 3, 4, 5].map(i => `<button type="button" class="rev-star${i <= d.rating ? ' on' : ''}" data-action="review-star" data-v="${i}" aria-label="별점 ${i}개" aria-pressed="${i <= d.rating ? 'true' : 'false'}">★</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">어땠는지 태그 <small>여러 개 골라도 된다</small></div>
+        <div class="rev-tags">
+          ${SD.api.TAGS.map(t => `<button type="button" class="rev-tag${d.tags.indexOf(t) >= 0 ? ' on' : ''}" data-action="review-tag" data-v="${esc(t)}" aria-pressed="${d.tags.indexOf(t) >= 0 ? 'true' : 'false'}">#${esc(t)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">닉네임 <small>본명은 적지 마시오</small></div>
+        <select class="inp" id="review-nick" aria-label="닉네임 선택">
+          ${SD.api.NICKNAMES.map(n => `<option value="${esc(n)}"${d.nickname === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}
+          <option value="__custom"${d.nickname === '__custom' ? ' selected' : ''}>직접 입력</option>
+        </select>
+        <input class="inp rev-nick-custom${d.nickname === '__custom' ? '' : ' hidden'}" id="review-nick-custom" type="text" maxlength="${SD.api.MAX_NICK}" placeholder="닉네임 (최대 ${SD.api.MAX_NICK}자)" value="${esc(d.nickCustom || '')}" aria-label="직접 입력한 닉네임">
+      </div>
+      <div class="field">
+        <div class="field-label">한 마디 <small>${SD.api.MIN_BODY}~${SD.api.MAX_BODY}자</small></div>
+        <textarea class="inp rev-body" id="review-body" rows="4" maxlength="${SD.api.MAX_BODY}" placeholder="할매한테 뭘 봤는지 한두 줄로 적어 주시오">${esc(d.body || '')}</textarea>
+        <div class="rev-count${(d.body || '').length && (d.body || '').length < SD.api.MIN_BODY ? ' short' : ''}" id="review-count"><span>${(d.body || '').length}</span> / ${SD.api.MAX_BODY}자 · 최소 ${SD.api.MIN_BODY}자</div>
+      </div>
+      <button type="button" class="btn-primary rev-submit" data-action="review-submit">후기 올리기</button>
+      <p class="muted rev-warn">실제로 풀이를 본 손님의 솔직한 후기만 남겨 주시오. 광고·비방·남의 개인정보가 담긴 글은 할매가 지운다.</p>
+    </div>`;
+
+    // 목록 (최신순)
+    html += `<div class="sec-title">손님들이 남긴 후기 <span class="muted" style="font-size:12px;font-family:var(--sans);font-weight:400">· ${sum.count}개</span></div>`;
+    if (list.length) {
+      html += `<div class="rev-list" id="rev-list">${list.map(reviewCardHTML).join('')}</div>`;
+    } else {
+      html += `<p class="muted rev-none">아직 남겨진 후기가 없소. 위에 별점과 한 마디를 남기면 할매 장부 첫 장에 적힌다.</p>`;
+    }
+    html += detailFoot('reviews');
+    return html;
+  }
+  function submitReview() {
+    reviewSyncDraft();
+    const d = state.reviewDraft;
+    const nick = d.nickname === '__custom' ? (d.nickCustom || '') : d.nickname;
+    const payload = { rating: d.rating, tags: d.tags.slice(), nickname: nick || SD.api.NICKNAMES[0], body: d.body, verified_buyer: isLife() };
+    const pre = SD.api.validate(payload);
+    if (!pre.ok) { toast(pre.msg); return; }
+    Promise.resolve(SD.api.add(payload)).then(res => {
+      if (res && res.ok === false) { toast(res.msg || '후기를 올리지 못했소.'); return; }
+      state.reviewDraft = { rating: 0, tags: [], nickname: SD.api.NICKNAMES[0], nickCustom: '', body: '' };
+      renderView();
+      toast('후기를 장부에 적었소. 고맙다, 손님.');
+    }).catch(err => { toast((err && err.message) || '후기를 올리지 못했소. 잠시 뒤 다시 시도해 주시오.'); });
+  }
+
   // ---------- 꿈풀이 ----------
   const DREAM_CHIPS = ['뱀', '돼지', '똥', '물', '불', '죽은 사람', '아기', '이빨 빠지는 꿈', '쫓기는 꿈', '돈 줍는 꿈', '결혼', '시험', '물고기', '고양이', '개', '비', '눈', '하늘을 날다', '머리 자르는 꿈', '이사', '청소', '귀신'];
   function renderDream() {
@@ -1086,6 +1371,7 @@
         <button type="button" class="ex-test" data-action="invite-success-test">[테스트] 친구가 내 초대 코드를 입력했어요 — 질문권 +30회 무료</button>
       </div>`;
     }
+    html += footerHTML(false);
     return html;
   }
 
@@ -1218,9 +1504,18 @@
         <button type="button" class="btn-ghost" style="margin-top:10px;color:var(--burgundy)" data-action="${state.resetArm ? 'reset-confirm' : 'reset-arm'}">${state.resetArm ? '정말 전부 지우겠소? 한 번 더 누르면 장부가 비워진다' : '장부 데이터 초기화'}</button>
       </div>`;
 
+    // 다녀간 손님들 후기
+    const rsum = reviewsSummary();
+    html += `<div class="sec-title">다녀간 손님들 후기</div>
+      <div class="card rev-me-card">
+        <div class="rev-me-top"><span>${rsum.count ? `★ ${rsum.avgText} · 총 ${rsum.count}개` : '아직 남겨진 후기가 없소'}</span><button type="button" class="btn-sm solid" data-action="open-reviews">후기 보기</button></div>
+        <p class="muted">${rsum.count && rsum.latest ? esc(rsum.latest.nickname + ' — ' + rsum.latest.body.slice(0, 60)) : '첫 손님이 되어 별점과 한 마디를 남겨 주시겠소?'}</p>
+      </div>`;
+
     // 고지
     html += `<p class="notice" style="margin-top:18px"><span class="notice-title">안내 — </span>${NOTICE}</p>
       <p class="muted" style="font-size:11px;text-align:center;margin-top:10px">청양 수덕할매 · 1단계 프로토타입 v0.1 · 칠갑산 자락에서</p>`;
+    html += footerHTML(false);
     return html;
   }
 
@@ -1248,6 +1543,7 @@
     else if (sh.type === 'addPerson') { html += addPersonHTML(); }
     else if (sh.type === 'switch') { html += switchHTML(); }
     else if (sh.type === 'summary') { html += `<div class="sheet-title">풀이 요약</div><div class="sheet-sub">길게 눌러 복사하소</div><div class="prod" style="user-select:all;-webkit-user-select:all;word-break:break-all;font-size:13.5px;line-height:1.7">${esc(sh.text)}</div><button type="button" class="sheet-x" data-action="sheet-close">닫기</button>`; }
+    else if (sh.type === 'legal') { html += legalSheetHTML(sh.doc); }
     box.innerHTML = html;
   }
 
@@ -1406,6 +1702,13 @@
   // ============================================================
   function onDateInput(e) {
     const t = e.target;
+    if (t && t.id === 'review-body') {
+      const n = (t.value || '').length;
+      const c = $('#review-count');
+      if (c) { c.innerHTML = `<span>${n}</span> / ${SD.api.MAX_BODY}자 · 최소 ${SD.api.MIN_BODY}자`; c.classList.toggle('short', n > 0 && n < SD.api.MIN_BODY); }
+      if (state.reviewDraft) state.reviewDraft.body = t.value;
+      return;
+    }
     if (!t || !t.classList || !t.classList.contains('date-year')) return;
     let v = String(t.value || '').replace(/[^0-9]/g, '');
     if (v.length > 4) v = v.slice(0, 4);
@@ -1416,6 +1719,13 @@
   function onDateChange(e) {
     const t = e.target;
     if (!t || !t.classList) return;
+    if (t.id === 'review-nick') {
+      const c = $('#review-nick-custom');
+      if (c) c.classList.toggle('hidden', t.value !== '__custom');
+      if (state.reviewDraft) state.reviewDraft.nickname = t.value;
+      if (t.value === '__custom' && c) c.focus();
+      return;
+    }
     if (t.classList.contains('date-month') || t.classList.contains('date-year')) {
       const prefix = t.id.replace(/-(month|year)$/, '');
       refreshDaySelect(prefix, calOfPrefix(prefix));
@@ -1518,6 +1828,19 @@
     if (a === 'purchase') { purchase(el.dataset.key); return; }
     if (a === 'redeem-code') { redeemCode(); return; }
     if (a === 'apply-coupon') { applyCoupon(); return; }
+
+    // ---- 손님 후기 · 약관 ----
+    if (a === 'open-reviews') { openReviews(); return; }
+    if (a === 'review-star') { reviewSyncDraft(); state.reviewDraft.rating = Number(el.dataset.v) || 0; renderView(); return; }
+    if (a === 'review-tag') {
+      reviewSyncDraft();
+      const tv = el.dataset.v; const arr = state.reviewDraft.tags;
+      const i = arr.indexOf(tv);
+      if (i >= 0) arr.splice(i, 1); else arr.push(tv);
+      renderView(); return;
+    }
+    if (a === 'review-submit') { submitReview(); return; }
+    if (a === 'legal-open') { openSheet({ type: 'legal', doc: el.dataset.doc || 'terms' }); return; }
 
     // ---- 궁합 ----
     if (a === 'open-match-form') { closeSheet(); state.activeReadingId = 'match'; state.fu = { view: 'matchForm' }; state.scrollTop = true; render(); window.scrollTo(0, 0); return; }
