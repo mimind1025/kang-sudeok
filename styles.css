@@ -1,5 +1,5 @@
 /* ============================================================
-   청양 수덕할매 — 한지 · 장부 테마 (styles.css)
+   청양 수덕할머니 — 한지 · 장부 테마 (styles.css)
    모바일 우선(max-width 480px), 로컬 폰트(Hahmlet / Pretendard)만 사용
    ============================================================ */
 :root{
@@ -727,7 +727,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
 .gw-tag{display:inline-block;margin-right:6px;padding:0 6px;border-radius:4px;background:var(--olive-2);color:#F3EFE2;font-size:11px;font-weight:600;vertical-align:1px;}
 .gaewoon-line{font-family:var(--serif);font-size:14.5px;line-height:1.7;color:var(--walnut);margin:6px 0 8px;padding:8px 10px;border-left:3px solid var(--olive);background:rgba(78,89,66,.07);border-radius:0 8px 8px 0;}
 
-/* 스토리 배너 · 「청양 수덕할매는 누구인가」 */
+/* 스토리 배너 · 「청양 수덕할머니는 누구인가」 */
 .story-banner{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 12px;margin-bottom:12px;border-radius:14px;border:1px solid var(--line-2);background:linear-gradient(180deg,#F8F1E2,#EFE3CC);box-shadow:0 4px 12px rgba(48,30,16,.08);min-height:60px;}
 .story-banner:active{background:#EFE4D0;}
 .story-banner-img{flex:0 0 auto;width:48px;height:48px;border-radius:50%;object-fit:cover;border:1.5px solid var(--walnut-2);}

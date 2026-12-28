@@ -1,5 +1,5 @@
 /* ============================================================
-   청양 수덕할매 — 앱 UI · 상태 관리 (app.js)
+   청양 수덕할머니 — 앱 UI · 상태 관리 (app.js)
    단일 파일, 의존: data.js · engine.js · readings.js · chat.js
    ============================================================ */
 (function () {
@@ -33,7 +33,7 @@
       title: '이용약관',
       sub: '시행일: 2026년 12월 28일',
       html: `<h4>제1조 (목적)</h4>
-        <p>이 약관은 미마인드(이하 "회사")가 제공하는 '청양 수덕할매'(이하 "서비스")의 이용과 관련하여 회사와 이용자의 권리·의무 및 책임 사항을 정함을 목적으로 합니다.</p>
+        <p>이 약관은 미마인드(이하 "회사")가 제공하는 '청양 수덕할머니'(이하 "서비스")의 이용과 관련하여 회사와 이용자의 권리·의무 및 책임 사항을 정함을 목적으로 합니다.</p>
         <h4>제2조 (용어의 정의)</h4>
         <ul>
           <li>"서비스"란 회사가 제공하는 전통 명리학 기반 사주 풀이 콘텐츠 및 이에 부수하는 기능(오늘의 운세, 평생 팔자, 궁합, 꿈풀이, 편지함, 할매와 독대하기, 후기 게시판 등)을 말합니다.</li>
@@ -118,7 +118,7 @@
         <span>사업자등록번호: ${esc(BIZ.regNo)}</span><span>통신판매업신고: ${esc(BIZ.mailOrderNo)}</span>
         <span>이메일: ${esc(BIZ.mail)}</span><span>연락처: ${esc(BIZ.phone)}</span>
       </div>
-      <div class="sf-copy">청양 수덕할매 · 칠갑산 자락에서 읽어온 쉰일곱 해의 팔자</div>
+      <div class="sf-copy">청양 수덕할머니 · 칠갑산 자락에서 읽어온 쉰일곱 해의 팔자</div>
       <button type="button" class="sf-install-link" data-action="install-app">📲 바탕화면에 앱으로 깔기</button>
     </footer>`;
   }
@@ -322,7 +322,7 @@
     installPrompt = null;
     try { document.documentElement.classList.add('is-standalone'); } catch (e) {}
     updateInstallUI();
-    toast('바탕화면에 수덕할매를 깔았소!');
+    toast('바탕화면에 수덕할머니를 깔았소!');
   });
   function uid(prefix) { return prefix + '_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
   function personLabel(p) { return p.name ? p.name : (p.relation === '나' ? '나' : p.relation); }
@@ -643,7 +643,7 @@
     $('#topbar').innerHTML = `
       <img class="topbar-avatar" src="sudeok-avatar.jpg" alt="강수덕 할매">
       <div>
-        <div class="topbar-name">청양 수덕할매</div>
+        <div class="topbar-name">청양 수덕할머니</div>
         <div class="topbar-sub">칠갑산 자락에서 읽어온 쉰일곱 해의 팔자</div>
       </div>
       <button type="button" class="topbar-person" data-action="open-switch" aria-label="사주 장부 전환">
@@ -698,7 +698,7 @@
 
   function renderStory() {
     state.activeReadingId = 'story';
-    let html = detailSticky({ title: '청양 수덕할매는 누구인가', sub: '칠갑산 자락에서 읽어온 쉰일곱 해의 팔자', backLabel: '목록', backAction: 'story-back', seal: '德' });
+    let html = detailSticky({ title: '청양 수덕할머니는 누구인가', sub: '칠갑산 자락에서 읽어온 쉰일곱 해의 팔자', backLabel: '목록', backAction: 'story-back', seal: '德' });
     html += R.storyHTML();
     html += detailFoot('today');
     return html;
@@ -708,7 +708,7 @@
       <img class="story-banner-img" src="sudeok-avatar.jpg" alt="강수덕 할매">
       <span class="story-banner-main">
         <span class="story-banner-kicker">칠갑산 자락 · 1942년생 · 명리 쉰일곱 해</span>
-        <span class="story-banner-title">청양 수덕할매는 누구인가</span>
+        <span class="story-banner-title">청양 수덕할머니는 누구인가</span>
         <span class="story-banner-sub">${compact ? '1942년 소녀 시절부터 쉰일곱 해 장부까지 — 할매 이야기' : '시외버스를 갈아타고 찾아오던 산골 할매의 이야기 — 눌러서 펼쳐 보기'}</span>
       </span>
       <span class="story-banner-arrow">→</span>
@@ -1170,7 +1170,7 @@
           <div class="pl-now-row warn"><div class="pl-now-cap">이승에서 조심할 점</div><p>${r.warn}</p></div>
         </div>
         <div class="pl-basis"><b>할매가 본 근거</b>${r.basis.map(x => `<span>${x}</span>`).join('')}</div>
-        <div class="pl-foot">청양 수덕할매 · 칠갑산 자락 · 쉰일곱 해 장부${r.friendScore != null ? ` · 이승 인연 ${r.friendScore}점` : ''}</div>
+        <div class="pl-foot">청양 수덕할머니 · 칠갑산 자락 · 쉰일곱 해 장부${r.friendScore != null ? ` · 이승 인연 ${r.friendScore}점` : ''}</div>
       </div>
     </article>
     <div class="pl-actions">
@@ -1488,7 +1488,7 @@
           <span class="install-card-ico" aria-hidden="true">📲</span>
           <div>
             <div class="install-card-title">바탕화면에 앱으로 깔기</div>
-            <div class="install-card-sub">주소창 없이 앱처럼 바로 열린다 · 전화기 바탕화면에 수덕할매 아이콘을 놓는다</div>
+            <div class="install-card-sub">주소창 없이 앱처럼 바로 열린다 · 전화기 바탕화면에 수덕할머니 아이콘을 놓는다</div>
           </div>
         </div>
         <button type="button" class="btn-ghost btn-wood" data-action="install-app">📲 바탕화면에 앱으로 깔기</button>
@@ -1562,7 +1562,7 @@
       <div class="premium-card">
         <div class="pc-top">
           <span class="seal">封</span>
-          <div><div class="pc-title">청양 수덕할매 평생 장부 풀이</div><div class="pc-price">한 번에 다 열기 · ${couponActive() ? won(lifePrice()) : '9,900원'}</div></div>
+          <div><div class="pc-title">청양 수덕할머니 평생 장부 풀이</div><div class="pc-price">한 번에 다 열기 · ${couponActive() ? won(lifePrice()) : '9,900원'}</div></div>
         </div>
         <p style="font-size:13px;color:var(--ink-2);line-height:1.65">할매가 오십칠 해 장부에 적어 온 것 — 네 타고난 기운(귀인·살), 평생 팔자, 재물·인연·사업·궁합·대운·올해의 복을 끝까지 펼쳐 본다.</p>
         <ul class="lock-list">${LOCK_ITEMS.life.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -1589,7 +1589,7 @@
 
     // 고지
     html += `<p class="notice" style="margin-top:18px"><span class="notice-title">안내 — </span>${NOTICE}</p>
-      <p class="muted" style="font-size:11px;text-align:center;margin-top:10px">청양 수덕할매 · 1단계 프로토타입 v0.1 · 칠갑산 자락에서</p>`;
+      <p class="muted" style="font-size:11px;text-align:center;margin-top:10px">청양 수덕할머니 · 1단계 프로토타입 v0.1 · 칠갑산 자락에서</p>`;
     html += footerHTML(false);
     return html;
   }
@@ -1678,7 +1678,7 @@
         <button type="button" class="btn-sm solid" style="flex:1" data-action="copy-code">초대 코드 복사</button>
         <button type="button" class="btn-sm green" style="flex:1" data-action="copy-invite-text">초대 문구 복사</button>
       </div>
-      <p class="muted" style="font-size:12px;margin-top:10px;text-align:center">“청양 수덕할매한테 사주 봤어. 내 초대 코드 <b>${esc(code)}</b> 넣으면 너도 나도 독대 질문 30회 무료로 받는다.”</p>
+      <p class="muted" style="font-size:12px;margin-top:10px;text-align:center">“청양 수덕할머니한테 사주 봤어. 내 초대 코드 <b>${esc(code)}</b> 넣으면 너도 나도 독대 질문 30회 무료로 받는다.”</p>
       <div class="card" style="margin-top:12px">
         <div style="display:flex;justify-content:space-between;font-size:13.5px"><span>지금까지 초대 성공</span><b>${state.invite.count || 0}명</b></div>
         <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-top:4px"><span>내 무료 독대 질문권</span><b>${state.tickets}개</b></div>
@@ -1689,7 +1689,7 @@
   }
   function installSheetHTML() {
     return `<div class="install-sheet">
-      <div class="sheet-title">바탕화면에 수덕할매 깔기</div>
+      <div class="sheet-title">바탕화면에 수덕할머니 깔기</div>
       <div class="sheet-sub">한 번 깔아 두면 전화기 바탕화면에서 앱처럼 바로 열린다.</div>
       <div class="ig-item">
         <div class="ig-os"><span class="ig-ico" aria-hidden="true">📱</span> 갤럭시 (크롬)</div>
@@ -1797,7 +1797,7 @@
     toast('아래 글자를 길게 눌러 복사해 주시오: ' + txt);
   }
   function handleInstallClick() {
-    if (isStandalone()) { toast('이미 바탕화면에 수덕할매가 깔려 있소.'); return; }
+    if (isStandalone()) { toast('이미 바탕화면에 수덕할머니가 깔려 있소.'); return; }
     if (installPrompt) {
       const p = installPrompt;
       installPrompt = null;
@@ -1806,7 +1806,7 @@
         const choice = p.userChoice;
         if (choice && typeof choice.then === 'function') {
           choice.then(function (c) {
-            if (c && c.outcome === 'accepted') toast('바탕화면에 수덕할매를 깔았소!');
+            if (c && c.outcome === 'accepted') toast('바탕화면에 수덕할머니를 깔았소!');
             else toast('손이 안 가면 나중에라도 바탕화면에 깔아 보소.');
             updateInstallUI();
           }).catch(function () { updateInstallUI(); });
@@ -2007,7 +2007,7 @@
     if (a === 'open-invite') { openSheet({ type: 'invite' }); return; }
     if (a === 'invite-success-test') { inviteSuccessTest(); return; }
     if (a === 'copy-code') { copyText(ensureInvite(), '초대 코드를 복사했소: ' + ensureInvite()); return; }
-    if (a === 'copy-invite-text') { const c = ensureInvite(); copyText(`청양 수덕할매한테 사주 봤어. 내 초대 코드 ${c} 넣으면 너도 나도 독대 질문 30회 무료로 받는다.`, '초대 문구를 복사했소.'); return; }
+    if (a === 'copy-invite-text') { const c = ensureInvite(); copyText(`청양 수덕할머니한테 사주 봤어. 내 초대 코드 ${c} 넣으면 너도 나도 독대 질문 30회 무료로 받는다.`, '초대 문구를 복사했소.'); return; }
     if (a === 'apply-invite') { applyInvite(); return; }
 
     // ---- 내 정보 ----

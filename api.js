@@ -1,5 +1,5 @@
 /* ============================================================
-   청양 수덕할매 — 데이터 어댑터 (api.js)
+   청양 수덕할머니 — 데이터 어댑터 (api.js)
    · 손님 후기(reviews) 읽기/쓰기를 UI(app.js)에서 떼어 둔 계층.
    · 지금은 이 기기의 localStorage(`ksd_reviews`) 모드로 동작한다.
    · 나중에 서버(Supabase)를 붙일 때는 index.html 에서 api.js 앞에
@@ -21,7 +21,7 @@
 
   const REVIEWS_KEY = 'ksd_reviews'; // localStorage 키 (기기 공용 · 장부 초기화와 무관)
   const TAGS = ['소름', '위로받음', '정확함', '명쾌함', '재방문'];
-  const NICKNAMES = ['익명의 손님', '청양 아낙', '장부 펼친 이', '산골 친구', '수덕할매 단골'];
+  const NICKNAMES = ['익명의 손님', '청양 아낙', '장부 펼친 이', '산골 친구', '수덕할머니 단골'];
   const MIN_BODY = 10;
   const MAX_BODY = 300;
   const MAX_NICK = 12;
