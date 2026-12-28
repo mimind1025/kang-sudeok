@@ -1306,7 +1306,7 @@
         <button type="button" class="btn-sm solid" style="flex:1" data-action="copy-code">초대 코드 복사</button>
         <button type="button" class="btn-sm green" style="flex:1" data-action="copy-invite-text">초대 문구 복사</button>
       </div>
-      <p class="muted" style="font-size:12px;margin-top:10px;text-align:center">“칠갑산 강수덕 할매한테 사주 봤어. 내 초대 코드 <b>${esc(code)}</b> 넣으면 너도 나도 독대 질문 30회 무료로 받는다.”</p>
+      <p class="muted" style="font-size:12px;margin-top:10px;text-align:center">“청양 수덕할매한테 사주 봤어. 내 초대 코드 <b>${esc(code)}</b> 넣으면 너도 나도 독대 질문 30회 무료로 받는다.”</p>
       <div class="card" style="margin-top:12px">
         <div style="display:flex;justify-content:space-between;font-size:13.5px"><span>지금까지 초대 성공</span><b>${state.invite.count || 0}명</b></div>
         <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-top:4px"><span>내 무료 독대 질문권</span><b>${state.tickets}개</b></div>
@@ -1557,7 +1557,7 @@
     if (a === 'open-invite') { openSheet({ type: 'invite' }); return; }
     if (a === 'invite-success-test') { inviteSuccessTest(); return; }
     if (a === 'copy-code') { copyText(ensureInvite(), '초대 코드를 복사했소: ' + ensureInvite()); return; }
-    if (a === 'copy-invite-text') { const c = ensureInvite(); copyText(`칠갑산 강수덕 할매한테 사주 봤어. 내 초대 코드 ${c} 넣으면 너도 나도 독대 질문 30회 무료로 받는다.`, '초대 문구를 복사했소.'); return; }
+    if (a === 'copy-invite-text') { const c = ensureInvite(); copyText(`청양 수덕할매한테 사주 봤어. 내 초대 코드 ${c} 넣으면 너도 나도 독대 질문 30회 무료로 받는다.`, '초대 문구를 복사했소.'); return; }
     if (a === 'apply-invite') { applyInvite(); return; }
 
     // ---- 내 정보 ----
