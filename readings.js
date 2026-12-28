@@ -447,16 +447,16 @@
 
     const summary = `[${y}년 ${m}월 ${dd}일 ${dow}요일 · ${gz({ s: tS, b: tB })}일] ${tenS}·${tenB} · ${sc}점 (${mood})`;
 
-    // ── 7대 업그레이드: 당근 · 개운법 · 하루 예시
+    // ── 7대 업그레이드: 타고난 복 · 개운법 · 하루 예시
     const gw = gaewoon(ch);
     const ge = EL_GAEWOON[gw.primary];
-    const todayCarrot = carrotCard(ch, { kicker: '오늘의 당근', headline: `${m}월 ${dd}일 — 오늘 확실히 챙길 복`, items: [
+    const todayCarrot = carrotCard(ch, { kicker: '오늘의 복', headline: `${m}월 ${dd}일 — 오늘 확실히 챙길 복`, items: [
       { t: '오늘 들어온 기운', b: `하늘 ${tenS} · 땅 ${tenB} — ${td.good} 쪽에서 복이 들어온다.` },
       isGuiin ? { t: '천을귀인', b: '막혀 있던 일에 누가 손을 내민다 — 부탁할 게 있으면 오늘 꺼내라.' } : null,
       yuk.length ? { t: '합이 걸린 날', b: '사람이 붙고 일이 붙는다 — 먼저 손 내밀면 크게 돌아온다.' } : null,
       elToday === ch.yongsin.yong ? { t: `용신 ${ch.yongsin.yong}의 날`, b: '네가 쓸 기운이 오늘 들어왔다 — 미뤄 둔 일 하나는 오늘 질러라.' } : null,
       { t: '오늘의 개운', b: `${ge.color} 색 소품 하나, ${ge.dir} 쪽 자리, 숫자 ${ge.num} — ${ge.habit.split(',')[0]}.` }
-    ].filter(Boolean), tail: `할매가 오늘 주는 당근 — 잘될 일은 잘된다고 믿어라. <b>${td.good}</b> 하나만 제대로 해내면 오늘은 이긴 날이여.` });
+    ].filter(Boolean), tail: `할매가 오늘 쥐여 주는 복 — 잘될 일은 잘된다고 믿어라. <b>${td.good}</b> 하나만 제대로 해내면 오늘은 이긴 날이여.` });
     const todayGaewoon = `<div class="gw-card"><div class="gw-title"><span class="gw-el el-${gw.primary}">${gw.primary}</span> ${ge.name} 기운 — 오늘의 밥상·습관</div><ul class="gw-list"><li><b>오늘 한 잔</b> ${ge.food.split(',').slice(0, 2).join(', ')}</li><li><b>오늘 한 가지</b> ${ge.habit}</li><li><b>오늘 입을 색</b> ${ge.color}</li><li><b>오늘 들를 곳</b> ${ge.dir} 방향 · ${ge.hobby.split(',')[0]}</li></ul></div><p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p>`;
     const dayFlow = `<ul><li><b>아침 —</b> ${HOUR_GOOD[luckyEl]}에 중요한 연락·약속을 잡아라. “${tenS === '상관' ? '오늘은 옳은 말도 반만.' : '천천히, 하나씩.'}” 하고 시작하면 하루가 쉬워진다.</li><li><b>낮 —</b> ${td.good} 하나에만 집중. 눈에 보이는 굴러온 돈·호의는 조건부터 확인해라.</li><li><b>저녁 —</b> ${td.bad}는 오늘 하지 말고 내일로. 잠들기 전 걱정 세 줄을 종이에 적어 내려놓고 불을 꺼라.</li></ul>`;
 
@@ -467,7 +467,7 @@
       lead, score: sc, mood,
       blocks: [
         { h: '오늘의 운세 — 몇 점인고 하니', body: gaugeHTML(sc, { grade: mood, note: `오늘 흐름을 점수로 본 것 — 기준선은 보통 55~65점대.` }), easy: false },
-        { h: '⓪ 오늘의 당근 — 확실히 챙길 복', body: todayCarrot, easy: false },
+        { h: '⓪ 오늘의 복 — 확실히 챙길 복', body: todayCarrot, easy: false },
         { h: '오늘의 기운', body: b1 },
         { h: '오늘 조심할 것 — 이것만 피하면 크게 먹는다', body: b2 + `<p class="hl-good"><b>그래도 —</b> 조심할 것 하나만 피하면 오늘의 복은 그대로 들어온다. ${td.good}에 힘을 실어라.</p>` },
         { h: '오늘 써먹을 것', body: b3 },
@@ -593,7 +593,7 @@
     // ---- 평생 총평 (premium)
     const finale = `<p>${finaleBlunt(ch)}</p><p class="hit">${envyLine(ch)}</p>`;
 
-    // ---- 당근 · 개운법 (7대 업그레이드)
+    // ---- 타고난 복 · 개운법 (7대 업그레이드)
     const gw = gaewoon(ch);
     const carrotLt = carrotCard(ch, { items: chartStrengths(ch, 6), tail: envyLine(ch) });
 
@@ -613,7 +613,7 @@
       lead,
       blocks: [
         { h: '내 팔자 유형 — 할매가 붙여 준 이름', body: personaCardHTML(ch), easy: false, isPersona: true },
-        { h: '⓪ 먼저 당근 — 타고난 복과 강점', body: carrotLt, easy: false },
+        { h: '⓪ 타고난 복 — 강점과 밑천', body: carrotLt, easy: false },
         { h: '사주 원국표', body: pillarBoard(ch), raw: true, easy: false },
         { h: '할매의 첫눈 — 한 줄 총평', body: coreOne },
         { h: '오행 분포 — 넘치는 것과 빈 것', body: ohBars(ch) + ohText },
@@ -1478,7 +1478,7 @@
     if (topSal && SAL_GAEWOON[topSal.name] && ['도화살', '홍염살', '역마살', '화개살', '괴강살', '양인살', '백호대살'].includes(topSal.name)) carrotItems.push({ t: topSal.name + '의 복', b: SAL_GAEWOON[topSal.name].tip.split('.')[0] + '.' });
     carrotItems.push({ t: '쓸 기운 ' + ys0.yong, b: ys0.yong + ' 기운이 들어오는 해·사람·옷 색·방향이 네 편에 선다.' });
     const personaBlock = { h: '내 팔자 유형 — 할매가 붙여 준 이름', body: personaCardHTML(ch), easy: false, isPersona: true };
-    const carrotBlock = { h: '⓪ 먼저 당근 — 할매가 네 팔자에서 제일 부러운 것', body: carrotCard(ch, { items: carrotItems.slice(0, 5), tail: envyLine(ch) }), easy: false };
+    const carrotBlock = { h: '⓪ 타고난 복 — 할매가 네 팔자에서 제일 부러운 것', body: carrotCard(ch, { items: carrotItems.slice(0, 5), tail: envyLine(ch) }), easy: false };
     const gw = gaewoon(ch);
     const gwBlock = { h: '⑦ 오늘부터 해볼 개운 한 가지 — 부족한 기운 채우기 & 센 살 다루기', body: gw.teaserHtml, easy: false };
     const blocks = [personaBlock, carrotBlock, forceBlock].concat(body.blocks);
@@ -1849,7 +1849,7 @@
 
     const summary = `[청양 강수덕 · 올해 들어오는 복] 2026 ${y26.score}점 · 2027 ${y27.score}점 · 토정비결 ${tg.code}괘 · 조심할 달 ${ws27.label}`;
 
-    // ── 7대 업그레이드: 점수 판 · 당근 · 실생활 예시 · 개운 한 줄
+    // ── 7대 업그레이드: 점수 판 · 타고난 복 · 실생활 예시 · 개운 한 줄
     const gw = gaewoon(ch);
     const ge = EL_GAEWOON[gw.primary];
     const scoreBoard = `<p>2026·2027 두 해를 평균 기준선(보통 55~65점대) 위에 올려 보면 —</p>${gaugeHTML(y26.score, { grade: '2026 병오', note: '2026 병오년 — 지금 이 전환기의 해.' })}${gaugeHTML(y27.score, { grade: '2027 정미', note: '2027 정미년 — 내년, 들어오는 복의 해.' })}`;
@@ -1861,14 +1861,14 @@
     if (y27.hits.yuk.includes('일지') || y27.hits.banhap.includes('일지')) yItems.push({ t: '2027 사람이 붙는 해', b: '일지에 합이 걸린다 — 인연·동료·손님이 들어오니 문을 열어 둬라.' });
     if (goods.length) yItems.push({ t: `잡을 달 — 음력 ${goods[0].mo.m}월`, b: `${monthStartSolar(2027, goods[0].mo.m)} 무렵부터 ${goods[0].ten} 기운이 들어와 계약·매출·좋은 소식이 붙는다.` });
     yItems.push({ t: `쓸 기운 ${gw.primary}`, b: `${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num} — ${ge.habit.split(',')[0]}.` });
-    const carrotYear = carrotCard(ch, { kicker: '올해·내년의 당근', headline: `${y26.score >= y27.score ? '2026~2027' : '2027 정미년'} — 확실히 들어오는 복`, items: yItems.slice(0, 5), tail: `당근은 <b>${y27.score >= 58 ? '내년에 크게' : '지금 기존 판을 단단히 지키는 것'}</b>이다. 쓴소리는 조심할 것을 피하라는 뜻이지, 너를 부정하는 말이 아니다.` });
+    const carrotYear = carrotCard(ch, { kicker: '올해·내년의 복', headline: `${y26.score >= y27.score ? '2026~2027' : '2027 정미년'} — 확실히 들어오는 복`, items: yItems.slice(0, 5), tail: `복은 <b>${y27.score >= 58 ? '내년에 크게' : '지금 기존 판을 단단히 지키는 것'}</b>이다. 쓴소리는 조심할 것을 피하라는 뜻이지, 너를 부정하는 말이 아니다.` });
     const examples = `<ul><li><b>이직·이사·계약을 앞뒀다면 —</b> ${y27.score >= 62 ? '2027년에 맞춰라. 그전에는 몸과 서류(자격·계약서)를 다져 둬라.' : y27.score >= 48 ? '무리하게 밀지 말고, 2027년 평달에 조건을 정리해 잡아라.' : '큰 계약·이사는 2028년으로 넘겨라. 지금은 기존 판을 지키는 게 이긴 이상다.'}</li><li><b>돈을 굴릴 일이 생기면 —</b> ${y27.gongmangHit ? '공망이 들어온 해다 — 기대한 수익·회수는 반만 온다고 봐라. 들어온 돈은 그날 바로 묶어라.' : '들어온 돈은 24시간 안에 쓸 돈·묶을 돈·손대지 않을 돈으로 쪼개라.'}</li><li><b>사람과 부딪칠 때 —</b> ${ws27.label}에는 말을 아껴라. 보내기 전에 한 번 읽고, 하루 뒤에 답해라.</li><li><b>몸이 먼저 신호를 보내면 —</b> 잠·밥·물 셋을 먼저 챙겨라. ${gw.primary} 기운을 채우는 ${ge.habit.split(',')[0]}부터.</li></ul>`;
     const gaewoonYear = `<div class="gw-card"><div class="gw-title"><span class="gw-el el-${gw.primary}">${gw.primary}</span> ${ge.name} 기운 — 올해·내년에 하는 개운법</div><ul class="gw-list"><li><b>색·숫자·방향</b> ${ge.color} · 숫자 ${ge.num} · ${ge.dir}</li><li><b>음식·차</b> ${ge.food}</li><li><b>일상 습관</b> ${ge.habit}</li><li><b>환경·취미</b> ${ge.env} · ${ge.hobby}</li></ul></div><p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p>`;
 
     return {
       no: 3, seal: '三', id: 'year', title: '올해 들어오는 복', sub: `2026 병오 ${y26.score}점 · 2027 정미 ${y27.score}점 · 토정비결 ${tg.code}괘`, teaser: `2027 정미년 ${y27.score}점 · 토정비결 ${tg.code}괘 — ${y27.score >= 62 ? '잡아야 할 해' : y27.score >= 48 ? '다지는 해' : '참아야 할 해'}`, lead, premiumKey: 'year',
       blocks: [
-        { h: '⓪ 먼저 당근 — 올해·내년에 들어오는 확실한 복', body: carrotYear, easy: false },
+        { h: '⓪ 타고난 복 — 올해·내년에 들어오는 확실한 복', body: carrotYear, easy: false },
         { h: '점수 판 — 평균 기준선에서 어디쯤인가', body: scoreBoard, easy: false },
         { h: '① 2026 병오년 — 지금 이 전환기', body: b1 },
         { h: '② 2027 정미년 — 들어오는 복', body: b2 },
@@ -1992,13 +1992,13 @@
     if (salNames.includes('역마살')) ctItems.push({ t: '움직이며 번는 돈', b: '역마살 — 온라인·유통·출장·중개처럼 움직이는 곳에 돈줄이 있다.' });
     ctItems.push({ t: `돈이 들어오는 해 ${goodYears[0].year}년`, b: `${gz(goodYears[0])} — ${goodYears[0].parts.length ? goodYears[0].parts.join(' · ') : goodYears[0].tenS} 기운, 목돈이 가장 크게 움직이는 해.` });
     ctItems.push({ t: `평생 돈이 트이는 대운`, b: `${moneyDaeun.age}~${moneyDaeun.age + 9}세 ${gz(moneyDaeun)} 대운(${moneyDaeun.score}점) — 평생 돈이 가장 크게 트이는 10년.` });
-    const carrotMoney = carrotCard(ch, { kicker: '돈복의 당근', headline: `${head} — 그래도 네 돈그릇에 확실히 타고난 복`, items: ctItems.slice(0, 5), tail: envyLine(ch) });
+    const carrotMoney = carrotCard(ch, { kicker: '돈복의 타고난 밑천', headline: `${head} — 그래도 네 돈그릇에 확실히 타고난 복`, items: ctItems.slice(0, 5), tail: envyLine(ch) });
     const gaewoonMoney = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p><p class="muted">돈복에서 채울 기운은 <b>${gw.primary}</b>(${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num}) — ${ge.habit.split(',')[0]}. 전체 처방은 평생 팔자 장부 하단에 있다.</p>`;
     const summary = `[청양 강수덕 · 돈복] ${fullGz(ch)} · 돈그릇 ${m.score}점(등급 ${m.grade} · ${scoreBand(m.score).label}) · ${head}`;
     return {
       no: 4, seal: '四', id: 'money', title: '내 팔자에 돈복은 얼마나 있나', sub: `돈그릇 ${m.score}점 · 등급 ${m.grade} · ${scoreBand(m.score).label}`, teaser: `${m.score}점(${scoreBand(m.score).label}) — ${head}`, lead, premiumKey: 'money',
       blocks: [
-        { h: '⓪ 먼저 당근 — 네 돈복에 타고난 복', body: carrotMoney, easy: false },
+        { h: '⓪ 타고난 돈복 — 네 돈복에 타고난 복', body: carrotMoney, easy: false },
         { h: '① 돈그릇 — 몇 점인고 하니', body: b1 },
         { h: '② 버는 재주 — 돈이 들어오는 통로', body: earn },
         { h: '③ 새는 구멍 — 어디로 빠져나가나', body: leakHtml },
@@ -2139,13 +2139,13 @@
     if (guin.includes('천을귀인')) ltItems.push({ t: '천을귀인', b: '어려울 때 손 잡아 주는 귀인이 사람 인연으로도 들어온다.' });
     if (hitYears.length) ltItems.push({ t: `인연이 들어오는 해 ${hitYears[0].year}년`, b: `${gz(hitYears[0])} — ${TEN_GROUP[hitYears[0].tenS] === starGroup || TEN_GROUP[hitYears[0].tenB] === starGroup ? (isF ? '남자 별' : '여자 별') + '이 직접 들어온다' : '일지에 합이 걸린다'}.` });
     ltItems.push({ t: `쓸 기운 ${gw.primary}`, b: `${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num} — ${ge.habit.split(',')[0]}.` });
-    const carrotLove = carrotCard(ch, { kicker: '인연의 당근', headline: `${head} — 그래도 네 인연에 확실히 타고난 복`, items: ltItems.slice(0, 5), tail: envyLine(ch) });
+    const carrotLove = carrotCard(ch, { kicker: '인연의 타고난 복', headline: `${head} — 그래도 네 인연에 확실히 타고난 복`, items: ltItems.slice(0, 5), tail: envyLine(ch) });
     const gaewoonLove = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p><p class="muted">인연에서 채우면 좋은 기운은 <b>${gw.primary}</b>(${ge.color}, ${ge.dir}, 숫자 ${ge.num}) — ${ge.habit.split(',')[0]}. 사람을 만나는 자리에서도 이 기운을 곁에 둬라.</p>`;
     const summary = `[청양 강수덕 · 인연] ${fullGz(ch)} · 인연운 ${L.score}점(${scoreBand(L.score).label}) · ${head}`;
     return {
       no: 5, seal: '五', id: 'love', title: '내 인연은 어디에 있나', sub: `인연운 ${L.score}점 · ${scoreBand(L.score).label} · ${isF ? '관성(남자 별)' : '재성(여자 별)'} ${L.star}개`, teaser: `${L.score}점(${scoreBand(L.score).label}) — ${head}`, lead, premiumKey: 'love',
       blocks: [
-        { h: '⓪ 먼저 당근 — 네 인연에 타고난 복', body: carrotLove, easy: false },
+        { h: '⓪ 타고난 인연복 — 네 인연에 타고난 복', body: carrotLove, easy: false },
         { h: '① 타고난 인연의 별 — 몇 개인고 하니', body: gaugeHTML(L.score, { note: '인연운 점수 — 평균 기준선(보통 55~65점대)에서 어디쯤인지 보면 된다.' }) + st },
         { h: '② 배우자 자리(일지) — 어떤 사람이 앉나', body: seat },
         { h: '③ 기운이 부딪칠 때 — 인연을 흔드는 충돌 조합', body: clashHtml, premium: true },
@@ -2318,13 +2318,13 @@
       { t: '서로의 무기', b: `${na}: ${DM[dA].weapon.split(',')[0]} / ${nb}: ${DM[dB].weapon.split(',')[0]}` },
       { t: `둘의 개운 기운 ${gwA.primary}`, b: `${geA.color} 색 소품·${geA.dir} 자리·숫자 ${geA.num} — 둘 다 같이 해보면 좋다.` }
     ];
-    const carrotMatch = carrotCard(chb, { kicker: '궁합의 당근', headline: `${na} × ${nb} — 둘 사이에 확실히 좋은 것`, items: mcItems.slice(0, 5), tail: `점수가 낮아도 당근은 있다 — <b>${seatKind}</b>의 관계와 <b>${stemKind}</b>의 호흡. 나쁜 자리만 피하면 이 인연도 제 몫을 한다.` });
+    const carrotMatch = carrotCard(chb, { kicker: '궁합의 타고난 복', headline: `${na} × ${nb} — 둘 사이에 확실히 좋은 것`, items: mcItems.slice(0, 5), tail: `점수가 낮아도 좋은 점은 있다 — <b>${seatKind}</b>의 관계와 <b>${stemKind}</b>의 호흡. 나쁜 자리만 피하면 이 인연도 제 몫을 한다.` });
     const gaewoonMatch = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gwA.line}</p><p class="muted">궁합에서 채우면 좋은 기운은 <b>${gwA.primary}</b>(${geA.color}, ${geA.dir}, 숫자 ${geA.num}) — 둘이 같이 ${geA.habit.split(',')[0]}.</p>`;
     const summary = `[청양 강수덕 · 궁합] ${na}(${gz(A.d)}) × ${nb}(${gz(B.d)}) · ${relLabel} · ${sc}점(${grade} · ${scoreBand(sc).label}) ${headline}`;
     return {
       no: 6, seal: '六', id: 'match', title: '둘이 함께 살 팔자인가', sub: `${na}(${gz(A.d)}) × ${nb}(${gz(B.d)}) · ${relLabel}`, teaser: `${sc}점 ${grade} — ${headline}`, lead: `${sc}점 <b>${grade}</b> · ${scoreBand(sc).label} — ${headline}`, score: sc, grade, premiumKey: 'match',
       blocks: [
-        { h: '⓪ 먼저 당근 — 둘 사이에 확실히 좋은 것', body: carrotMatch, easy: false },
+        { h: '⓪ 먼저 좋은 점 — 둘 사이에 확실히 좋은 것', body: carrotMatch, easy: false },
         { h: '① 한눈에 보는 궁합', body: b1 },
         { h: '② 기질 호흡 — 물과 기름인가, 손과 장갑인가', body: b2 },
         { h: '③ 감정과 생활 리듬 — 붙는 자리, 틀어지는 자리', body: b3 },
@@ -2426,14 +2426,14 @@
     const bdBest = ch.daeunList.slice().sort((a, b) => b.score - a.score)[0];
     btItems.push({ t: `확장하기 좋은 때 ${bdBest.age}~${bdBest.age + 9}세`, b: `${gz(bdBest)} 대운(${bdBest.score}점) — 이 10년이 사업이 제일 잘 트이는 판이다.` });
     btItems.push({ t: `쓸 기운 ${gw.primary}`, b: `${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num} — ${ge.habit.split(',')[0]}.` });
-    const carrotBiz = carrotCard(ch, { kicker: '사업의 당근', headline: `${head} — 그래도 네 사업에 확실히 타고난 무기`, items: btItems.slice(0, 5), tail: envyLine(ch) });
+    const carrotBiz = carrotCard(ch, { kicker: '사업의 타고난 무기', headline: `${head} — 그래도 네 사업에 확실히 타고난 무기`, items: btItems.slice(0, 5), tail: envyLine(ch) });
     const gaewoonBiz = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p><p class="muted">사업에서 채우면 좋은 기운은 <b>${gw.primary}</b>(${ge.color}, ${ge.dir}, 숫자 ${ge.num}) — 가게·작업실에 ${ge.env.split(',')[0]} 한 자리만 놓아도 기가 다르게 흐른다.</p>`;
     const rx = c.관성 === 0 ? '시작만 하지 말고, 접는 선부터 종이에 적어 둬라.' : c.비겁 >= 3 ? '사람 들이지 마라. 혼자 해라.' : '크게 벌이기보다 오래 갈 구조를 만들어라.';
     const summary = `[청양 강수덕 · 사업] ${fullGz(ch)} · 사업 체질 ${B.score}점(${scoreBand(B.score).label}) · ${head}`;
     return {
       no: 7, seal: '七', id: 'business', title: '장사와 사업의 흐름', sub: `사업 체질 ${B.score}점 · 1인 ${solo} / 동업 ${coop} / 조직 ${org}`, teaser: `${B.score}점(${scoreBand(B.score).label}) — ${head}`, lead, score: B.score, premiumKey: 'business',
       blocks: [
-        { h: '⓪ 먼저 당근 — 네 사업에 타고난 무기', body: carrotBiz, easy: false },
+        { h: '⓪ 타고난 사업복 — 네 사업에 타고난 무기', body: carrotBiz, easy: false },
         { h: '① 사업 체질 — 몇 점인고 하니', body: b1 },
         { h: '② 벌이는 재주 — 판을 여는 힘', body: earn },
         { h: '③ 접는 재주 — 판을 접는 힘', body: closeT },
@@ -2520,14 +2520,14 @@
     if (h && (hB === '식신' || hB === '상관')) ftItems.push({ t: '시주에 재주 기운', b: '자식이 말·재주가 있고, 내가 그 재주로 먹여 살린다.' });
     if (h && hRel.some(r => r.type === '육합' || r.type === '반합')) ftItems.push({ t: '시지의 합', b: '자식과 정이 끈끈하다 — 멀리 가도 돌아온다.' });
     ftItems.push({ t: `쓸 기운 ${gw.primary}`, b: `${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num} — ${ge.habit.split(',')[0]}.` });
-    const carrotFam = carrotCard(ch, { kicker: '가족·자식의 당근', headline: `${head} — 그래도 네 가족에 확실히 타고난 복`, items: ftItems.slice(0, 5), tail: envyLine(ch) });
+    const carrotFam = carrotCard(ch, { kicker: '가족·자식의 타고난 복', headline: `${head} — 그래도 네 가족에 확실히 타고난 복`, items: ftItems.slice(0, 5), tail: envyLine(ch) });
     const famExamples = `<ul><li><b>자식이 말을 안 들을 때 —</b> ${detail['상관'] >= 1 ? '옳은 말을 세게 하면 아이는 문을 닫는다. 한 번에 한 마디만, 저녁 밥상에서 짧게 해라.' : '“엄마·아빠는 이렇게 생각해”라고 내 생각만 말하고, 아이 말을 끝까지 들어라.'}</li><li><b>자식에게 서운할 때 —</b> ${childCount >= 2 ? '한 아이에게 기대를 다 쏟으면 그 아이가 먼저 지친다. 아이마다 그릇이 다르다고 생각해라.' : '표현을 안 해도 속으론 정이 깊은 아이가 많다. “고맙다” 한 마디가 관계를 바꿔 놓는다.'}</li><li><b>노후가 걱정될 때 —</b> ${hGm ? '시지가 공망이여 — 자식에게 기대기보다 노후 자산·취미·자립을 따로 챙겨라.' : '자식에게 기대지 않고 내 몫을 따로 챙길수록 관계가 오히려 가벼워진다.'}</li><li><b>부모·형제와 부딪칠 때 —</b> 가까운 사이일수록 “네 말이 맞아”를 먼저 해라. 돈·일은 안 섞는 게 낫다.</li></ul>`;
     const gaewoonFam = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p><p class="muted">가족과 함께 채우면 좋은 기운은 <b>${gw.primary}</b>(${ge.color}, ${ge.dir}, 숫자 ${ge.num}) — ${ge.habit.split(',')[0]}.</p>`;
     const summary = `[청양 강수덕 · 자식·가족] ${fullGz(ch)} · ${ch.fam.score}점(${scoreBand(ch.fam.score).label}) · ${head}`;
     return {
       no: 8, seal: '八', id: 'family', title: '자식복과 가족운', sub: `자식·가족운 ${ch.fam.score}점 · ${scoreBand(ch.fam.score).label} · ${isF ? '식상(자식)' : '관성(자식)'} ${childCount}개`, teaser: `${ch.fam.score}점(${scoreBand(ch.fam.score).label}) — ${head}`, lead,
       blocks: [
-        { h: '⓪ 먼저 당근 — 네 가족에 타고난 복', body: carrotFam, easy: false },
+        { h: '⓪ 타고난 가족복 — 네 가족에 타고난 복', body: carrotFam, easy: false },
         { h: '① 자식 자리(시주) — 무엇이 앉았나', body: gaugeHTML(ch.fam.score, { note: '자식·가족운 점수 — 평균 기준선(보통 55~65점대)에서 어디쯤인지 보면 된다.' }) + seat },
         { h: '② 자식의 기운 — 아들·딸, 그리고 인연', body: childT },
         { h: '③ 자식 걱정 끊는 법', body: worryHtml },
@@ -2610,14 +2610,14 @@
     dItems.push({ t: `황금기 ${best2.age}~${best2.age + 9}세 ${gz(best2)}`, b: `${best2.year}년 무렵 시작 — 평생 제일 좋은 대운(${best2.score}점 · ${scoreBand(best2.score).label}).` });
     if (good.length) dItems.push({ t: `잡아야 할 해 ${good[0].year}년 ${gz(good[0])}`, b: `${good[0].score}점 — 이 해에 계약·이사·새 판·큰 결정을 걸어라.` });
     dItems.push({ t: `쓸 기운 ${gw.primary}`, b: `${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num} — ${ge.habit.split(',')[0]}.` });
-    const carrotDaeun = carrotCard(ch, { kicker: '10년 대운의 당근', headline: `${cur.age}~${cur.age + 9}세 대운 — 확실히 잡을 복`, items: dItems.slice(0, 5), tail: envyLine(ch) });
+    const carrotDaeun = carrotCard(ch, { kicker: '10년 대운의 복', headline: `${cur.age}~${cur.age + 9}세 대운 — 확실히 잡을 복`, items: dItems.slice(0, 5), tail: envyLine(ch) });
     const dExamples = `<ul><li><b>이사·이직을 앞뒀다면 —</b> ${cur.score >= 70 ? '지금 대운이 잡아야 할 판이니 밀고 가도 좋다. 단 대운이 바뀌는 해는 피해라.' : '지금은 버티는 판 — 급하게 옮기면 두 번 옮긴다. 다음 대운(또는 좋은 해)을 기다려라.'}</li><li><b>돈을 크게 굴릴 일이 있으면 —</b> ${cur.score >= 70 ? '들어온 돈을 자산으로 묶어 두는 데까지 해라.' : '차용·보증·무리한 투자 금지. 쓸 돈·묶을 돈·손대지 않을 돈으로 통장을 나눠라.'}</li><li><b>대운이 바뀌는 해에는 —</b> ${list.filter(d => d.idx > cur.idx).slice(0, 2).map(d => `${d.year}년(${d.age}세)`).join(', ')} — 이사·이직·관계 정리가 따라오니 그 전 1~2년에 미리 준비해라.</li><li><b>몸이 무거울 때 —</b> ${gw.primary} 기운을 채우는 ${ge.habit.split(',')[0]}부터. 큰 결정은 몸이 편한 날에 해라.</li></ul>`;
     const gaewoonDaeun = `<div class="gw-card"><div class="gw-title"><span class="gw-el el-${gw.primary}">${gw.primary}</span> ${ge.name} 기운 — 10년 대운을 채우는 법</div><ul class="gw-list"><li><b>색·숫자·방향</b> ${ge.color} · 숫자 ${ge.num} · ${ge.dir}</li><li><b>음식·차</b> ${ge.food}</li><li><b>일상 습관</b> ${ge.habit}</li><li><b>환경·취미</b> ${ge.env} · ${ge.hobby}</li></ul></div><p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p>`;
     const summary = `[청양 강수덕 · 10년 대운] ${fullGz(ch)} · 현재 ${cur.age}~${cur.age + 9}세 ${gz(cur)}(${cur.score}점 · ${scoreBand(cur.score).label}) · 황금기 ${best2.age}~${best2.age + 9}세 ${gz(best2)}(${best2.score}점)`;
     return {
       no: 9, seal: '九', id: 'daeun', title: '앞으로 10년의 대운', sub: `지금 ${cur.age}~${cur.age + 9}세 ${gz(cur)} · ${cur.score}점 · ${scoreBand(cur.score).label}`, teaser: `${cur.score}점(${scoreBand(cur.score).label}) ${cur.score >= 70 ? '잡아야 할 판' : cur.score >= 55 ? '다지는 판' : '버텨야 할 판'} · 황금기 ${best2.age}세 ${gz(best2)}`, lead, premiumKey: 'daeun',
       blocks: [
-        { h: '⓪ 먼저 당근 — 이 10년에 확실히 잡을 복', body: carrotDaeun, easy: false },
+        { h: '⓪ 타고난 복 — 이 10년에 확실히 잡을 복', body: carrotDaeun, easy: false },
         { h: '① 지금 서 있는 대운', body: now },
         { h: '② 대운 타임라인 — 평생 10년의 물줄기', body: tl, raw: true, easy: false },
         { h: '③ 앞으로 10년 — 꺾이는 해·잡아야 할 해', body: ten, premium: true },
@@ -2635,7 +2635,7 @@
   //  · EASY_TERMS / easyBoxFor : 「무슨 소린고 하니…」 쉬운 풀이 박스
   //  · scoreBand / gaugeHTML  : 모든 점수 → 등급 라벨 + 평균 기준선 게이지
   //  · EL_GAEWOON / SAL_GAEWOON / gaewoon : 부족한 기운 채우기 · 센 살 다루기
-  //  · chartStrengths / carrotCard / envyLine : 확실한 당근(긍정 포인트)
+  //  · chartStrengths / carrotCard / envyLine : 확실한 복(긍정 포인트)
   //  · storyHTML : 「청양 강수덕은 누구인가」 전용 스토리
   // ============================================================
 
@@ -2839,7 +2839,7 @@
     return { primary, showEls, lackEls, maxEl, elHtml, salHtml, line, teaserHtml, topSal, salShort };
   }
 
-  // ---------- 4) 확실한 당근 — 긍정 포인트 카드 ----------
+  // ---------- 4) 타고난 복 — 긍정 포인트 카드 ----------
   function chartStrengths(ch, max) {
     const s = ch.saju, ds = s.d.s, c = ch.prof.counts;
     const dm = DM[ds];
@@ -2893,7 +2893,7 @@
     opts = opts || {};
     const items = opts.items || chartStrengths(ch, opts.max || 4);
     const html = items.map(it => typeof it === 'string' ? `<li>${it}</li>` : `<li><b>${esc(it.t)}</b> — ${it.b}</li>`).join('');
-    return `<div class="carrot-card"><div class="carrot-top"><span class="carrot-seal">福</span><div><div class="carrot-kicker">${esc(opts.kicker || '할매가 확실히 주는 당근')}</div><div class="carrot-title">${esc(opts.headline || '타고난 복 — 할매가 먼저 보여 주고 싶은 것')}</div></div></div><ul class="carrot-list">${html}</ul>${opts.tail ? `<p class="carrot-tail">${opts.tail}</p>` : ''}</div>`;
+    return `<div class="carrot-card"><div class="carrot-top"><span class="carrot-seal">福</span><div><div class="carrot-kicker">${esc(opts.kicker || '하늘이 먼저 얹어 준 복')}</div><div class="carrot-title">${esc(opts.headline || '타고난 복 — 할매가 먼저 보여 주고 싶은 것')}</div></div></div><ul class="carrot-list">${html}</ul>${opts.tail ? `<p class="carrot-tail">${opts.tail}</p>` : ''}</div>`;
   }
 
   // ---------- 5) 청양 강수덕은 누구인가 — 스토리 ----------
@@ -3028,11 +3028,480 @@
     </div>`;
   }
 
+  // ============================================================
+  // 「친구와 나는 전생에 어떤 관계였을까?」 — 무료 바이럴 이벤트 풀이
+  //   두 사람 원국(일간·일지·오행 상생상극·합충형파해·천을귀인)으로
+  //   12종 전생 관계 중 하나를 결정적으로 배정한다. (랜덤 없음 · 같은 조합 = 같은 결과)
+  // ============================================================
+  const PAST_LIFE = [
+    {
+      id: 'lovers', title: '달빛 아래 약속한 애틋한 연인', han: '月下盟約', seal: '緣',
+      one: c => `전생에 ${c.X와} ${c.Y는} 달빛 좋은 날 담장 밑에서 손을 잡고 “다음 생에도 보자”고 약속한 사이여. 약속을 지켰으니 이승에서도 서로가 낯설지 않다.`,
+      scene: c => [
+        `전생의 ${c.X와} ${c.Y는} 같은 마을에서 자란 처녀·총각이었다. 낮에는 서로 눈도 못 마주치면서, 해가 지고 달이 뜨면 담장 밑에서 만나 한 시진을 이야기했다.`,
+        `그러나 집안이 정해 준 혼처가 따로 있어 둘은 끝내 한 지붕 밑에 못 들었다. 마지막 밤, ${c.X가} “다음 생엔 내가 먼저 너를 찾으러 올게” 하고 약속했고, ${c.Y는} 그 말을 세 번 되물었다.`
+      ],
+      good: `이승에서도 처음 만났을 때 묘하게 낯설지 않고, 말을 길게 안 해도 눈빛이 통한다. 둘이 함께 있을 때 남들보다 표정이 먼저 풀린다.`,
+      warn: `약속을 하면 반드시 지켜야 하는 사이여. 사소한 약속 하나 어기는 순간, 전생의 미련이 “역시 너였구나” 하고 한꺼번에 몰려와 서운함이 커진다.`
+    },
+    {
+      id: 'inlaws', title: '한 마을 원수였다가 화해한 사돈', han: '怨結和解', seal: '和',
+      one: c => `전생에 ${c.X와} ${c.Y는} 한 마을에서 나누지 못할 일로 원수처럼 지내다, 자식 혼사 하나로 마주 앉아 술잔을 나누며 화해한 사돈이었어.`,
+      scene: c => [
+        `전생에 두 집은 우물 하나, 논둑 한 뼘 때문에 십 년을 서로 등졌다. 마을 제사 때도 한 상에 안 앉을 만큼 미웠는데, 그러다 둘의 아이들이 서로 좋다고 하니 세상이 뒤집어진 것이여.`,
+        `혼삿날 마당에서 마주 앉은 ${c.X와} ${c.Y는} 한참 말을 못 하다가 먼저 술잔을 낸 쪽이 “지난 일은 자식들이 갚으란 말 같다”고 웃었다. 그날 밤 둘은 그동안 못 한 말을 새벽닭이 울 때까지 나눴다.`
+      ],
+      good: `이승에서도 처음엔 “왜 저리 안 맞지” 싶다가, 한 번 부딪히고 나면 도리어 가까워지는 사이여. 남은 배우자·가족·동업처럼 “엮이고 마는” 자리에서 크게 맞는다.`,
+      warn: `옛 원한을 다시 꺼내지 마라. 말 한마디가 싸해질 때 전생의 싸움 버릇이 올라온다. 지난 일은 지난 일로 두고 돈·집안일은 문서로 분명히 해야 오래 간다.`
+    },
+    {
+      id: 'soldiers', title: '전쟁통에 서로 등 지켜 준 전우', han: '戰地同苦', seal: '戰',
+      one: c => `전생에 ${c.X와} ${c.Y는} 같은 진영에서 밥그릇을 나눠 먹은 전우여. 등 뒤를 서로 맡기고 산을 넘은 사이니 이승에서도 말없이 등이 편하다.`,
+      scene: c => [
+        `난리가 났을 때 ${c.X와} ${c.Y는} 같은 고을에서 끌려나와 제대로 된 갑옷 한 벌 없이 창만 들고 성을 지켰다. 밤이면 둘이 번갈아 불침번을 섰고, 눈이 쌓인 산길에서 굶은 채로 며칠을 버텼다.`,
+        `한 번은 화살이 날아오는데 ${c.X가} ${c.Y의} 어깨를 밀치고 대신 맞았을 것이여. 그 뒤로 둘은 말이 없어도 밥그릇을 반씩 나누고, 훈련 때 몰래 물 한 동이를 대 줬다.`
+      ],
+      good: `위기 앞에서 서로를 의심하지 않는다 — 말이 아니라 행동으로 등을 맡기는 사이. 둘이 같이 있으면 남이 건드리기 어려운 기세가 난다.`,
+      warn: `전우는 같은 편에게만 그렇다. 밖의 사람을 적처럼 대하는 버릇이 올라오면 주변이 떠난다. 그리고 힘든 일을 같이 감당하다 둘 다 지쳐 쓰러지지 않게, 쉬는 날은 정해 둬라.`
+    },
+    {
+      id: 'palace', title: '궁궐 부엌 나인과 내시', han: '宮中隱情', seal: '宮',
+      one: c => `전생에 ${c.X와} ${c.Y는} 궁궐 부엌과 그 옆 복도에서 마주치던 나인과 내시여. 남 모르게 밥 한 그릇을 챙겨 주고, 남 모르게 한 번 더 돌아봐 준 사이여.`,
+      scene: c => [
+        `깊은 궁궐 안, ${c.X는} 부엌 아궁이 앞에서 불을 때고 ${c.Y는} 긴 복도를 오가며 쇠북을 쳤다. 둘은 말 한마디 제대로 못 나누는 처지였지만, ${c.X는} ${c.Y가} 지나갈 시간에 맞춰 달군 밤을 품에 넣어 주고, ${c.Y는} 찬 바람 드는 날 복도 문을 살며시 닫아 놨다.`,
+        `들키면 끝나는 자리여서 둘은 늘 서로 모르는 척 했지만, 그 한 자루 밤이 겨울을 버티게 해 줬다.`
+      ],
+      good: `이승에서 둘은 남 모르게 서로를 챙기는 사이여. 같이 있으면 말수가 줄고 눈짓이 늘고, 힘든 시기에 조용히 밥 한 끼 챙겨 주는 쪽이 된다.`,
+      warn: `숨겨 두는 데 익숙해서 제일 가까운 사람에게도 속을 다 안 보여 준다. “알아서 하겠지” 하고 말을 아끼면 상대는 서운함을 곱씹는다. 좋은 건 말로 꺼내 줘라.`
+    },
+    {
+      id: 'merchant', title: '같은 배 탔던 보부상 단짝', han: '同舟共商', seal: '船',
+      one: c => `전생에 ${c.X와} ${c.Y는} 같은 배를 타고 강을 건너며 등짐을 나눠 멘 보부상 단짝이여. 이익도 나눠 먹고, 눈물도 나눠 먹은 사이여.`,
+      scene: c => [
+        `강을 따라 장터를 돌던 보부상 무리에서 ${c.X와} ${c.Y는} 꼭 붙어 다녔다. 한 사람이 등짐을 메면 다른 사람이 물가에서 배를 붙들었고, 장에서 물건이 안 팔리면 둘이 밤새 자리를 바꿔 가며 손님을 불렀다.`,
+        `한 번은 배가 뒤집힐 뻔한 밤이 있었는데, 둘 다 서로의 등짐부터 챙긴 바람에 둘 다 물에 빠질 뻔했고, 그날 밤 불을 피워 놓고 둘이 한참 웃었을 것이여.`
+      ],
+      good: `같이 뭔가를 해 먹을 때 쿵짝이 맞는다 — 취향이 비슷하고 눈앞의 이익을 나눠도 덜 시샘한다. 장사·모임·공동 작업 자리에 나란히 서면 판이 커진다.`,
+      warn: `정이 많아 장부를 대충 넘기는 게 문제여. “나중에 정산하지 뭐” 하고 돈·역할을 어림하면 그때부터 사이가 어긋난다. 이익은 말로, 문서로 분명히 하고 정은 따로 줘라.`
+    },
+    {
+      id: 'scholar', title: '등잔 아래 동문수학 선비', han: '同門修學', seal: '學',
+      one: c => `전생에 ${c.X와} ${c.Y는} 한 등잔 아래 마주 앉아 글을 베껴 쓴 동문수학 사이여. 머리 결이 닮아서 말을 반만 해도 무슨 소린지 알아듣는다.`,
+      scene: c => [
+        `산골 서당에 머슴을 채워 둔 ${c.X와} ${c.Y는} 밤마다 기름이 아까워 등잔 하나를 반으로 나눠 썼다. 한 사람이 글을 읽으면 다른 사람이 받아 적고, 틀린 글자는 서로 손가락으로 짚어 가며 고쳤다.`,
+        `과거날 한 사람은 붙고 한 사람은 떨어졌는데, 붙은 사람이 떨어진 사람의 붓을 대신 들어 주고 “네 글은 내 글보다 나았다”고 끝까지 안았을 것이여.`
+      ],
+      good: `이승에서도 배우고 익히는 일, 머리 쓰는 일이 잘 맞는 사이여. 둘이 함께 공부하거나 기획하면 남이 몇 날 고민할 걸 반나절에 풀어 낸다.`,
+      warn: `누가 더 맞는지 따지는 버릇이 올라오면 동문이 원수가 된다. “네 말도 맞다”를 먼저 하고 시작해라. 함께 배우는 판 말고는 시험 삼아 겨루지 마라.`
+    },
+    {
+      id: 'siblings', title: '한솥밥 먹던 자매·형제', han: '一釜同食', seal: '兄',
+      one: c => `전생에 ${c.X와} ${c.Y는} 한솥밥을 나눠 먹고 한 이불을 덮었던 자매(남매)여. 이승에서 처음 만나도 “어디서 많이 본 것 같다”는 말이 먼저 나온다.`,
+      scene: c => [
+        `가난한 집에서 태어난 ${c.X와} ${c.Y는} 부모가 일하러 나간 사이 서로를 돌보며 자랐다. 누가 밥이 모자라면 한 숟갈을 덜어 주고, 누가 동네 아이들에게 맞아 오면 다른 사람이 먼저 달려 나갔다.`,
+        `커서 한 사람이 먼 곳으로 시집·장가를 갔지만, 소식이 끊겨도 한번은 꼭 “그 사람 잘 있나” 하고 소문을 물어 왔을 것이여.`
+      ],
+      good: `이승에서도 겉으로는 툭툭 대하면서 속으로는 제일 먼저 챙기는 사이여. 함께 있을 때 굳이 말하지 않아도 각자 편하게 있는 게 큰 힘이 된다.`,
+      warn: `가족이라서 다 용서되리라 기대하는 마음이 문제여. 서운함이 쌓여 “내가 왜 말을 못 해” 하고 한 번에 터진다. 고맙다는 말을 아끼지 마라.`
+    },
+    {
+      id: 'herbs', title: '칠갑산 약초 캐던 의형제', han: '山岳同盟', seal: '藥',
+      one: c => `전생에 ${c.X와} ${c.Y는} 칠갑산 자락에서 함께 약초를 캐던 의형제(자매)여. 땀을 나눠 흘리고 산을 나눠 탄 사이니, 이승에서도 등에 손을 얹으면 마음이 풀린다.`,
+      scene: c => [
+        `깊은 산에서 ${c.X와} ${c.Y는} 새벽에 막걸리 한 사발을 나눠 마시고 약바구니를 메고 안개를 뚫었다. 뱀이 나오는 바위를 한 사람이 지키면 다른 사람이 삽을 들었고, 절벽을 오를 때는 서로의 손목을 잡았다.`,
+        `팔 수 없는 날이면 둘이 함께 산에서 내려와 마을 사람에게 약을 나눠 줬기 때문에, 동네에서는 둘을 “그 산의 두 사람”이라고 불렀다.`
+      ],
+      good: `둘이 있으면 남들이 못 하는 힘든 일도 해내는 근성이 나온다. 운동·현장 일·판 만들기처럼 땀 흘리는 자리에 나란히 서면 서로가 서로의 기둥이 된다.`,
+      warn: `둘 다 고집이 세서 한 번 틀어지면 말이 없다가 끝까지 간다. 그리고 남한테는 의리가 세면서 제 몸은 안 돌본다. 무리한 일은 나눠 하고, 화가 나면 산을 다녀와서 말해라.`
+    },
+    {
+      id: 'debt', title: '조선 말 빚 갚아 준 은인과 객주', han: '恩澤相報', seal: '恩',
+      one: c => `전생에 ${c.X와} ${c.Y는} 조선 말 장터에서 빚 때문에 팔릴 뻔한 사람과, 그 빚을 대신 갚아 준 객주(은인)로 만난 사이여. 한쪽이 손을 내밀었고, 다른 쪽이 평생 잊지 않았다.`,
+      scene: c => [
+        `장성한 장터에서 한 사람이 장사에 실패해 집안까지 잃게 생겼을 때, 다른 사람이 묵묵히 돈주머니를 내어 빚을 정리해 주었다. “나중에 갚아라”고 말하고 그후로 그 이야기를 한 번도 꺼내지 않았을 것이여.`,
+        `은혜를 입은 쪽은 뒤에서 장을 봐 주고, 곡식이 떨어지면 쌀 한 가마를 몰래 대 주며 은인이 어려워질 때 가장 먼저 달려갔다.`
+      ],
+      good: `이승에서도 한쪽이 기대고 다른 쪽이 받쳐 주는 사이여. 어려울 때 부탁할 수 있고, 부탁을 받으면 거칠게 거절을 못 한다 — 그게 이 인연의 값어치여.`,
+      warn: `은원이 뒤바뀌면 사이가 무너진다. 베푼 쪽은 “내가 해 줬잖아”를 꺼내지 말고, 받은 쪽은 “고맙다”를 아끼지 마라. 돈은 반드시 갚고 더는 빚을 만들지 마라.`
+    },
+    {
+      id: 'lantern', title: '등불 들고 길 밝혀 준 은인', han: '燈火引路', seal: '燈',
+      one: c => `전생에 ${c.X와} ${c.Y는} 밤길에 등불을 들고 서로의 앞길을 밝혀 준 사이여. 한 사람이 길을 막으면 다른 사람이 등불을 들어 보여 주고, 그 불로 이승까지 왔다.`,
+      scene: c => [
+        `산길에 날이 저물어 길을 잃은 사람에게 한 사람이 등불을 들고 나와 마을 입구까지 안내해 줬다. 그 뒤로 그 길을 지날 때마다 둘은 번갈아 등불을 들며 밤길이 끝날 때까지 한 발 앞서 갔다.`,
+        `어느 날 등불이 꺼지면 다른 사람이 품에서 불씨를 꺼내 다시 붙였다. 둘은 그 불이 꺼질까 봐 한 번도 바람 부는 쪽으로 서지 않았다.`
+      ],
+      good: `이승에서도 서로가 막혔을 때 “이쪽이야” 하고 방향을 짚어 주는 사이여. 권유·소개·조언이 통한다. 둘이 있으면 남들이 보지 못한 길이 보인다.`,
+      warn: `등불을 든 사람에게 고맙다는 말을 아끼면 그 불이 흐려진다. 가르쳐 주려는 말이 잔소리처럼 들릴 수 있으니, 한 번 말하고 두 번은 기다려 줘라.`
+    },
+    {
+      id: 'market', title: '장터 옆집 국밥집과 쌀집', han: '市井同鄰', seal: '市',
+      one: c => `전생에 ${c.X와} ${c.Y는} 장터 한가운데서 국밥집과 쌀집으로 나란히 문을 열고 산 사이여. 손님이 끊이지 않게 서로 거들어 주고, 저녁이면 팔지 못한 것을 나눠 먹었다.`,
+      scene: c => [
+        `장날이면 국밥 솥에서 김이 모락모락 나고, 옆 쌀집 앞에 쌀가마가 쌓였다. 국밥집 손님이 쌀을 사 가면 쌀집이 싸게 불러 주고, 쌀집 손님이 배고프면 국밥 한 그릇을 말없이 내 놨다.`,
+        `가뭄이 들어 장터가 조용해진 해에도 둘은 문을 늦게까지 열어 놨고, 서로의 손님을 빼앗기보다 “저쪽에도 들러 봐라” 하고 가리켜 줬을 것이여.`
+      ],
+      good: `이승에서도 나란히 서면 서로의 빈자리를 채워 주는 사이여. 가게·일·집안을 할 때 가까이 있으면 서로에게 손님이 붙고, 말하지 않아도 필요한 것을 먼저 챙긴다.`,
+      warn: `가까이 붙는 만큼 “당연히 챙겨 주겠지” 하는 기대가 커지기 쉽다. 서로의 일에 너무 깊이 참견하거나 이익을 계산하면 장터 옆집이 원수가 된다. 고마움 한마디, 정산 한 번은 꼭 해라.`
+    },
+    {
+      id: 'teacher', title: '서당 훈장님과 개구쟁이 제자', han: '師弟之緣', seal: '師',
+      one: c => `전생에 ${c.X와} ${c.Y는} 서당 훈장과 개구쟁이 제자로 만난 사이여. 매를 들면 매를 들고, 그래도 포기하지 않고 끝까지 가르쳤으니 이승에서도 한쪽이 다른 쪽을 이끌게 된다.`,
+      scene: c => [
+        `마을 서당에 들어온 제자는 글씨보다 나뭇가지에 마음을 두는 개구쟁이였다. 훈장은 그 아이를 내치지 않고 글 한 자씩 손을 잡아 가르쳤고, 아이가 낙제를 하면 밤새 불을 켜 주며 기다렸다.`,
+        `훗날 커서 아이는 세상에 나가 글을 알게 됐고, 어른이 되어 돌아와 “그때 글을 가르쳐 주셔서 지금의 내가 됐다”고 훈장에게 절을 했을 것이여.`
+      ],
+      good: `이승에서도 한쪽이 다른 쪽에게 많이 가르쳐 주고, 배우는 쪽이 남보다 빨리 “아, 이거구나” 하고 알아듣는 사이여. 공부·자녀·후배·멘토 자리에서 크게 맞는다.`,
+      warn: `가르치는 쪽이 조급해지면 잔소리가 되고, 배우는 쪽이 “이제 다 안다” 하면 그 자리에서 사이가 어긋난다. 한 번에 한 가지만 가르치고, 고맙다는 말을 꼭 해라.`
+    }
+  ];
+
+  function pastLifeFeats(cha, chb) {
+    const A = cha.saju, B = chb.saju;
+    const dA = A.d.s, dB = B.d.s, elA = SD.STEM_EL[dA], elB = SD.STEM_EL[dB], bA = A.d.b, bB = B.d.b;
+    const rel = SD.branchRelBetween(bA, bB);
+    const sa = (cha.shinsalClass.sal || []).map(x => x.name), sb = (chb.shinsalClass.sal || []).map(x => x.name);
+    const ga = (cha.shinsalClass.guiin || []).map(x => x.name), gb = (chb.shinsalClass.guiin || []).map(x => x.name);
+    const strongSal = ['양인살', '백호대살', '괴강살'];
+    const hasAny = (arr, names) => names.some(n => arr.indexOf(n) >= 0);
+    return {
+      dA, dB, elA, elB, bA, bB,
+      stemHap: ((dA + dB) % 10 === 5 && dA !== dB), sameStem: dA === dB, sameEl: elA === elB && dA !== dB,
+      saengAB: SD.GEN_MAP[elA] === elB, saengBA: SD.GEN_MAP[elB] === elA,
+      geukAB: SD.CTRL_MAP[elA] === elB, geukBA: SD.CTRL_MAP[elB] === elA,
+      saeng: SD.GEN_MAP[elA] === elB || SD.GEN_MAP[elB] === elA,
+      geuk: SD.CTRL_MAP[elA] === elB || SD.CTRL_MAP[elB] === elA,
+      yuk: rel.indexOf('육합') >= 0, banhap: rel.indexOf('반합') >= 0, chung: rel.indexOf('충') >= 0,
+      hyung: rel.indexOf('형') >= 0, pa: rel.indexOf('파') >= 0, hae: rel.indexOf('해') >= 0, sameBranch: bA === bB,
+      wonjin: bA !== bB && [[0, 7], [1, 6], [2, 9], [3, 8], [4, 11], [5, 10]].some(p => (p[0] === bA && p[1] === bB) || (p[0] === bB && p[1] === bA)),
+      guiinAB: (SD.GUIIN_MAP[dA] || []).indexOf(bB) >= 0, guiinBA: (SD.GUIIN_MAP[dB] || []).indexOf(bA) >= 0,
+      xHongyeom: hasAny(sa, ['홍염살', '도화살']) || hasAny(sb, ['홍염살', '도화살']),
+      xYeokma: sa.indexOf('역마살') >= 0 || sb.indexOf('역마살') >= 0,
+      xHwagae: sa.indexOf('화개살') >= 0 || sb.indexOf('화개살') >= 0,
+      xGwimun: sa.indexOf('귀문관살') >= 0 || sb.indexOf('귀문관살') >= 0,
+      xMunchang: hasAny(ga, ['문창귀인', '학당귀인']) || hasAny(gb, ['문창귀인', '학당귀인']),
+      xCheoneul: ga.indexOf('천을귀인') >= 0 || gb.indexOf('천을귀인') >= 0,
+      xAmrok: hasAny(ga, ['암록', '천덕귀인', '월덕귀인']) || hasAny(gb, ['암록', '천덕귀인', '월덕귀인']),
+      anyStrongSal: hasAny(sa, strongSal) || hasAny(sb, strongSal),
+      bothStrongSal: hasAny(sa, strongSal) && hasAny(sb, strongSal),
+      xSinYak: cha.prof.strengthKey === '약' || chb.prof.strengthKey === '약',
+      xBijeop2: cha.prof.counts.비겁 >= 2 || chb.prof.counts.비겁 >= 2,
+      xSik2: cha.prof.counts.식상 >= 2 || chb.prof.counts.식상 >= 2,
+      xIn2: cha.prof.counts.인성 >= 2 || chb.prof.counts.인성 >= 2,
+      xJae: cha.prof.counts.재성 >= 1 && chb.prof.counts.재성 >= 1,
+      rel
+    };
+  }
+
+  function pastLifeScore(f) {
+    const bond = (f.stemHap ? 3 : 0) + (f.yuk ? 2 : 0) + (f.banhap ? 1.5 : 0) + (f.saeng ? 2 : 0) + (f.sameStem ? 2 : 0) + (f.sameEl ? 1 : 0) + ((f.guiinAB || f.guiinBA) ? 1 : 0);
+    const fric = (f.chung ? 3 : 0) + (f.hyung ? 2.5 : 0) + (f.hae ? 1.5 : 0) + (f.pa ? 1.5 : 0) + (f.geuk ? 1.5 : 0);
+    const gl = f.guiinAB || f.guiinBA;
+    return {
+      lovers: (f.stemHap ? 32 : 0) + (f.yuk ? 18 : 0) + (f.banhap ? 8 : 0) + (f.xHongyeom ? 8 : 0) + (f.saeng ? 8 : 0) - fric * 6,
+      inlaws: (f.stemHap ? 12 : 0) + (f.chung ? 20 : 0) + (f.hyung ? 20 : 0) + (f.hae ? 8 : 0) + (f.pa ? 10 : 0) + (f.wonjin ? 18 : 0) + (bond > 0 ? 4 : 0),
+      soldiers: (f.chung ? 26 : 0) + (f.anyStrongSal ? 10 : 0) + (f.bothStrongSal ? 8 : 0) + (f.xBijeop2 ? 8 : 0) + (f.sameEl ? 2 : 0),
+      palace: (f.hae ? 24 : 0) + (f.pa ? 20 : 0) + (f.hyung ? 8 : 0) + (f.saeng ? 8 : 0) + (f.sameEl ? 5 : 0) + (gl ? 6 : 0) + (f.xGwimun ? 4 : 0) + (f.wonjin ? 6 : 0),
+      merchant: (f.yuk ? 26 : 0) + (f.banhap ? 22 : 0) + (f.saeng ? 10 : 0) + (f.xYeokma ? 8 : 0) + (f.sameEl ? 4 : 0) - (f.chung ? 10 : 0),
+      scholar: (f.sameStem ? 20 : 0) + (f.sameEl ? 10 : 0) + (f.xMunchang ? 10 : 0) + (f.banhap ? 8 : 0) + (f.saeng ? 4 : 0) - (f.chung ? 8 : 0),
+      siblings: (f.sameBranch ? 26 : 0) + (f.sameEl ? 8 : 0) + (f.xBijeop2 ? 10 : 0) + (f.sameStem ? 6 : 0) + (f.yuk ? 6 : 0),
+      herbs: (f.anyStrongSal ? 10 : 0) + (f.xBijeop2 ? 8 : 0) + (f.geuk ? 8 : 0) + (f.banhap ? 8 : 0) + (f.sameEl ? 4 : 0) + (f.xHwagae ? 4 : 0) + (f.xYeokma ? 4 : 0),
+      debt: (f.geuk ? 14 : 0) + (gl ? 12 : 0) + (f.xCheoneul ? 4 : 0) + (f.xAmrok ? 4 : 0) + (f.xSinYak ? 4 : 0) + (f.xSik2 ? 2 : 0) + ((f.xSik2 && f.xIn2) ? 6 : 0),
+      lantern: (gl ? 22 : 0) + (f.saeng ? 12 : 0) + (f.xCheoneul ? 6 : 0) + (f.xSinYak ? 6 : 0) + (f.xMunchang ? 4 : 0),
+      market: (f.saeng ? 18 : 0) + (f.xSik2 ? 8 : 0) + (f.xJae ? 6 : 0) + (f.sameEl ? 4 : 0) + (f.banhap ? 6 : 0) - fric * 4,
+      teacher: (f.geuk ? 10 : 0) + (f.xIn2 ? 12 : 0) + (f.xSik2 ? 8 : 0) + ((f.xIn2 && f.xSik2) ? 8 : 0) + (f.saeng ? 4 : 0) + (f.xMunchang ? 4 : 0)
+    };
+  }
+
+  function plStrip(h) { return String(h || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
+
+  function pastLife(cha, chb) {
+    const keyOf = ch => `${ch.saju.solar.y}${String(ch.saju.solar.m).padStart(2, '0')}${String(ch.saju.solar.d).padStart(2, '0')}-${ch.saju.gender}-${ch.saju.time >= 0 ? ch.saju.time : 'x'}`;
+    const kA = keyOf(cha), kB = keyOf(chb);
+    let chX = cha, chY = chb;
+    if (kB < kA) { chX = chb; chY = cha; }
+    const kX = keyOf(chX), kY = keyOf(chY);
+    const f = pastLifeFeats(chX, chY);
+    const seed = hashStr(kX + '|' + kY);
+    const sc = pastLifeScore(f);
+    let best = PAST_LIFE[0].id, bestSc = -1e9;
+    PAST_LIFE.forEach((t, i) => {
+      const jitter = ((seed >>> (i * 2)) % 100) / 100 * 3.9;
+      const v = (sc[t.id] || 0) + jitter;
+      if (v > bestSc) { bestSc = v; best = t.id; }
+    });
+    const tpl = PAST_LIFE.find(t => t.id === best) || PAST_LIFE[0];
+    const nx = nameOf(chX, '한 사람'), ny = nameOf(chY, '다른 사람');
+    const josa = (w, a, b) => { const t = String(w || '').trim(); const code = t.charCodeAt(t.length - 1); let fin; if (code >= 0xAC00 && code <= 0xD7A3) fin = ((code - 0xAC00) % 28) !== 0; else if (code >= 48 && code <= 57) fin = [0, 1, 3, 6, 7, 8].indexOf(code - 48) >= 0; else fin = false; return fin ? b : a; };
+    const tok = (nm) => ({ v: esc(nm), 와: esc(nm) + josa(nm, '와', '과'), 는: esc(nm) + josa(nm, '는', '은'), 가: esc(nm) + josa(nm, '가', '이'), 의: esc(nm) + '의' });
+    const c = { X: esc(nx), Y: esc(ny), X와: tok(nx).와, X는: tok(nx).는, X가: tok(nx).가, X의: tok(nx).의, Y와: tok(ny).와, Y는: tok(ny).는, Y가: tok(ny).가, Y의: tok(ny).의 };
+
+    // 근거 — 실제 조합만 적는다
+    const basis = [];
+    const stemTxt = f.stemHap ? '천간합(자석처럼 끌리는 일간)'
+      : f.sameStem ? '같은 일간(거울을 보는 한 쌍)'
+      : f.sameEl ? '같은 오행, 다른 결'
+      : f.saengAB ? `${esc(nx)}(${f.elA}) → ${esc(ny)}(${f.elB}) 상생`
+      : f.saengBA ? `${esc(ny)}(${f.elB}) → ${esc(nx)}(${f.elA}) 상생`
+      : f.geukAB ? `${esc(nx)}(${f.elA}) → ${esc(ny)}(${f.elB}) 상극`
+      : `${esc(ny)}(${f.elB}) → ${esc(nx)}(${f.elA}) 상극`;
+    basis.push(`일간 ${STEMS[f.dA]}(${f.elA}) × ${STEMS[f.dB]}(${f.elB}) — ${stemTxt}`);
+    const relTxt = [f.yuk ? '육합' : '', f.banhap ? '반합' : '', f.chung ? '충(沖)' : '', f.hyung ? '형(刑)' : '', f.pa ? '파(破)' : '', f.hae ? '해(害)' : '', f.wonjin ? '원진(怨嗔)' : ''].filter(Boolean).join('·') || (f.sameBranch ? '같은 지지' : '무난');
+    basis.push(`일지 ${BRANCHES[f.bA]} × ${BRANCHES[f.bB]} — ${relTxt}`);
+    if (f.guiinAB) basis.push(`${esc(ny)}의 일지 ${BRANCHES[f.bB]} — ${esc(nx)}의 천을귀인 자리`);
+    else if (f.guiinBA) basis.push(`${esc(nx)}의 일지 ${BRANCHES[f.bA]} — ${esc(ny)}의 천을귀인 자리`);
+    else if (f.xCheoneul) basis.push('한쪽 원국에 천을귀인이 붙어 있음');
+    else if (f.xMunchang) basis.push('한쪽 원국에 문창·학당귀인이 붙어 있음');
+    else if (f.xHongyeom) basis.push('홍염·도화의 매력이 흐름');
+    else if (f.xYeokma) basis.push('역마의 발이 붙어 있음');
+    else if (f.xHwagae) basis.push('화개살의 깊은 눈이 있음');
+    else basis.push('두 원국의 오행 분포를 함께 맞춰 봄');
+
+    let friendScore = null;
+    try { friendScore = match(chX, chY, 'friend').score; } catch (e) { friendScore = null; }
+
+    const aName = nameOf(cha, '나'), bName = nameOf(chb, '상대');
+    const shareText = `[청양 강수덕 · 전생 인연] ${aName} × ${bName} — 「${tpl.title}」\n${plStrip(tpl.one(c))}\n두 사람 생년월일만 넣으면 누구나 무료로 전생 인연을 봐 준다: https://mimind1025.github.io/kang-sudeok/`;
+
+    return {
+      id: tpl.id, title: tpl.title, han: tpl.han, seal: tpl.seal,
+      aName, bName,
+      one: tpl.one(c), scene: tpl.scene(c), good: tpl.good, warn: tpl.warn,
+      basis: basis.slice(0, 4), friendScore, shareText
+    };
+  }
+
+  // ============================================================
+  // 「내 앞길을 막는 그림자」 — 뼈 속의 살·귀인 심층풀이 (대표 장부)
+  //   ① 지금 앞길을 가장 세게 붙잡는 그림자(원인)
+  //   ② 왜 같은 자리에서 번번이 막혔는가
+  //   ③ 그 그림자를 뒤집어 내 무기로 쓰는 법
+  //   ④ 진짜 나를 살려 주는 귀인
+  //   모든 문장은 실제 원국(신살·충돌 조합·공망·귀인·오행 편중·형충파해)에 1:1로 붙는다.
+  // ============================================================
+  const SHADOW_SAL = {
+    '백호대살': {
+      grip: `흰 호랑이 한 마리가 앉아 있는 살이여 — “한 번 물면 안 놓는” 기운이지. 평소엔 조용한디, 사람이 선을 넘으면 그 순간 뒤도 안 돌아보고 끊어 버리게 만드는 것이 이 그림자여. 앞길을 막는 건 호랑이가 아니라 — 호랑이가 나오면 주변 사람이 먼저 겁먹고 거리를 둔다는 것이지.`,
+      stuck: `네가 같은 자리에서 번번이 막힌 건 “참을 만큼 참다가 한 번에 다 뒤집어 버리는” 그 버릇 때문이여. 벼르고 있던 자리도 마지막 한마디에 날아가고, 사람도 끝에 가서 정리해 버리니 같은 자리에서 다시 시작하는 일이 되풀이된다.`,
+      flip: `그 호랑이를 “한 방의 집중력”으로 돌려 써라. 남들이 못 내는 결단과 승부처 — 전문직·현장 대장·의료·소방·요식·운동처럼 목숨 걸고 해내는 자리에 두면 호랑이가 네 앞길을 열어 준다. 화가 끓으면 셋 세고 하루 뒤에 말해라. 그 한 박자가 네 평생을 바꾼다.`
+    },
+    '괴강살': {
+      grip: `북두칠성 우두머리 별이 내려앉은 살이여. 남 밑에 두면 병이 나는 기운이지 — 총명하고 시키는 대로 못 하니, 위에서는 너를 “고집 세다” 하고 아래에서는 부딪히게 된다.`,
+      stuck: `같은 자리에서 막히는 이유는 실력이 모자라서가 아니라 “내가 맞다”를 굽히지 못해서여. 남이 세워 준 판에서 정면 부딪히고, 결국 내 이름 걸고 혼자 서야 하는데 그때마다 혼자 감당하려다 지친다.`,
+      flip: `이 별은 오너·강사·반장처럼 “판을 짜는 자리”에 써야 빛난다. 큰 결정은 혼자 내리지 말고 한 사람과 나눠 확인하면 독선이 독주로 안 간다. “네 말도 맞다”를 한 번씩 꺼내는 게 이 별을 다루는 열쇠다.`
+    },
+    '양인살': {
+      grip: `목에 칼을 찬 살이여. 승부처에서 남들이 겁먹을 때 먼저 덤비는 배짱이지만, 그 칼이 한 번 잘못 돌면 가장 가까운 사람에게 꽂힌다.`,
+      stuck: `참다가 욱하는 순간 그 자리에서 다 베어 버리는 게 그림자여. 그 뒤에 밤에 혼자 “내가 왜 그랬지” 하고 후회하지만 이미 벌어진 판은 돌아오지 않는다. 그래서 같은 자리에서 다시 시작하는 일이 잦다.`,
+      flip: `칼은 벽에 걸어 두고 쓸 때만 꺼내라. 미용·의료·칼 쓰는 전문직·운동·현장 일에 이 날을 갈면 무기가 된다. 보내기 전에 한 번 지웠다 다시 쓰는 습관 — 그게 칼을 돈으로 바꾼다.`
+    },
+    '귀문관살': {
+      grip: `귀문(鬼門)이 열려 있는 살이여. 허나 이건 무서운 귀신이 아니라 “남이 아직 눈치 못 챌 때 먼저 느끼는” 촉이 비상하다는 뜻이여. 그 눈이 너무 예민해서 밤에 혼자 꼬아 생각하다 잠 못 이루는 것이 그림자다.`,
+      stuck: `사람 속을 다 읽어 놓고도 읽은 걸 입 밖에 못 내니, 사람은 너를 “무관심한 사람”으로 오해하고 너는 혼자 앓는다. 그 오해가 쌓여 같은 자리에서 사람이 떠나고 마는 거여.`,
+      flip: `상담·기획·작가·심리·분석처럼 “남이 못 보는 걸 보는 일”에 이 눈을 써라. 밤 11시 넘어 혼자 꼬아 생각하는 습관만 끊으면, 그 예민함이 무서운 재주로 남는다.`
+    },
+    '원진살': {
+      grip: `원진(怨嗔)이 걸린 살이여. 이유 없이 자꾸 얽히는 사람이 한 명쯤 있었을 것이여. 제대로 된 사람보다 “안 맞는데 자꾸 엮이는” 사람이 앞길을 붙잡는다.`,
+      stuck: `정작 미워해야 할 사람은 잊고 나를 아껴 준 사람을 원망한 적이 있을 것이여. 서운함이 오래 남아 뒤끝이 길어지니, 같은 자리에서 사람이 멀어지고 다시 시작하게 된다.`,
+      flip: `인연의 선을 분명히 긋고 돈·일은 문서로만 해라. 서운함은 그날그날 말로 풀고 오래 곱씹지 않으면 오히려 관계가 깊어진다 — 원진은 끊는 것이 아니라 거리를 두는 것이 답이다.`
+    },
+    '현침살': {
+      grip: `바늘처럼 뾰족한 글자가 말과 눈을 예리하게 만든 살이여. 남이 못 보는 결을 짚어 내지만, 그 뾰족함이 밖으로도 안으로도 꽂힌다.`,
+      stuck: `한마디 던지고 나서 집에 와서 밤새 그 말을 곱씹고, 상대는 “너는 말이 너무 세다”며 문을 닫는다. 옳은 말을 세게 해서 옳음만 남고 자리가 날아가니 같은 자리에서 막히게 된다.`,
+      flip: `그 칼끝을 정밀한 재주로 바꿔 써라 — 말·글·바느질·의료·디자인처럼 정밀하게 찌르는 일이 네 밥그릇이다. 하루에 칭찬 한 마디를 일부러 붙이면 바늘이 사람을 살린다.`
+    },
+    '홍염살': {
+      grip: `은근한 홍염이 흐르는 살이여. 웃음 한 번에 사람이 마음을 두는데, 정작 너는 “그냥 친절했을 뿐인데” 하고 선을 못 긋는다.`,
+      stuck: `호감과 진심 사이에서 늘 엇갈린다. 들어오는 사람은 많은데 정작 오래 가는 인연은 없고, 오해와 구설이 붙어 같은 자리에서 막힌다.`,
+      flip: `사람 끌어들이는 힘을 방송·영업·뷰티·콘텐츠·브랜딩에 써라 — 그게 돈이 된다. 마음이 없으면 미리 선을 그어라. 호감은 받되 마음은 천천히 줘라.`
+    },
+    '도화살': {
+      grip: `도화가 피어 있네. 가만히 있어도 눈에 띄는 꽃이여 — 대면 영업·뷰티·콘텐츠에서 돈이 되지만, 그 시선이 이성 문제와 구설로 돌아오는 것이 그림자다.`,
+      stuck: `사람의 시선을 인연으로 착각하고 정을 붙였다가, 끝에 가서 “겉만 화려하고 속은 빈 사람”에게 데이기 일쑤여.`,
+      flip: `시선은 돈으로 받고 마음은 천천히 줘라. 접객·방송·콘텐츠·영업에 꽃을 피우면 그게 네 그릇이 된다.`
+    },
+    '역마살': {
+      grip: `바퀴가 발에 붙은 살이여. 한곳에 묶어 두면 병이 나고, “이번엔 정착한다”고 마음먹어도 어느 날 갑자기 짐을 싸고 싶어진다.`,
+      stuck: `옮길 때마다 손에 남는 걸 다 놓고 나오니 발만 바쁘고 쌓이는 게 없다. 같은 자리에서 뿌리를 못 내리는 것이 그림자여.`,
+      flip: `여행·유통·온라인·영업·출장·중개처럼 움직이는 일에 이 발을 써라. 대신 기술·단골·사람 하나만은 꼭 들고 가라 — 그 닻 하나가 이동을 재산으로 만든다.`
+    },
+    '화개살': {
+      grip: `어깨에 도포를 두른 화개살이여. 남이 못 보는 걸 보는 눈이 깊고, 혼자만 아는 세계가 있다. 그 눈이 너를 외롭게 만든다.`,
+      stuck: `사람들 속에 있어도 늘 한 발짝 뒤에 서 있고, “나만 왜 다르지” 하고 벽을 쌓으니 사람이 곁을 못 붙인다.`,
+      flip: `글·예술·기획·연구·명상에 그 눈을 써라. 일주일에 한 번은 사람을 만나 온기를 채워라 — 그 한 번이 재주를 외로움으로 굳지 않게 막는다.`
+    },
+    '공망': {
+      grip: `구멍이 뚫린 자리여 — 아무리 채우려 해도 물이 새는 곳. 그 자리에 기대면 기대한 만큼은 꼭 안 온다.`,
+      stuck: `좋은 일이 와도 다 믿지 못하고 “어차피 안 온다”며 먼저 놓아 버린다. 사람도 돈도 겉만 번지르르하게 왔다가 그 자리에서 빠져나간다.`,
+      flip: `그 구멍을 채우려 하지 말고 옆 기둥으로 옮겨 앉아라. 그 자리엔 기대지 말고, 공부·기록·나눔·취미처럼 결과가 다른 곳에 남는 일에 써라 — 욕심을 반만 내려놓으면 오히려 편해진다.`
+    },
+    '고란살': {
+      grip: `외로운 봉황의 살이 일주에 앉았네. 배우자 인연이 굴곡지고, 혼자 있는 시간이 길다.`,
+      stuck: `첫 인연이 오래가지 않거나 늦게 온다. “나 늦게라도 제 인연이 오긴 올까” 하는 밤이 쌓이며, 그 뜸을 견디지 못하고 서두르면 더 어그러진다.`,
+      flip: `혼자 집중하는 전문 일에 이 기운을 써라. 인연은 늦게라도 천천히 가라 — 늦게 온 인연이 오래 간다.`
+    },
+    '고신살': {
+      grip: `홀로 서는 살이여. 가까운 사이가 옅고 혼자 있는 시간이 길다. 사람들 사이에 있어도 외롭다.`,
+      stuck: `“같이 있어도 나만 바깥” 같은 느낌이 들어 먼저 마음을 닫아 버린다. 그러니 아무리 좋은 인연이 와도 문 안으로 못 들어온다.`,
+      flip: `독립된 일·1인 작업실이 어울린다. 대신 사람 만나는 날을 달력에 미리 박아 두라 — 그 약속 하나가 외로움을 재주로만 남기지 않는다.`
+    },
+    '과숙살': {
+      grip: `홀로 자는 살이여. 같이 살아도 마음의 방이 따로 필요하고, 가까이 붙을수록 부딪힌다. 떨어져 있으면 도리어 정이 간다.`,
+      stuck: `서운함을 말로 안 하고 “알아 주겠지” 하다가 벽을 쌓으니 가까운 사람이 제일 멀어진다.`,
+      flip: `마음의 방을 따로 정해 두고 표현을 한 마디 더 늘려라. 가까운 사람일수록 말로 확인해 줘라 — 그 한 마디가 과숙을 “독립”으로 바꾼다.`
+    }
+  };
+
+  function shadowPick(ch) {
+    const sal = (ch.shinsalClass.sal || []).slice().sort((a, b) => b.weight - a.weight);
+    const combos = allCombos(ch);
+    return {
+      sal, topSal: sal[0] || null, secSal: sal[1] || null,
+      combos, topCombo: combos[0] || null,
+      gm: ch.gongmang, oh: ch.saju.oh, ys: ch.yongsin,
+      zeroEls: EL_ORDER.filter(e => ch.saju.oh[e] === 0)
+    };
+  }
+
+  function shadowCardHTML(ch, topSal, topCombo) {
+    const cls = ch.shinsalClass;
+    const chip = (x, k) => `<span class="seal-chip ${k}"><b>${esc(x.name)}</b><i>${esc(x.where.join('·'))}</i></span>`;
+    const guiin = cls.guiin.slice(0, 3).map(x => chip(x, 'good')).join('') || '<span class="fc-none">기둥에 안 보인다</span>';
+    const sal = cls.sal.slice(0, 4).map(x => chip(x, 'bad')).join('') || '<span class="fc-none">기둥에 안 보인다</span>';
+    const mainName = topSal ? topSal.name : (topCombo ? topCombo.name : ch.yongsin.yong + ' 기운의 빈 자리');
+    const mainWhere = topSal ? topSal.where.join('·') : (topCombo ? topCombo.tag : '오행 분포');
+    return `<div class="sh-card">
+      <div class="sh-kicker">할매가 첫눈에 본 그림자 · 影</div>
+      <div class="sh-pillars">${esc(fullGz(ch))}</div>
+      <div class="sh-main"><span class="sh-seal">影</span><div><div class="sh-name">${esc(mainName)}</div><div class="sh-where">${esc(mainWhere)}</div></div></div>
+      <div class="sh-cols">
+        <div class="sh-col"><div class="sh-col-h">나를 살려 주는 귀인</div><div class="sh-chips">${guiin}</div></div>
+        <div class="sh-col"><div class="sh-col-h">앞길을 붙잡는 살</div><div class="sh-chips">${sal}</div></div>
+      </div>
+    </div>`;
+  }
+
+  function shadow(ch) {
+    const s = ch.saju, prof = ch.prof, c = prof.counts, ys = ch.yongsin;
+    const pk = shadowPick(ch);
+    const topSal = pk.topSal, secSal = pk.secSal, topCombo = pk.topCombo, gm = pk.gm, oh = pk.oh, zeroEls = pk.zeroEls;
+    const info = topSal ? (SHADOW_SAL[topSal.name] || SHADOW_SAL['현침살']) : null;
+    const ge = EL_GAEWOON[ys.yong];
+    const gu = ch.shinsalClass.guiin || [];
+
+    // ---------- 0) 무료 맛보기 ----------
+    let peek = `<p class="fs-open">“어허…. 기둥을 펴 놓고 첫눈에 걸리는 것이 있네.”</p>` + shadowCardHTML(ch, topSal, topCombo);
+    if (topSal) {
+      peek += `<p>네 기둥 <b>${esc(topSal.where.join('·'))}</b>에 <b class="hl-bad">${esc(topSal.name)}</b>이 박혀 있네. ${info.grip}</p>`;
+      if (secSal) peek += `<p>거기에 <b>${esc(secSal.name)}</b>까지 <b>${esc(secSal.where.join('·'))}</b>에 겹쳐 있으니, 그림자가 한 겹 더 깊다.</p>`;
+    } else if (topCombo) {
+      peek += `<p>네 기둥엔 사람을 베는 센 살은 크게 안 보인다. 대신 원국 안에서 <b>${esc(topCombo.name)}</b>이 앞길을 붙잡고 있네. ${topCombo.symptom}</p>`;
+    } else if (zeroEls.length) {
+      peek += `<p>네 기둥엔 센 살도, 크게 부딪치는 조합도 잘 안 보인다. 대신 <b>${esc(zeroEls.join('·'))}</b> 기운이 아예 비어 있어 — 그 빈자리가 앞길을 붙잡는 그림자여.</p>`;
+    } else {
+      peek += `<p>네 기둥엔 유난히 붙잡는 살이 잘 안 보인다. 조용한 대신 판을 흔들 힘이 약하니, 이 그림자가 언제 고개를 드는지 그때를 아는 게 먼저여.</p>`;
+    }
+    peek += `<p class="hit">이 그림자가 <b>왜 같은 자리에서 너를 되풀이해 막는지</b>, <b>그걸 뒤집어 무기로 쓰는 법</b>, <b>진짜 너를 살려 주는 귀인이 누군지</b> — 장부 뒷장에 이어서 적어 놨다.</p>`;
+    const peekBlock = { h: '그림자 맛보기 — 할매가 첫눈에 본 것', body: peek, easy: false };
+
+    // ---------- ① 지금 앞길을 가장 세게 붙잡는 그림자(원인) ----------
+    let b1 = '';
+    if (topSal) {
+      b1 += `<p>할매가 보기엔 지금 네 앞길을 가장 세게 붙잡는 그림자는 <b>${esc(topSal.name)}</b> — <b>${esc(topSal.where.join('·'))}</b>에 박힌 그 살이여.</p>`;
+      b1 += `<p>${info.grip}</p>`;
+      if (secSal) {
+        const s2 = SHADOW_SAL[secSal.name] || SHADOW_SAL['현침살'];
+        b1 += `<p>거기에 <b>${esc(secSal.name)}</b>이 <b>${esc(secSal.where.join('·'))}</b>에 겹쳐 있으니 — ${s2.grip}</p>`;
+      }
+    } else if (topCombo) {
+      b1 += `<p>센 살이 크게 안 보이는 대신, 원국 안에서 <b>${esc(topCombo.name)}</b>이 앞길을 붙잡고 있네.</p><p>${topCombo.symptom}</p>`;
+    } else if (zeroEls.length) {
+      b1 += `<p>네 기둥은 조용하다. 대신 <b>${esc(zeroEls.join('·'))}</b> 기운이 아예 비어 있는 것이 가장 큰 그림자여.</p><p>${ohBluntZero(zeroEls[0])}</p>`;
+    } else {
+      b1 += `<p>네 기둥엔 유난히 붙잡는 살이 안 보인다. 오히려 <b>${ys.gi}</b> 기운이 들어오는 해에 판단이 흐려지는 것이 앞을 막는다.</p><p>${yongsinBlunt(ch)}</p>`;
+    }
+    if (topSal && topCombo) {
+      b1 += `<p>그리고 기둥 안에서 <b>${esc(topCombo.name)}</b>이 같이 걸려 있네. ${topCombo.symptom}</p>`;
+    }
+    b1 += `<p class="muted">그림자는 “없애야 할 흉”이 아니라, 아직 어디에 써야 할지 모르는 센 기운이여. 그래서 아래 두 장에서 이걸 쓰는 법을 적는다.</p>`;
+    const b1Block = { h: '① 지금 앞길을 가장 세게 붙잡는 그림자 — 원인', body: b1, premium: true };
+
+    // ---------- ② 왜 같은 자리에서 번번이 막혔는가 ----------
+    let b2 = '';
+    if (topSal) b2 += `<p>${info.stuck}</p>`;
+    else if (topCombo) b2 += `<p>${topCombo.warn}</p>`;
+    const facts = [];
+    if (topCombo) facts.push(`<b>${esc(topCombo.name)}</b> — ${topCombo.warn}`);
+    if (gm && gm.hits && gm.hits.length) {
+      facts.push(`<b>공망이 ${esc(gm.hits.join('·'))}에 걸렸다</b> — ${gmBlunt(gm.hits[0])}`);
+    }
+    const badRels = (ch.rels || []).filter(r => ['충', '형', '파', '해'].indexOf(r.type) >= 0).slice(0, 2);
+    badRels.forEach(r => facts.push(`<b>${esc(r.type)} ${esc(r.pairLabel)}</b> — ${relBlunt(r, ch)}`));
+    if (prof.strengthKey === '약' && c.재성 >= 2) facts.push(`<b>재다신약(재성 ${c.재성}개 · 신약)</b> — 돈은 보이는데 네 몸이 못 감당한다. 들어올 땐 쓸어담다가 나갈 땐 빚·할부·보증으로 한꺼번에 빠져나간다.`);
+    if (c.식상 >= 3) facts.push(`<b>식상 ${c.식상}개</b> — 재주와 말은 넘치는데 접는 브레이크가 없다. 벌여 놓고 수습을 못 해 같은 자리에서 또 멈춘다.`);
+    if (c.비겁 >= 3) facts.push(`<b>비겁 ${c.비겁}개</b> — 내 고집과 자존심이 뼈에 박혀 남 말을 끝까지 안 듣는다. 사람을 곁에 두어도 결국 혼자 남는다.`);
+    if (c.인성 >= 3 && c.식상 <= 1) facts.push(`<b>인성 ${c.인성}개에 식상 ${c.식상}개</b> — 생각만 산처럼 쌓이고 첫발을 못 뗀다. “더 준비되면” 하다가 판을 통째로 놓친다.`);
+    if (zeroEls.indexOf(ys.yong) >= 0) facts.push(`<b>쓸 기운 ${ys.yong}이 원국에 0개</b> — ${ohBluntZero(ys.yong)}`);
+    if (facts.length) b2 += `<ul>` + facts.slice(0, 5).map(f => `<li>${f}</li>`).join('') + `</ul>`;
+    b2 += `<p class="hit">그러니 네가 게으르거나 운이 없어서가 아니여. 기둥에 걸린 이 자리들이 번번이 발목을 잡은 것이니, 그 자리를 비켜 가는 법만 알아도 판이 바뀐다.</p>`;
+    const b2Block = { h: '② 왜 같은 자리에서 번번이 막혔는가', body: b2, premium: true };
+
+    // ---------- ③ 그림자를 뒤집어 내 무기로 쓰는 법 ----------
+    let b3 = `<p>그림자는 없애는 게 아니라 <b>뒤집어 쓰는 것</b>이여.</p>`;
+    if (topSal) {
+      b3 += `<p>${info.flip}</p>`;
+      if (SAL_GAEWOON[topSal.name]) b3 += `<p><b>할매 처방 —</b> ${SAL_GAEWOON[topSal.name].tip}</p>`;
+    } else if (topCombo) {
+      b3 += `<p><b>살려 쓰는 자리 —</b> ${topCombo.good}</p>`;
+    } else {
+      b3 += `<p>${yongsinBlunt(ch)}</p>`;
+    }
+    if (topSal && topCombo) b3 += `<p><b>살려 쓰는 자리 —</b> ${topCombo.good}</p>`;
+    b3 += `<div class="gw-card"><div class="gw-title"><span class="gw-el el-${ys.yong}">${ys.yong}</span> ${ge.name} 기운 — 오늘부터 하나</div><ul class="gw-list"><li><b>오늘 한 가지</b> ${ge.habit.split(',').slice(0, 2).join(', ')}</li><li><b>입을 색</b> ${ge.color}</li><li><b>들를 곳</b> ${ge.dir} 방향 · ${ge.hobby.split(',')[0]}</li><li><b>한 잔</b> ${ge.food.split(',').slice(0, 2).join(', ')}</li></ul></div>`;
+    b3 += `<p class="muted">부적이나 굿에 돈 쓸 필요 없다. 옷 색 하나, 하루 습관 하나로 이 그림자는 네 편으로 돌아선다.</p>`;
+    const b3Block = { h: '③ 그 그림자를 뒤집어 내 무기로 쓰는 법', body: b3, premium: true };
+
+    // ---------- ④ 진짜 나를 살려 주는 귀인 ----------
+    let b4 = '';
+    if (gu.length) {
+      const g0 = gu[0], gs0 = GUIIN_STORY[g0.name];
+      b4 += `<p>네 기둥 <b>${esc(g0.where.join('·'))}</b>에 <b class="hl-good">${esc(g0.name)}</b>이(가) 붙어 있네. ${gs0 ? gs0.body : (SHINSAL_INFO[g0.name] ? SHINSAL_INFO[g0.name].mean : '')}</p>`;
+      if (gu[1]) b4 += `<p>거기다 <b class="hl-good">${esc(gu[1].name)}</b>까지 <b>${esc(gu[1].where.join('·'))}</b>에 있으니 — ${GUIIN_STORY[gu[1].name] ? GUIIN_STORY[gu[1].name].short : (SHINSAL_INFO[gu[1].name] ? SHINSAL_INFO[gu[1].name].mean : '')}</p>`;
+      if (topSal) b4 += `<p>그 살이 너를 끝까지 끌고 가지 못하는 이유가 바로 이 <b>${esc(g0.name)}</b>이여. 살이 흔들릴 때마다 귀인이 슬쩍 손을 잡아 줬을 것이다.</p>`;
+    } else {
+      b4 += `<p>네 기둥엔 돕는 귀인이 또렷이 안 보인다. 그렇다고 귀인이 없는 게 아니여 — 네 사주에 귀인은 “사람”이 아니라 <b>기운</b>으로 온다.</p>`;
+    }
+    const guiinYears = (ch.years || []).filter(yy => yy.year >= 2026 && yy.year <= 2035 && yy.isGuiin).slice(0, 3);
+    if (guiinYears.length) {
+      b4 += `<p><b>천을귀인이 들어오는 해 —</b> ${guiinYears.map(x => `${x.year}년 ${gz(SD.getYearGanzhi(x.year))} (${x.score}점)`).join(' · ')}. 이 해에 사람을 만나고 부탁해라.</p>`;
+    }
+    const bd = ch.bestDaeun;
+    b4 += `<p><b>시기로 오는 귀인 —</b> ${bd.age}~${bd.age + 9}세 ${gz(bd)} 대운(${bd.score}점)이 평생 가장 크게 열리는 판이여.</p>`;
+    b4 += `<p><b>사람으로 오는 귀인 —</b> ${SURNAME_BY_EL[ys.yong]}, ${ge.color} 소품, ${ge.dir} 쪽 자리, 숫자 ${ge.num}. 이런 기운을 가진 사람이 곁에 오면 놓치지 마라.</p>`;
+    b4 += `<p class="rxline">할매 한 줄 — <b>${esc(ys.yong)}</b> 기운을 가까이 두고, <b>${topSal ? esc(topSal.name) : (topCombo ? esc(topCombo.name) : '그림자')}</b>을 ${topSal ? '재주로 뒤집어 써라' : '피하지 말고 무기로 삼아라'}. 이것만 하면 훨씬 크게 먹는다.</p>`;
+    const b4Block = { h: '④ 진짜 나를 살려 주는 귀인', body: b4, premium: true };
+
+    const topName = topSal ? topSal.name : (topCombo ? topCombo.name : (zeroEls[0] ? zeroEls[0] + ' 기운' : ys.gi));
+    const teaser = `뼈 속의 살·귀인 심층풀이 — 앞길을 붙잡은 그림자: ${topName}`;
+    const summary = `[청양 강수덕 · 그림자 심층풀이] ${fullGz(ch)} · ${prof.strength} · 그림자 ${topName} · 용신 ${ys.yong}`;
+
+    return {
+      no: 13, seal: '影', id: 'shadow', title: '내 앞길을 막는 그림자',
+      sub: '뼈 속의 살·귀인 심층풀이',
+      teaser,
+      lead: `기둥을 펴 놓고 첫눈에 걸린 것 — <b>${esc(topName)}</b>. 앞길을 막는 건 살이 아니라, 그 살을 아직 어디에 쓸지 모르는 것이여.`,
+      blocks: [peekBlock, b1Block, b2Block, b3Block, b4Block],
+      rx: `${ys.yong} 기운을 곁에 두고, ${topName}을 무기로 뒤집어 써라.`,
+      premiumKey: 'life',
+      summary
+    };
+  }
+
   SD.R = { esc, hashStr, pick, gz, gzk, nameOf, DM, TEN_MEAN, SHINSAL_INFO, pillarData, pillarBoard, ohBars, tenBars, meter, tag,
     EASY_TERMS, easyBoxHTML, easyBoxFor, easyItemsFor, easyBoxMake, easyCombo, scoreBand, bandNote, gaugeHTML, inlineGauge,
     PERSONA_TYPES, personaType, personaCardHTML,
     EL_GAEWOON, SAL_GAEWOON, gaewoon, chartStrengths, carrotCard, envyLine, STORY_FOLD, storyHTML,
-    firstSight, firstSightRecap, today, lifetime, year, money, love, match, business, family, daeun,
+    firstSight, firstSightRecap, today, lifetime, year, money, love, match, business, family, daeun, shadow, pastLife,
     worstMonth2027, monthStartSolar, TEN_OF_BRANCH, describeSeunHook, coreOneLiner, tenPlaces, placesStr, fullGz,
     REL_LABEL, SAL_STORY, GUIIN_STORY, forceCard,
     COMBO_INFO, allCombos, comboDetail, clashBlockFor, combosHTML, crisisCopy, breakCopy, crisisHookBlock, comboHookBlock, lifeCrisisBlocks, matchClashBlock,

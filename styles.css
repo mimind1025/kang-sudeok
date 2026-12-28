@@ -615,7 +615,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
 .crisis-card.break .crisis-rx{border-left-color:var(--olive);}
 
 /* ============================================================
-   7대 업그레이드 — 쉬운 풀이 · 점수 기준선 게이지 · 당근 · 개운법 · 스토리
+   7대 업그레이드 — 쉬운 풀이 · 점수 기준선 게이지 · 타고난 복 · 개운법 · 스토리
    ============================================================ */
 /* 「무슨 소린고 하니…」 쉬운 풀이 박스 */
 .easy-box{margin:8px 0 2px;padding:9px 11px 8px;border-radius:10px;background:rgba(78,89,66,.07);border:1px dashed rgba(78,89,66,.42);}
@@ -677,7 +677,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
 .tri-row .ig-num{flex:0 0 auto;text-align:right;font-family:var(--serif);font-size:14px;}
 .tri-row .ig-band{flex:0 0 auto;font-style:normal;font-size:10.5px;color:var(--muted);}
 
-/* 확실한 당근 카드 */
+/* 타고난 복 카드 */
 .carrot-card{margin:6px 0 4px;padding:13px 13px 11px;border-radius:13px;border:1px solid rgba(154,118,66,.5);background:linear-gradient(180deg,#FBF1D8,#F3E3BC);box-shadow:inset 0 0 0 1px rgba(255,250,235,.6),0 4px 12px rgba(154,118,66,.14);}
 .carrot-top{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;}
 .carrot-seal{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:linear-gradient(180deg,#B89454,#8A6428);color:#FBF4E2;font-family:var(--serif);font-size:17px;font-weight:700;box-shadow:inset 0 0 0 2px rgba(251,244,226,.4);}
@@ -828,3 +828,109 @@ body.board-dark .sheet-backdrop{background:rgba(5,3,2,.72);}
 
 .fs-notice{margin:28px 0 0;padding-top:14px;border-top:1px solid rgba(237,227,208,.08);font-size:11px;line-height:1.7;color:rgba(237,227,208,.34);text-align:left;}
 .fs-notice .notice-title{color:rgba(237,227,208,.5);font-weight:600;}
+
+/* ============================================================
+   v8 — 강수덕 대표 장부 2장 · 이벤트 풀이(전생 인연) · 「내 앞길을 막는 그림자」
+   ============================================================ */
+/* 대표 장부 가로 스와이프 카드 (딥 블랙 · 딥 와인) */
+.rep-wrap{margin:2px 0 14px;}
+.rep-head{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px;}
+.rep-cap{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--walnut);letter-spacing:.06em;}
+.rep-cap-sub{font-size:11px;color:var(--muted);}
+.rep-scroll{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;margin:0 -2px;}
+.rep-scroll::-webkit-scrollbar{display:none;}
+.rep-card{position:relative;flex:0 0 78%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:14px 14px 12px;border-radius:15px;color:#F3E8D4;overflow:hidden;min-height:174px;}
+.rep-card.rep-shadow{background:linear-gradient(155deg,#17120f 0%,#241a16 48%,#3a1d22 100%);border:1px solid rgba(226,194,134,.4);box-shadow:0 12px 26px rgba(12,8,5,.42),inset 0 0 0 1px rgba(247,240,226,.08);}
+.rep-card.rep-year{background:linear-gradient(155deg,#3c1620 0%,#5a2230 52%,#2a1218 100%);border:1px solid rgba(226,194,134,.4);box-shadow:0 12px 26px rgba(12,8,5,.4),inset 0 0 0 1px rgba(247,240,226,.08);}
+.rep-card::after{content:'';position:absolute;inset:5px;border:1px solid rgba(247,240,226,.12);border-radius:10px;pointer-events:none;}
+.rep-card:active{transform:translateY(1px);}
+.rep-badge{position:absolute;top:10px;right:10px;z-index:1;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:999px;}
+.rep-badge.hot{background:linear-gradient(180deg,#C9A15D,#9A7434);color:#241a12;}
+.rep-badge.new{background:linear-gradient(180deg,#B5484F,#7E2B36);color:#FBF2E2;border:1px solid rgba(251,242,226,.35);}
+.rep-seal{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:linear-gradient(180deg,rgba(226,194,134,.22),rgba(226,194,134,.08));border:1px solid rgba(226,194,134,.5);font-family:var(--serif);font-size:20px;color:#E8C98E;margin-bottom:4px;}
+.rep-title{font-family:var(--serif);font-size:18px;font-weight:800;line-height:1.32;color:#FBF2E0;letter-spacing:.01em;position:relative;z-index:1;}
+.rep-sub{font-size:12px;color:#E2C286;font-weight:600;line-height:1.45;}
+.rep-line{font-size:12px;color:rgba(243,232,212,.72);line-height:1.55;margin-top:2px;}
+.rep-cta{margin-top:auto;padding-top:6px;font-family:var(--serif);font-size:13px;color:#E8C98E;}
+.rep-dark{margin:26px auto 0;max-width:440px;padding:0 22px;}
+.rep-dark .rep-cap{color:#E9D6AE;}
+.rep-dark .rep-cap-sub{color:rgba(237,227,208,.45);}
+.fs-notice-tail{max-width:440px;margin:22px auto 0 !important;padding:14px 22px 0 !important;}
+
+/* 무료 이벤트 풀이 — 첫 페이지(다크) 배너 · 풀이 소반(한지) 카드 */
+.ev-banner{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:14px;padding:12px 12px;border-radius:14px;min-height:62px;}
+.ev-badge{flex:0 0 auto;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:linear-gradient(180deg,#C9A15D,#9A7434);color:#241a12;letter-spacing:.04em;}
+.ev-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.ev-title{font-family:var(--serif);font-size:15.5px;font-weight:700;line-height:1.35;}
+.ev-sub{font-size:11.5px;line-height:1.45;opacity:.8;}
+.ev-arrow{flex:0 0 auto;font-family:var(--serif);font-size:18px;}
+.ev-banner-dark{background:linear-gradient(160deg,rgba(226,194,134,.12),rgba(181,72,79,.12));border:1px solid rgba(226,194,134,.32);color:#F1E3C8;}
+.ev-banner-dark:active{background:rgba(255,246,228,.12);}
+.ev-banner-dark .ev-arrow{color:#E2C286;}
+.ev-banner-dark .ev-sub{color:rgba(241,227,200,.64);}
+.ev-free-tag{margin-left:2px;font-family:var(--sans);font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(78,89,66,.14);border:1px solid rgba(78,89,66,.4);color:var(--olive-2);letter-spacing:.02em;}
+.event-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 13px;border-radius:14px;border:1.5px solid rgba(154,118,66,.55);background:linear-gradient(150deg,#42261f 0%,#3d2b22 52%,#2e3a26 100%);color:#F7F0E2;box-shadow:0 10px 22px rgba(48,30,16,.24);min-height:78px;position:relative;overflow:hidden;}
+.event-card::after{content:'';position:absolute;inset:4px;border:1px solid rgba(247,240,226,.14);border-radius:10px;pointer-events:none;}
+.event-card:active{transform:translateY(1px);}
+.event-seal{flex:0 0 auto;width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#C9A15D,#9A7434);color:#2E2118;font-family:var(--serif);font-size:23px;font-weight:800;}
+.event-main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;z-index:1;}
+.event-title{font-family:var(--serif);font-size:16.5px;font-weight:800;line-height:1.35;color:#FBF3E0;}
+.event-sub{font-size:12px;color:#EBD9B8;line-height:1.5;margin-top:2px;}
+.event-badge{flex:0 0 auto;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(78,89,66,.9);color:#F5F0E1;border:1px solid rgba(245,240,225,.4);}
+
+/* 전생 인연 입력 */
+.ev-slot{padding:14px 13px 6px;}
+.ev-slot-head{display:flex;align-items:center;margin-bottom:8px;}
+.ev-slot-no{font-family:var(--serif);font-size:15.5px;font-weight:700;color:var(--walnut);letter-spacing:.03em;}
+.ev-slot .pick-person{margin-bottom:10px;}
+.ev-slot .pick-person button small{font-weight:400;opacity:.75;font-size:11px;}
+.ev-picked{display:flex;gap:10px;align-items:center;padding:10px 11px;border-radius:10px;border:1px dashed var(--line-2);background:rgba(255,252,246,.6);font-size:13px;line-height:1.5;margin-bottom:10px;}
+
+/* 전생 인연 카드 — 단톡방에 캡처해 올리기 좋게 */
+.pl-card{margin:8px 0 0;}
+.pl-frame{position:relative;padding:18px 16px 15px;border-radius:18px;color:#F4EAD8;background:linear-gradient(165deg,#1c1412 0%,#2a1b22 45%,#1d2733 100%);border:1.5px solid rgba(201,161,93,.62);box-shadow:0 16px 34px rgba(12,8,5,.42),inset 0 0 0 1px rgba(247,240,226,.08);overflow:hidden;}
+.pl-frame::before{content:'';position:absolute;inset:6px;border:1px solid rgba(201,161,93,.28);border-radius:12px;pointer-events:none;}
+.pl-frame::after{content:'緣';position:absolute;right:-14px;bottom:-24px;font-family:var(--serif);font-size:150px;line-height:1;color:rgba(201,161,93,.07);pointer-events:none;}
+.pl-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;}
+.pl-kicker{font-family:var(--serif);font-size:11.5px;letter-spacing:.16em;color:#E2C286;}
+.pl-seal{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:9px;background:linear-gradient(180deg,#C9A15D,#9A7434);color:#2A1D13;font-family:var(--serif);font-size:19px;font-weight:800;box-shadow:inset 0 0 0 2px rgba(42,29,19,.28);}
+.pl-han{text-align:center;font-family:var(--serif);font-size:13px;letter-spacing:.42em;color:rgba(226,194,134,.78);margin:10px 0 2px;padding-left:.42em;position:relative;z-index:1;}
+.pl-title{text-align:center;font-family:var(--serif);font-size:23px;font-weight:800;line-height:1.36;color:#FBF2E0;letter-spacing:.01em;margin:2px 0 8px;position:relative;z-index:1;text-shadow:0 2px 8px rgba(0,0,0,.4);word-break:keep-all;}
+.pl-who{display:flex;justify-content:center;align-items:center;gap:8px;font-family:var(--serif);font-size:14.5px;color:#EBD9B8;margin-bottom:12px;position:relative;z-index:1;}
+.pl-who span{color:#C9A15D;font-size:13px;}
+.pl-one{font-family:var(--serif);font-size:15.5px;line-height:1.78;color:#F5EBD8;text-align:center;margin:0 0 14px;padding:0 2px;position:relative;z-index:1;word-break:keep-all;}
+.pl-scene{background:rgba(255,246,228,.055);border:1px solid rgba(226,194,134,.22);border-radius:12px;padding:11px 12px 10px;margin-bottom:10px;position:relative;z-index:1;}
+.pl-cap{font-family:var(--serif);font-size:12px;font-weight:700;letter-spacing:.1em;color:#E2C286;margin-bottom:6px;}
+.pl-scene p{font-size:14px;line-height:1.78;color:#EADFCB;margin:0 0 8px;word-break:keep-all;}
+.pl-scene p:last-child{margin-bottom:0;}
+.pl-now{display:flex;flex-direction:column;gap:8px;margin-bottom:11px;position:relative;z-index:1;}
+.pl-now-row{border-radius:11px;padding:9px 11px;}
+.pl-now-row.good{background:rgba(78,110,80,.2);border:1px solid rgba(126,160,118,.42);}
+.pl-now-row.warn{background:rgba(140,50,60,.2);border:1px solid rgba(190,100,110,.42);}
+.pl-now-cap{font-family:var(--serif);font-size:12px;font-weight:700;letter-spacing:.06em;margin-bottom:3px;}
+.pl-now-row.good .pl-now-cap{color:#B9D3A8;}
+.pl-now-row.warn .pl-now-cap{color:#F0B4B6;}
+.pl-now-row p{font-size:13.5px;line-height:1.72;color:#EDE2CE;margin:0;word-break:keep-all;}
+.pl-basis{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding-top:10px;border-top:1px dashed rgba(226,194,134,.26);position:relative;z-index:1;}
+.pl-basis b{flex:0 0 100%;font-family:var(--serif);font-size:11.5px;letter-spacing:.06em;color:#E2C286;margin-bottom:1px;}
+.pl-basis span{font-size:11px;line-height:1.5;color:#E9D9BB;background:rgba(255,246,228,.07);border:1px solid rgba(226,194,134,.22);border-radius:999px;padding:2px 9px;}
+.pl-foot{margin-top:10px;text-align:center;font-family:var(--serif);font-size:10.5px;letter-spacing:.08em;color:rgba(237,227,208,.5);position:relative;z-index:1;}
+.pl-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+
+/* 「내 앞길을 막는 그림자」 — 딥 블랙 한지 카드 */
+.sh-card{position:relative;margin:8px 0 12px;padding:14px 12px 12px;border-radius:14px;border:1px solid rgba(226,194,134,.4);background:linear-gradient(160deg,#17120f 0%,#241a16 48%,#3a1d22 100%);color:#F3E8D4;box-shadow:0 12px 26px rgba(12,8,5,.34),inset 0 0 0 1px rgba(247,240,226,.08);}
+.sh-card::before{content:'';position:absolute;inset:4px;border:1px solid rgba(247,240,226,.12);border-radius:10px;pointer-events:none;}
+.sh-kicker{font-family:var(--serif);font-size:12.5px;letter-spacing:.14em;color:#E2C286;text-align:center;position:relative;}
+.sh-pillars{font-family:var(--serif);font-size:17px;letter-spacing:.12em;text-align:center;margin:3px 0 10px;color:#F7EFDF;position:relative;}
+.sh-main{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:10px;position:relative;}
+.sh-seal{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:10px;background:linear-gradient(180deg,#C9A15D,#9A7434);color:#2A1D13;font-family:var(--serif);font-size:24px;font-weight:800;box-shadow:inset 0 0 0 2px rgba(42,29,19,.28);}
+.sh-name{font-family:var(--serif);font-size:22px;font-weight:800;color:#FBF2E0;line-height:1.2;}
+.sh-where{font-size:12px;color:#E2C286;line-height:1.4;}
+.sh-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;}
+.sh-col{padding:8px 8px 9px;border-radius:9px;background:rgba(255,246,228,.055);border:1px solid rgba(226,194,134,.2);min-width:0;}
+.sh-col-h{font-size:11.5px;letter-spacing:.03em;color:#E2C286;padding-bottom:5px;margin-bottom:7px;border-bottom:1px solid rgba(247,240,226,.16);font-weight:600;}
+.sh-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.sh-chips .seal-chip{min-width:52px;padding:4px 6px 3px;}
+.sh-chips .seal-chip b{font-size:12.5px;}
+.sh-chips .seal-chip i{font-size:9.5px;}
+.sh-chips .fc-none{color:rgba(243,232,212,.55);font-size:12px;}

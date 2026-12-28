@@ -23,6 +23,7 @@
   // ---------- 메뉴 ----------
   const MENUS = [
     { id: 'today', seal: '一', title: '할매가 봐주는 오늘의 운세', key: null },
+    { id: 'shadow', seal: '影', title: '내 앞길을 막는 그림자', key: 'life' },
     { id: 'lifetime', seal: '二', title: '내가 타고난 평생 팔자', key: 'life' },
     { id: 'year', seal: '三', title: '올해 들어오는 복 (2026 병오 · 2027 정미)', key: 'year' },
     { id: 'money', seal: '四', title: '내 팔자에 돈복은 얼마나 있나', key: 'money' },
@@ -35,12 +36,13 @@
     { id: 'letters', seal: '信', title: '할매의 편지함', key: null }
   ];
   const MENU_SHORT = {
-    today: '오늘의 운세', lifetime: '평생 팔자', year: '올해의 복', money: '돈복', love: '인연', match: '궁합',
+    today: '오늘의 운세', shadow: '그림자 심층풀이', lifetime: '평생 팔자', year: '올해의 복', money: '돈복', love: '인연', match: '궁합',
     business: '장사·사업', family: '자식·가족운', daeun: '10년 대운', dream: '꿈풀이', letters: '편지함'
   };
   const MENU_BY_ID = {}; MENUS.forEach(m => { MENU_BY_ID[m.id] = m; });
 
   const LOCK_ITEMS = {
+    shadow: ['① 지금 앞길을 가장 세게 붙잡는 그림자의 진짜 정체', '② 왜 같은 자리에서 번번이 막혔는지 — 기둥에 걸린 자리 전부', '③ 그 그림자를 뒤집어 내 무기로 쓰는 법', '④ 진짜 나를 살려 주는 귀인과 그 사람을 알아보는 법'],
     life: ['할매 눈에 걸린 인생의 큰 고비 — 지나온 판과 앞으로 올 판', '기운이 부딪칠 때 — 충돌 조합 풀이(증상·살려 쓰는 법·경고·한 줄 처방)', '네 살을 흔드는 정확한 해와 달 — 2026~2027 꺾이는 달', '평생 돈복의 흐름 — 목돈이 들어오는 해와 샐 해', '피해야 할 인연 유형과 들어오는 시기', '용신·기신·합충·신살·지장간까지 장부 뒷장 전체', '10년 대운 타임라인과 황금기 처방'],
     money: ['평생 돈의 흐름 — 목돈이 들어오는 해', '네게 맞는 돈 버는 방식과 업종', '재물 3계명 — 절대 하지 말 것'],
     love: ['끌리는 사람 · 붙는 사람', '조심할 유형 — 네가 데이는 패턴', '인연이 들어오는 시기', '결혼·재혼·동거 — 할매의 처방'],
@@ -76,6 +78,7 @@
     form: { gender: 'F', cal: 'solar', relation: '가족' },
     match: { rel: 'love', pick: null, chartB: null, relUsed: null },
     dream: { lastQuery: '', result: null, history: [] },
+    ev: null,
     chatMsgs: [], chatPending: false, chatDraft: '',
     delArm: null, resetArm: false,
     sheet: null,
@@ -218,6 +221,7 @@
     if (prefix === 'ob') return state.ob.cal || 'solar';
     if (prefix === 'ap') return state.form.cal || 'solar';
     if (prefix === 'mf') return state.match.newCal || 'solar';
+    if (prefix.indexOf('ev-') === 0 && state.ev) { const s = state.ev[prefix.slice(3)]; return (s && s.cal) || 'solar'; }
     return 'solar';
   }
   function refreshDaySelect(prefix, cal) {
@@ -411,6 +415,7 @@
     if (f.view === 'story') return renderStory();
     if (f.view === 'reading') return renderReading(f.menu);
     if (f.view === 'matchForm') return renderMatchForm();
+    if (f.view === 'event') return renderEvent();
     if (f.view === 'letters') return renderLetters();
     if (f.view === 'letter') return renderLetter(f.letterId);
     if (f.view === 'dream') return renderDream();
@@ -449,6 +454,7 @@
   function menuTeaser(id, ch) {
     try {
       if (id === 'today') { const r = R.today(ch); return r.teaser; }
+      if (id === 'shadow') { const r = R.shadow(ch); return r.teaser; }
       if (id === 'lifetime') { const r = R.lifetime(ch); return r.teaser; }
       if (id === 'year') { const r = R.year(ch); return r.teaser; }
       if (id === 'money') { const r = R.money(ch); return r.teaser; }
@@ -480,6 +486,31 @@
     }
     html += `</div>`;
     return html;
+  }
+
+  // ---------- 대표 장부 2장 — 가로 스와이프 카드 (딥 블랙 · 딥 와인) ----------
+  function repCardsHTML(dark) {
+    return `<div class="rep-wrap${dark ? ' rep-dark' : ''}">
+      <div class="rep-head"><span class="rep-cap">강수덕 대표 장부</span><span class="rep-cap-sub">옆으로 넘겨 보소</span></div>
+      <div class="rep-scroll">
+        <button type="button" class="rep-card rep-shadow" data-action="open-menu" data-id="shadow">
+          <span class="rep-badge hot">HOT</span>
+          <span class="rep-seal">影</span>
+          <span class="rep-title">내 앞길을 막는 그림자</span>
+          <span class="rep-sub">뼈 속의 살·귀인 심층풀이</span>
+          <span class="rep-line">지금 앞길을 붙잡는 그림자와 그걸 뒤집어 무기로 쓰는 법</span>
+          <span class="rep-cta">장부 펼치기 →</span>
+        </button>
+        <button type="button" class="rep-card rep-year" data-action="open-menu" data-id="year">
+          <span class="rep-badge new">NEW</span>
+          <span class="rep-seal">未</span>
+          <span class="rep-title">2027 정미년 신년 사주</span>
+          <span class="rep-sub">올해 들어오는 복 · 2027 월별 흐름</span>
+          <span class="rep-line">정미년에 어느 달에 잡고 어느 달에 조심할지</span>
+          <span class="rep-cta">장부 펼치기 →</span>
+        </button>
+      </div>
+    </div>`;
   }
 
   function renderFirstSight(ch, p) {
@@ -526,17 +557,30 @@
         <button type="button" data-action="open-menu" data-id="dream">꿈풀이</button>
         <button type="button" data-action="open-menu" data-id="letters">편지함</button>
       </div>
+      <button type="button" class="ev-banner ev-banner-dark" data-action="open-event">
+        <span class="ev-badge">무료</span>
+        <span class="ev-main">
+          <span class="ev-title">친구와 나는 전생에 어떤 관계였을까?</span>
+          <span class="ev-sub">두 사람 생년월일로 펴 보는 전생 인연 · 단톡방 공유용</span>
+        </span>
+        <span class="ev-arrow">→</span>
+      </button>
     </div>`;
 
-    // 맨 아래 조용히 — 컴플레인 방지 고지 원문
-    html += `<p class="fs-notice"><span class="notice-title">안내 — </span>${esc(NOTICE)}</p>`;
     html += `</section>`;
+
+    // 대표 장부 2장 — 가로 스와이프 (딜 블랙 · 딜 와인)
+    html += repCardsHTML(true);
+
+    // 맨 아래 조용히 — 컴플레인 방지 고지 원문
+    html += `<p class="fs-notice fs-notice-tail"><span class="notice-title">안내 — </span>${esc(NOTICE)}</p>`;
     return html;
   }
 
   // ---------- 결제 후 소반 (열린 장부 목록) ----------
   function renderBoardUnlocked(ch, p) {
     let html = `<div class="unlocked-banner">✦ 장부가 활짝 열려 있소 — 이제 뒷장까지 다 볼 수 있다.</div>`;
+    html += repCardsHTML(false);
     html += storyBannerHTML(false);
     html += `<div class="sec-title">할매의 풀이 소반</div>
       <div class="board-menu-tip">궁금한 장부를 펼쳐 보소. <b>오늘의 운세·자식·가족·꿈풀이·편지함</b>은 공짜여.</div>
@@ -558,11 +602,21 @@
       </button>`;
     });
     html += `</div>`;
+    // 이벤트 풀이 — 무료 바이럴
+    html += `<div class="sec-title">이벤트 풀이 <span class="ev-free-tag">무료</span></div>
+      <button type="button" class="event-card" data-action="open-event">
+        <span class="event-seal">緣</span>
+        <span class="event-main">
+          <span class="event-title">친구와 나는 전생에 어떤 관계였을까?</span>
+          <span class="event-sub">두 사람 생년월일로 펴 보는 전생 인연 · 무료 · 단톡방 공유용!</span>
+        </span>
+        <span class="event-badge">무료</span>
+      </button>`;
     html += `<p class="notice"><span class="notice-title">안내 — </span>${esc(NOTICE)}</p>`;
     return html;
   }
 
-  function lockZone(key, ctx, ch) {
+  function lockZone(key, ctx, ch, menuId) {
     ch = ch || activeChart();
     // 블러 미리보기 — 실제 프리미엄 본문 일부를 잘라 쓴다
     let peekText = '';
@@ -575,12 +629,12 @@
         const mr = R.match(ch, state.match.chartB, state.match.relUsed || state.match.rel || 'love');
         src = mr.blocks.filter(b => b.premium).map(b => stripHtml(b.body)).join(' ');
       } else {
-        const r = getReading(key === 'life' ? 'lifetime' : key, ch);
+        const r = getReading(menuId || (key === 'life' ? 'lifetime' : key), ch);
         src = r.blocks.filter(b => b.premium).map(b => stripHtml(b.body)).join(' ');
       }
       peekText = src.slice(0, 700);
     } catch (e) { peekText = ''; }
-    const items = LOCK_ITEMS[key === 'life' ? (ctx === 'board' ? 'life' : 'life_one') : key] || LOCK_ITEMS.life;
+    const items = ctx === 'shadow' ? LOCK_ITEMS.shadow : (LOCK_ITEMS[key === 'life' ? (ctx === 'board' ? 'life' : 'life_one') : key] || LOCK_ITEMS.life);
     return `<div class="locked-zone">
       <div class="locked-peek" aria-hidden="true">${esc(peekText)}</div>
       <div class="lock-card">
@@ -597,6 +651,7 @@
   function getReading(menuId, ch) {
     switch (menuId) {
       case 'today': return R.today(ch);
+      case 'shadow': return R.shadow(ch);
       case 'lifetime': return R.lifetime(ch);
       case 'year': return R.year(ch);
       case 'money': return R.money(ch);
@@ -609,7 +664,7 @@
     }
   }
   const ASK_BY_MENU = {
-    today: '오늘 조심할 게 뭐여?', lifetime: '내 팔자에서 제일 조심할 점이 뭐여?', year: '올해 조심할 달이 언제여?',
+    today: '오늘 조심할 게 뭐여?', shadow: '내 앞길 막는 그림자가 뭐여?', lifetime: '내 팔자에서 제일 조심할 점이 뭐여?', year: '올해 조심할 달이 언제여?',
     money: '내 돈은 왜 자꾸 새는 겨?', love: '내 인연은 언제 들어와?', match: '지금 대운에 뭘 해야 하나?',
     business: '사업해도 돼?', family: '자식 걱정', daeun: '지금 대운에 뭘 해야 하나?'
   };
@@ -634,7 +689,7 @@
       if (personaB) html += blkHTML(personaB, '<span class="open-badge">평생 장부</span>');
       // 그 아래에 첫눈 진단을 다시 — 무료 후크
       const fs = R.firstSightRecap(ch);
-      let fsHtml = `<div class="sec-title">할매가 첫눈에 본 기운 — 귀인과 살 · 당근</div>`;
+      let fsHtml = `<div class="sec-title">할매가 첫눈에 본 기운 — 귀인과 살 · 타고난 복</div>`;
       fs.blocks.filter(b => !b.isPersona).forEach(b => { fsHtml += blkHTML(b); });
       html += fsHtml + `<div class="sec-title">평생 팔자 — 장부 본문</div>`;
     }
@@ -648,7 +703,7 @@
         html += `<div class="unlocked-banner">✦ 장부 뒷장이 열려 있소 — 끝까지 읽어 봐라.</div>`;
         prem.forEach(b => { html += blkHTML(b, '<span class="open-badge">열린 장부</span>'); });
       } else {
-        html += lockZone(key, 'menu', ch);
+        html += lockZone(key, menuId === 'shadow' ? 'shadow' : 'menu', ch, menuId);
       }
     }
 
@@ -719,6 +774,153 @@
   }
   function timeOptions(sel) {
     return ['<option value="-1">모름</option>'].concat(SD.HOUR_LABELS.map((l, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${l}</option>`)).join('');
+  }
+
+  // ============================================================
+  // 이벤트 풀이 — 「친구와 나는 전생에 어떤 관계였을까?」 (무료)
+  // ============================================================
+  function evDefaultSlot(pickId) {
+    if (pickId) return { pickId: pickId };
+    return { pickId: 'new', name: '', gender: 'F', cal: 'solar', y: '', m: '', d: '' };
+  }
+  function ensureEv() {
+    if (!state.ev) state.ev = { a: null, b: null, result: null };
+    if (!state.ev.a) state.ev.a = evDefaultSlot(state.activeId || null);
+    if (!state.ev.b) state.ev.b = evDefaultSlot(null);
+    return state.ev;
+  }
+  function openEvent() {
+    closeSheet();
+    ensureEv();
+    state.ev.result = null;
+    state.tab = 'fu';
+    state.fu = { view: 'event' };
+    state.activeReadingId = 'event';
+    state.scrollTop = true;
+    render();
+    window.scrollTo(0, 0);
+  }
+  function evSaveDraft() {
+    const ev = state.ev; if (!ev) return;
+    ['a', 'b'].forEach(sl => {
+      const cur = ev[sl]; if (!cur || (cur.pickId && cur.pickId !== 'new')) return;
+      const n = $('#ev-' + sl + '-name'); if (n) cur.name = n.value;
+      if ($('#ev-' + sl + '-year')) { const raw = readRawDate('ev-' + sl); cur.y = raw.y; cur.m = raw.m; cur.d = raw.d; }
+    });
+  }
+  function evPick(slot, id) {
+    evSaveDraft();
+    const cur = state.ev[slot];
+    cur.pickId = id;
+    if (id === 'new' && cur.y === undefined) { cur.name = cur.name || ''; cur.gender = cur.gender || 'F'; cur.cal = cur.cal || 'solar'; }
+    renderView();
+  }
+  function evSet(slot, field, val) {
+    evSaveDraft();
+    const cur = state.ev[slot];
+    cur[field] = val;
+    if (field === 'cal') refreshDaySelect('ev-' + slot, val);
+    renderView();
+  }
+  function renderEvent() {
+    ensureEv();
+    state.activeReadingId = 'event';
+    let html = detailSticky({ title: '친구와 나는 전생에 어떤 관계였을까?', sub: '두 사람 생년월일로 펴 보는 전생 인연 · 무료', backLabel: '목록', backAction: 'rd-back', seal: '緣' });
+    if (state.ev.result) html += renderPastLifeResult(state.ev.result);
+    else html += renderEventForm();
+    html += detailFoot('event');
+    return html;
+  }
+  function renderEventForm() {
+    const ev = ensureEv();
+    const people = state.people || [];
+    const slotHTML = (slot, label) => {
+      const cur = ev[slot];
+      const chips = people.map(p => `<button type="button" class="${cur.pickId === p.id ? 'on' : ''}" data-action="ev-pick" data-slot="${slot}" data-id="${p.id}">${esc(personLabel(p))} <small>${p.y}.${pad2(p.m)}.${pad2(p.d)}</small></button>`).join('');
+      let body = '';
+      const picked = cur.pickId && cur.pickId !== 'new' ? people.find(x => x.id === cur.pickId) : null;
+      if (picked) {
+        const pc = getChartById(picked.id);
+        body = `<div class="ev-picked"><span class="ledger-id">${esc(personLabel(picked).slice(0, 1))}</span><div><b>${esc(personLabel(picked))}</b> · ${esc(fmtBirth(picked))}<br><span class="muted">${esc(R.gz(pc.saju.d))}일주 · ${SD.ANIMALS[pc.saju.y.b]}띠</span></div></div>`;
+      }
+      if (!picked) {
+        body = `<div class="field"><div class="field-label">이름 <small>안 써도 된다</small></div>
+            <input class="inp" id="ev-${slot}-name" type="text" maxlength="12" placeholder="이름 또는 별칭 (선택)" value="${esc(cur.name || '')}"></div>
+          <div class="row2">
+            <div class="field"><div class="field-label">성별</div>
+              <div class="seg" id="ev-${slot}-gender">
+                <button type="button" data-action="ev-set" data-slot="${slot}" data-field="gender" data-val="F" class="${cur.gender !== 'M' ? 'on' : ''}">여자</button>
+                <button type="button" data-action="ev-set" data-slot="${slot}" data-field="gender" data-val="M" class="${cur.gender === 'M' ? 'on' : ''}">남자</button>
+              </div></div>
+            <div class="field"><div class="field-label">달력</div>
+              <div class="seg three" id="ev-${slot}-cal">
+                <button type="button" data-action="ev-set" data-slot="${slot}" data-field="cal" data-val="solar" class="${(cur.cal || 'solar') === 'solar' ? 'on' : ''}">양력</button>
+                <button type="button" data-action="ev-set" data-slot="${slot}" data-field="cal" data-val="lunar" class="${cur.cal === 'lunar' ? 'on' : ''}">음력</button>
+                <button type="button" data-action="ev-set" data-slot="${slot}" data-field="cal" data-val="leap" class="${cur.cal === 'leap' ? 'on' : ''}">윤달</button>
+              </div></div>
+          </div>
+          <div class="field"><div class="field-label">생년월일 <small>연도는 숫자로, 월·일은 눌러서</small></div>${dateFieldHTML('ev-' + slot, cur.y, cur.m, cur.d, cur.cal || 'solar')}</div>`;
+      }
+      return `<div class="card ev-slot">
+        <div class="ev-slot-head"><span class="ev-slot-no">${label}</span></div>
+        <div class="pick-person">${chips}<button type="button" class="${cur.pickId === 'new' ? 'on' : ''}" data-action="ev-pick" data-slot="${slot}" data-id="new">＋ 직접 입력</button></div>
+        ${body}
+      </div>`;
+    };
+    return `<div class="lead">어허, 돈은 안 받는다. 두 사람 이름이랑 생년월일만 일러 봐 — 할매가 전생 장부에서 두 사람이 어떤 사이였는지 한 장 펴 줄 테니.</div>
+      ${slotHTML('a', '첫째 사람 · 나')}
+      ${slotHTML('b', '둘째 사람 · 친구')}
+      <button type="button" class="btn-primary" data-action="ev-go">할매한테 전생 펴 보기</button>
+      <p class="muted" style="font-size:12px;margin-top:8px">두 사람의 일간·일지·오행·합충·귀인 자리를 실제로 맞춰 보는 무료 이벤트 풀이여. 같은 두 사람이면 언제 봐도 같은 전생이 나온다.</p>`;
+  }
+  function renderPastLifeResult(r) {
+    return `<article class="pl-card" id="pl-card">
+      <div class="pl-frame">
+        <div class="pl-top"><span class="pl-kicker">전생 인연 카드 · 前世 因緣</span><span class="pl-seal">${esc(r.seal)}</span></div>
+        <div class="pl-han">${esc(r.han)}</div>
+        <div class="pl-title">${esc(r.title)}</div>
+        <div class="pl-who"><b>${esc(r.aName)}</b><span>×</span><b>${esc(r.bName)}</b></div>
+        <p class="pl-one">${r.one}</p>
+        <div class="pl-scene"><div class="pl-cap">전생의 한 장면</div>${r.scene.map(p => `<p>${p}</p>`).join('')}</div>
+        <div class="pl-now">
+          <div class="pl-now-row good"><div class="pl-now-cap">이승에서 잘 맞는 점</div><p>${r.good}</p></div>
+          <div class="pl-now-row warn"><div class="pl-now-cap">이승에서 조심할 점</div><p>${r.warn}</p></div>
+        </div>
+        <div class="pl-basis"><b>할매가 본 근거</b>${r.basis.map(x => `<span>${x}</span>`).join('')}</div>
+        <div class="pl-foot">청양 강수덕 · 칠갑산 자락 · 쉰일곱 해 장부${r.friendScore != null ? ` · 이승 인연 ${r.friendScore}점` : ''}</div>
+      </div>
+    </article>
+    <div class="pl-actions">
+      <button type="button" class="btn-ghost btn-wood" data-action="pl-share">단톡방에 올릴 문구 보기</button>
+      <button type="button" class="btn-ghost" data-action="ev-again">다른 친구와 보기</button>
+    </div>
+    <p class="muted" style="font-size:11.5px;text-align:center;margin-top:10px">전생 이야기는 전통 명리학의 일간·일지·오행·합충 조합을 바탕으로 한 재미용 풀이입니다.</p>`;
+  }
+  function evGo() {
+    evSaveDraft();
+    const ev = state.ev;
+    if (!ev) return;
+    const resolve = (slot) => {
+      const cur = ev[slot];
+      const people = state.people || [];
+      if (cur.pickId && cur.pickId !== 'new' && people.find(x => x.id === cur.pickId)) return { chart: getChartById(cur.pickId) };
+      const cal = cur.cal || 'solar';
+      const v = readDateFields('ev-' + slot, cal);
+      if (!v.ok) return { err: v.msg };
+      const nm = (cur.name || '').trim().slice(0, 12);
+      const person = { id: 'ev_' + slot, name: nm, label: nm || (slot === 'a' ? '나' : '친구'), relation: slot === 'a' ? '나' : '지인', gender: cur.gender || 'F', cal: cal, y: v.dt.y, m: v.dt.m, d: v.dt.d, time: -1 };
+      return { chart: SD.analyze(person) };
+    };
+    const ra = resolve('a'), rb = resolve('b');
+    if (ra.err || rb.err) { toast(ra.err || rb.err); return; }
+    if (!ra.chart || !rb.chart) { toast('두 사람 생년월일을 다 채워 봐라.'); return; }
+    const ka = [ra.chart.saju.solar.y, ra.chart.saju.solar.m, ra.chart.saju.solar.d, ra.chart.saju.gender].join('-');
+    const kb = [rb.chart.saju.solar.y, rb.chart.saju.solar.m, rb.chart.saju.solar.d, rb.chart.saju.gender].join('-');
+    if (ka === kb) { toast('한 사람만 두 번 넣으면 어떡하노. 다른 사람 생년월일을 넣어 봐라.'); return; }
+    state.ev.result = R.pastLife(ra.chart, rb.chart);
+    state.scrollTop = true;
+    render();
+    window.scrollTo(0, 0);
   }
 
   // ---------- 편지함 ----------
@@ -1275,6 +1477,14 @@
     // ---- 꿈 ----
     if (a === 'dream-go') { dreamGo(); return; }
     if (a === 'dream-chip') { dreamGo(el.dataset.q); return; }
+
+    // ---- 이벤트 풀이 (전생 인연 · 무료) ----
+    if (a === 'open-event') { openEvent(); return; }
+    if (a === 'ev-pick') { evPick(el.dataset.slot, el.dataset.id); return; }
+    if (a === 'ev-set') { evSet(el.dataset.slot, el.dataset.field, el.dataset.val); return; }
+    if (a === 'ev-go') { evGo(); return; }
+    if (a === 'ev-again') { ensureEv(); state.ev.result = null; state.ev.b = evDefaultSlot(null); state.scrollTop = true; render(); window.scrollTo(0, 0); return; }
+    if (a === 'pl-share') { const r = state.ev && state.ev.result; if (r) openSheet({ type: 'summary', text: r.shareText }); return; }
 
     // ---- 대화 ----
     if (a === 'chat-chip') { chatSend(el.dataset.q); return; }
