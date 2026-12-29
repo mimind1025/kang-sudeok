@@ -43,7 +43,7 @@
         <h4>제3조 (서비스의 제공)</h4>
         <p>회사는 연중 24시간 서비스를 제공하도록 노력합니다. 다만 시스템 점검·교체, 통신 장애, 천재지변 등 회사의 통제를 벗어난 사유로 서비스가 일시 중단될 수 있으며, 이 경우 미리 또는 사후에 안내합니다.</p>
         <h4>제4조 (요금 및 결제)</h4>
-        <p>유료 콘텐츠의 이용 요금은 한 번에 다 열기 9,900원(부가세 포함)이며, 결제 수단과 절차는 결제 화면에 표시합니다. 지인 할인 코드 등 할인 혜택이 적용된 경우에는 할인된 금액으로 결제됩니다.</p>
+        <p>유료 콘텐츠의 이용 요금은 한 번에 다 열기 12,900원(부가세 포함)이며, 결제 수단과 절차는 결제 화면에 표시합니다.</p>
         <h4>제5조 (청약철회 및 환불)</h4>
         <p>청약철회 및 환불은 별도로 고지하는 「환불규정」에 따르며, 「전자상거래 등에서의 소비자보호에 관한 법률」 및 관계 법령이 우선 적용됩니다.</p>
         <h4>제6조 (이용자의 의무)</h4>
@@ -63,7 +63,7 @@
       html: `<h4>1. 수집하는 개인정보 항목</h4>
         <ul>
           <li>사주 입력 정보: 생년월일, 태어난 시(모르는 경우 제외), 성별, 이름 또는 별칭(선택).</li>
-          <li>결제 정보: 상품명, 결제 금액, 결제·주문 번호 및 할인 코드 사용 여부(결제대행사 또는 앱 마켓을 통해 처리).</li>
+          <li>결제 정보: 상품명, 결제 금액, 결제·주문 번호(결제대행사 또는 앱 마켓을 통해 처리).</li>
           <li>후기 작성 정보: 닉네임, 별점, 선택 태그, 후기 내용.</li>
           <li>자동 생성 정보: 기기 내 이용 기록(접속 일시·화면 이용 기록 등은 서비스 운영 과정에서 생성될 수 있음).</li>
         </ul>
@@ -102,9 +102,7 @@
         <p>표시·광고한 내용과 다르거나 계약 내용과 다르게 이행된 경우에는 전자상거래법 제17조 제3항에 따라 콘텐츠를 이용한 날부터 3개월 이내, 또는 그 사실을 안 날이나 알 수 있었던 날부터 30일 이내에 환불을 요청할 수 있습니다.</p>
         <h4>5. 환불 요청 방법과 처리 기한</h4>
         <p>환불 요청은 아래 연락처(이메일 또는 연락처)로 주문 정보와 결제 수단을 알려 주시면 접수합니다. 회사는 환불 사유를 확인한 날부터 3영업일 이내에 결제를 취소하고 환급 조치를 합니다. 카드 결제 취소는 결제대행사(PG) 및 카드사 사정에 따라 카드 명세서 반영까지 3~7영업일이 더 걸릴 수 있습니다.</p>
-        <h4>6. 할인 코드를 사용한 결제 건</h4>
-        <p>지인 할인 코드 등을 적용하여 결제한 경우에도 환불은 할인 적용금액을 기준으로 처리됩니다.</p>
-        <h4>7. 문의처</h4>
+        <h4>6. 문의처</h4>
         <p>상호: 미마인드 · 대표자: 강민경 · 이메일: [입력 예정] · 연락처: [입력 예정]</p>
         <p class="legal-foot">시행일 — 2026년 12월 28일</p>`
     }
@@ -160,7 +158,7 @@
       <p class="rev-card-body">${esc(r.body)}</p>
     </article>`;
   }
-  // 결제 전 첫 페이지 — 9,900원 CTA 바로 위 컴팩트 후기 미리보기 (다크)
+  // 결제 전 첫 페이지 — 12,900원 CTA 바로 위 컴팩트 후기 미리보기 (다크)
   function compactReviewsHTML() {
     const list = reviewsList();
     const sum = SD.api.summary(list);
@@ -219,15 +217,11 @@
   };
 
   const PRODUCTS = [
-    { key: 'life', name: '한 번에 다 열기 · 평생 장부 전체', price: '9,900원', desc: '평생 팔자·재물·인연·사업·궁합·대운·올해의 복 — 장부 전부 + 독대 질문 5회 무료 + 광고 제거', hero: true }
+    { key: 'life', name: '한 번에 다 열기 · 평생 장부 전체', price: '12,900원', desc: '평생 팔자·재물·인연·사업·궁합·대운·올해의 복 — 장부 전부 + 독대 질문 5회 무료 + 광고 제거', hero: true }
   ];
   const PROD_BY_KEY = {}; PRODUCTS.forEach(p => PROD_BY_KEY[p.key] = p);
 
-  // ---------- 지인 할인 코드 (10개 · 이 기기에서 1회) ----------
-  const FRIEND_CODES = ['MD-A7K2', 'MD-P4M9', 'MD-R8W3', 'MD-T2N6', 'MD-H5Q4', 'MD-B9C7', 'MD-Y3X8', 'MD-F6J5', 'MD-L4V2', 'MD-Z8D9'];
-  const COUPON_STORAGE_KEY = 'ksd_used_coupons';
-  const COUPON_DISCOUNT = 3000;
-  const LIFE_PRICE = 9900;
+  const LIFE_PRICE = 12900;
   const INVITE_REWARD_TICKETS = 30;
 
   const REL2MATCH = { '가족': 'family', '연인': 'love', '지인': 'friend', '동료': 'partner' };
@@ -242,7 +236,6 @@
     activeReadingId: null,
     ent: {},
     tickets: 0,
-    coupon: null,
     invite: { code: '', count: 0, used: [] },
     readLetters: [],
     letterSettings: { daily: true, term: true, birth: true, warn: true },
@@ -372,17 +365,8 @@
   }
   function addTickets(n) { state.tickets += n; saveTickets(); }
 
-  // ---------- 지인 할인 코드 ----------
+  // ---------- 가격 표기 ----------
   function won(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
-  function normCoupon(v) { return String(v == null ? '' : v).trim().toUpperCase(); }
-  function usedCoupons() { const a = store.getJSON(COUPON_STORAGE_KEY, []); return Array.isArray(a) ? a : []; }
-  function isCouponUsed(code) { return usedCoupons().indexOf(normCoupon(code)) >= 0; }
-  function markCouponUsed(code) {
-    const c = normCoupon(code); const a = usedCoupons();
-    if (a.indexOf(c) < 0) { a.push(c); store.setJSON(COUPON_STORAGE_KEY, a); }
-  }
-  function couponActive() { return !!state.coupon && FRIEND_CODES.indexOf(state.coupon) >= 0 && !isCouponUsed(state.coupon); }
-  function lifePrice() { return couponActive() ? LIFE_PRICE - COUPON_DISCOUNT : LIFE_PRICE; }
 
   // ---------- 초대 ----------
   function ensureInvite() {
@@ -804,11 +788,11 @@
       <p class="fs-turn-dim">${esc(fs.turn.dim1)}<br>${esc(fs.turn.dim2)}</p>
     </div>`;
 
-    // ④½ 다녀간 손님들 후기 — 9,900원 CTA 바로 위 컴팩트 미리보기 (실제 후기만)
+    // ④½ 다녀간 손님들 후기 — 12,900원 CTA 바로 위 컴팩트 미리보기 (실제 후기만)
     html += compactReviewsHTML();
 
     // ⑤ 잠금 3줄 미리보기(블러) + 단일 CTA
-    const fsCtaLabel = couponActive() ? fs.cta.label.replace('9,900원', won(lifePrice())) : fs.cta.label;
+    const fsCtaLabel = fs.cta.label;
     html += `<div class="fs-lock">
       <div class="fs-lock-blur" aria-hidden="true">${fs.lockItems.map(it => `<p>${esc(it.sub)}</p>`).join('')}</div>
       <ul class="fs-lock-list">${fs.lockItems.map(it => `<li class="fs-lock-item"><span class="fs-lock-ico">🔒</span><span class="fs-lock-main"><span class="fs-lock-h">${esc(it.h)}</span></span></li>`).join('')}</ul>
@@ -923,7 +907,7 @@
         <div class="lock-seal">封</div>
         <div class="lock-title">여기서부터는 할매의 장부 뒷장</div>
         <ul class="lock-list">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        <button type="button" class="btn-more" data-action="open-paywall" data-item="life">한 번에 다 열기 · ${couponActive() ? won(lifePrice()) : '9,900원'}</button>
+        <button type="button" class="btn-more" data-action="open-paywall" data-item="life">한 번에 다 열기 · ${won(LIFE_PRICE)}</button>
         <div class="lock-price">단품 없이 딱 한 번 결제로 전부 열립니다</div>
         <div class="lock-sub">평생 팔자 · 재물 · 인연 · 사업 · 궁합 · 대운 · 올해의 복 · 독대 5회 무료</div>
       </div>
@@ -1589,7 +1573,7 @@
       <div class="premium-card">
         <div class="pc-top">
           <span class="seal">封</span>
-          <div><div class="pc-title">청양 수덕할머니 평생 장부 풀이</div><div class="pc-price">한 번에 다 열기 · ${couponActive() ? won(lifePrice()) : '9,900원'}</div></div>
+          <div><div class="pc-title">청양 수덕할머니 평생 장부 풀이</div><div class="pc-price">한 번에 다 열기 · ${won(LIFE_PRICE)}</div></div>
         </div>
         <p style="font-size:13px;color:var(--ink-2);line-height:1.65">할매가 오십칠 해 장부에 적어 온 것 — 네 타고난 기운(귀인·살), 평생 팔자, 재물·인연·사업·궁합·대운·올해의 복을 끝까지 펼쳐 본다.</p>
         <ul class="lock-list">${LOCK_ITEMS.life.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -1662,33 +1646,15 @@
   function paywallHTML() {
     const hero = PROD_BY_KEY.life;
     const owned = !!state.ent.life;
-    const applied = couponActive();
-    const price = lifePrice();
-    const priceTxt = won(price);
-    const oldPrice = `<s class="pay-was">${won(LIFE_PRICE)}</s>`;
+    const priceTxt = won(LIFE_PRICE);
 
-    let h = `<div class="sheet-title">한 번에 다 열기 · ${applied ? oldPrice + ' ' : ''}<span class="pay-now${applied ? ' on' : ''}">${priceTxt}</span></div>
+    let h = `<div class="sheet-title">한 번에 다 열기 · ${priceTxt}</div>
       <div class="sheet-sub">복잡한 단품 없이 딱 한 번, ${priceTxt}으로 장부 전부와 독대 질문 5회 무료까지 열립니다 <span class="proto-tag">프로토타입 테스트용</span></div>`;
-
-    // 할인 / 쿠폰 코드 (지인 할인 · 이 기기 1회)
-    h += `<div class="coupon-box${applied ? ' applied' : ''}">
-      <div class="coupon-label">할인 / 쿠폰 코드 입력</div>`;
-    if (applied) {
-      h += `<div class="coupon-applied" role="status">지인 할인 적용됨 · -${won(COUPON_DISCOUNT)} <span class="coupon-code">${esc(state.coupon)}</span></div>`;
-    } else {
-      h += `<div class="coupon-row">
-        <input id="coupon-input" class="inp" type="text" maxlength="20" placeholder="할인 코드를 입력해 주세요" autocomplete="off" autocapitalize="characters" aria-label="할인 쿠폰 코드">
-        <button type="button" class="btn-sm solid" data-action="apply-coupon">적용</button>
-      </div>
-      <div id="coupon-msg" class="coupon-msg" role="status" aria-live="polite"></div>`;
-    }
-    h += `<div class="coupon-note">지인 할인 코드는 이 기기에서 1회만 사용할 수 있소.</div></div>`;
 
     h += prodCard(hero, {
       hero: true,
-      priceHTML: applied ? `${oldPrice} ${priceTxt}` : esc(hero.price),
-      btn: owned ? '평생 장부 — 이미 열려 있소' : applied ? `[테스트 결제] ${priceTxt}으로 장부 전체 열기` : '[테스트] 한 번에 다 열기 · 9,900원',
-      foot: owned ? '' : `<div class="test-pay-label">테스트 결제(실제 청구 없음)${applied ? ' · 할인 적용가 ' + priceTxt : ''}</div>`
+      btn: owned ? '평생 장부 — 이미 열려 있소' : `[테스트 결제] ${priceTxt}으로 장부 전체 열기`,
+      foot: owned ? '' : `<div class="test-pay-label">테스트 결제(실제 청구 없음)</div>`
     });
     h += `<div class="sec-title">구매 코드 등록</div>
       <div class="code-row"><input id="code-input" type="text" maxlength="20" placeholder="예: 수덕평생 (테스트 코드)"><button type="button" class="btn-sm solid" data-action="redeem-code">등록</button></div>
@@ -1785,17 +1751,12 @@
 
   // ---------- 구매 / 코드 ----------
   function purchase(key) {
-    const useCode = key === 'life' && !state.ent.life && couponActive() ? state.coupon : null;
-    const paid = lifePrice();
     unlockKey(key);
-    if (useCode) markCouponUsed(useCode);
-    if (key === 'life' && state.coupon) state.coupon = null;
     if (key === 'adfree') { toast('광고 제거 구독이 켜졌소 (프로토타입 · 실제 청구 없음)'); closeSheet(); render(); return; }
     if (key === 'q3') { toast('독대 질문권 3개가 들어왔소 (프로토타입 · 실제 청구 없음)'); closeSheet(); render(); if (state.sheet) renderSheet(); return; }
     if (key === 'q10') { toast('독대 질문권 10개가 들어왔소 (프로토타입 · 실제 청구 없음)'); closeSheet(); render(); return; }
     const name = (PROD_BY_KEY[key] || {}).name || '장부';
-    if (useCode) toast(`${name} — 할인 적용 ${won(paid)} · 테스트 결제(실제 청구 없음)로 잠금이 풀렸소. 이제 끝까지 볼 수 있다.`);
-    else toast(`${name} — 잠금이 풀렸소. 이제 끝까지 볼 수 있다. (프로토타입 · 실제 청구 없음)`);
+    toast(`${name} — 잠금이 풀렸소. 이제 끝까지 볼 수 있다. (프로토타입 · 실제 청구 없음)`);
     closeSheet();
     render();
   }
@@ -1805,20 +1766,9 @@
     if (!v) { toast('구매 코드를 적어 봐라.'); return; }
     if (v === '수덕평생' || v === 'SUDEOK' || v === 'SUDEOK-ALL' || v === '수덕' || v === 'TEST') {
       state.ent.life = true; saveEnt();
-      state.coupon = null;
       toast('평생 장부 코드가 확인됐소 — 장부 전체가 열렸다.');
       closeSheet(); render();
     } else { toast('그 코드는 할매 장부에 없구먼. 다시 확인해 보소.'); }
-  }
-  function applyCoupon() {
-    const inp = $('#coupon-input');
-    const msg = $('#coupon-msg');
-    const showMsg = t => { if (msg) { msg.textContent = t; msg.classList.add('show'); } if (inp) inp.setAttribute('aria-invalid', 'true'); };
-    const code = normCoupon(inp ? inp.value : '');
-    if (!code || FRIEND_CODES.indexOf(code) < 0) { showMsg('코드를 다시 확인해 주세요.'); return; }
-    if (isCouponUsed(code)) { showMsg('이미 사용된 할인 코드예요.'); return; }
-    state.coupon = code;
-    renderSheet();
   }
   function copyText(txt) {
     toast('아래 글자를 길게 눌러 복사해 주시오: ' + txt);
@@ -1892,7 +1842,6 @@
       if (e.key === 'Enter' && e.target && e.target.id === 'chat-input') { e.preventDefault(); chatSend(); }
       if (e.key === 'Enter' && e.target && e.target.id === 'dream-input') { e.preventDefault(); dreamGo(); }
       if (e.key === 'Enter' && e.target && e.target.id === 'invite-input') { e.preventDefault(); applyInvite(); }
-      if (e.key === 'Enter' && e.target && e.target.id === 'coupon-input') { e.preventDefault(); applyCoupon(); }
     });
   }
 
@@ -1981,7 +1930,6 @@
     if (a === 'sheet-close') { closeSheet(); return; }
     if (a === 'purchase') { purchase(el.dataset.key); return; }
     if (a === 'redeem-code') { redeemCode(); return; }
-    if (a === 'apply-coupon') { applyCoupon(); return; }
 
     // ---- 손님 후기 · 약관 ----
     if (a === 'open-reviews') { openReviews(); return; }
@@ -2071,7 +2019,7 @@
     if (a === 'reset-arm') { state.resetArm = true; renderView(); return; }
     if (a === 'reset-confirm') {
       try { Object.keys(localStorage).filter(k => k.indexOf('ksd.') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
-      state.onboarded = false; state.people = []; state.activeId = null; state.ent = {}; state.tickets = 0; state.coupon = null; state.invite = { code: '', count: 0, used: [] }; state.readLetters = []; state.chatMsgs = []; state.chartCache = {}; state.dream = { lastQuery: '', result: null, history: [] };
+      state.onboarded = false; state.people = []; state.activeId = null; state.ent = {}; state.tickets = 0; state.invite = { code: '', count: 0, used: [] }; state.readLetters = []; state.chatMsgs = []; state.chartCache = {}; state.dream = { lastQuery: '', result: null, history: [] };
       state.resetArm = false;
       state.ob = { gender: 'F', cal: 'solar' };
       const obY = $('#ob-year'), obN = $('#ob-name'), obT = $('#ob-time');

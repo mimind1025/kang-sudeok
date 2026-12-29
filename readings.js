@@ -1750,7 +1750,7 @@
       turn: { small: '근디… 딱 하나, 걸리는 게 있다.', big: '근디… 뭔가 하나가 꽉 걸려 있어.', dim1: blocker.p1, dim2: blocker.p2, blockerId: blocker.id },
       lockItems,
       cta: {
-        label: '막힌 기운 확인하고 전부 열기 · 9,900원',
+        label: '막힌 기운 확인하고 전부 열기 · 12,900원',
         sub: '13개 장부 전부 + 내 팔자 유형 + 평생 대운 + 개운법 + 독대'
       }
     };
