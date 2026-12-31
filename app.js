@@ -769,7 +769,7 @@
   // ---------- 대표 장부 2장 — 가로 스와이프 카드 (딥 블랙 · 딥 와인) ----------
   function repCardsHTML(dark) {
     return `<div class="rep-wrap${dark ? ' rep-dark' : ''}">
-      <div class="rep-head"><span class="rep-cap">강수덕 대표 장부</span><span class="rep-cap-sub">옆으로 넘겨 보소</span></div>
+      <div class="rep-head"><span class="rep-cap">수덕할머니 대표 장부</span><span class="rep-cap-sub">옆으로 넘겨 보소</span></div>
       <div class="rep-scroll">
         <button type="button" class="rep-card rep-shadow" data-action="open-menu" data-id="shadow">
           <span class="rep-badge hot">HOT</span>
