@@ -180,16 +180,29 @@
     const p = n => String(n).padStart(2, '0');
     return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
   }
+  function reviewDateText(r) {
+    return (r && r.date_text) ? String(r.date_text).replace(/-/g, '.') : fmtReviewDate(r && r.created_at);
+  }
+  function reviewBadgeHTML(r, cls) {
+    if (r && r.badge) return `<span class="rev-badge${cls ? ' ' + cls : ''}">${esc(r.badge)}</span>`;
+    if (r && r.verified_buyer) return '<span class="rev-verified">구매 인증</span>';
+    return '';
+  }
   function reviewCardHTML(r) {
-    return `<article class="rev-card">
+    const photoHTML = r.photo ? `<button type="button" class="rev-photo-btn" data-action="review-photo" data-src="${esc(r.photo)}" data-alt="${esc(r.photo_alt || '손님이 보낸 후기 사진')}" aria-label="후기 사진 크게 보기">
+        <img class="rev-photo" src="${esc(r.photo)}" alt="${esc(r.photo_alt || '손님이 보낸 후기 사진')}" loading="lazy" decoding="async">
+        <span class="rev-photo-hint">화면 눌러서 크게 보기</span>
+      </button>` : '';
+    return `<article class="rev-card${r.seeded ? ' rev-card-real' : ''}">
       <div class="rev-card-top">
         <span class="rev-card-stars">${starsHTML(r.rating)}</span>
         <span class="rev-card-nick">${esc(r.nickname)}</span>
-        ${r.verified_buyer ? '<span class="rev-verified">구매 인증</span>' : ''}
-        <span class="rev-card-date">${esc(fmtReviewDate(r.created_at))}</span>
+        ${reviewBadgeHTML(r)}
+        <span class="rev-card-date">${esc(reviewDateText(r))}</span>
       </div>
       ${r.tags && r.tags.length ? `<div class="rev-card-tags">${r.tags.map(t => `<span class="rev-card-tag">#${esc(t)}</span>`).join('')}</div>` : ''}
       <p class="rev-card-body">${esc(r.body)}</p>
+      ${photoHTML}
     </article>`;
   }
   // 결제 전 첫 페이지 — 15,900원 결제 버튼 바로 아래 컴팩트 후기 미리보기 (다크)
@@ -199,9 +212,16 @@
     let inner = '';
     if (sum.count && sum.latest) {
       const l = sum.latest;
+      const lphoto = l.photo ? `<button type="button" class="fs-rev-photo-btn" data-action="review-photo" data-src="${esc(l.photo)}" data-alt="${esc(l.photo_alt || '손님이 보낸 후기 사진')}" aria-label="후기 사진 크게 보기">
+            <img class="fs-rev-photo" src="${esc(l.photo)}" alt="${esc(l.photo_alt || '손님이 보낸 후기 사진')}" loading="lazy" decoding="async">
+            <span class="fs-rev-photo-hint">크게 보기</span>
+          </button>` : '';
       inner = `<div class="fs-rev-latest">
-          <div class="fs-rev-meta"><span class="rev-card-stars">${starsHTML(l.rating, 'sm')}</span><b>${esc(l.nickname)}</b>${l.verified_buyer ? '<span class="rev-verified">구매 인증</span>' : ''}<span class="fs-rev-date">${esc(fmtReviewDate(l.created_at))}</span></div>
-          <p class="fs-rev-body">${esc(l.body)}</p>
+          <div class="fs-rev-meta"><span class="rev-card-stars">${starsHTML(l.rating, 'sm')}</span><b>${esc(l.nickname)}</b>${reviewBadgeHTML(l, 'fs')}<span class="fs-rev-date">${esc(reviewDateText(l))}</span></div>
+          <div class="fs-rev-main${lphoto ? ' has-photo' : ''}">
+            <p class="fs-rev-body">${esc(l.body)}</p>
+            ${lphoto}
+          </div>
         </div>
         <button type="button" class="fs-rev-more" data-action="open-reviews">후기 더 보기 <span aria-hidden="true">→</span></button>`;
     } else {
@@ -1011,7 +1031,7 @@
         <span class="rev-entry-seal">評</span>
         <span class="rev-entry-main">
           <span class="rev-entry-title">다녀간 손님들 후기${rsum.count ? `<span class="rev-entry-count">★ ${rsum.avgText} · 총 ${rsum.count}개</span>` : ''}</span>
-          <span class="rev-entry-sub">${rsum.count && rsum.latest ? esc(rsum.latest.nickname + ' — ' + rsum.latest.body.slice(0, 46)) : '아직 남겨진 후기가 없소. 첫 손님이 되어 주시겠소?'}</span>
+          <span class="rev-entry-sub">${rsum.count && rsum.latest ? esc(rsum.latest.nickname + ' — ' + String(rsum.latest.body).replace(/\s+/g, ' ').slice(0, 46)) : '아직 남겨진 후기가 없소. 첫 손님이 되어 주시겠소?'}</span>
         </span>
         <span class="rev-entry-arrow" aria-hidden="true">→</span>
       </button>`;
@@ -1764,7 +1784,9 @@
   function openSheet(obj) {
     state.sheet = obj;
     renderSheet();
-    $('#sheet').classList.remove('hidden');
+    const sh = $('#sheet');
+    sh.classList.remove('hidden');
+    sh.scrollTop = 0;
     $('#sheet-backdrop').classList.remove('hidden');
   }
   function closeSheet() {
@@ -1784,7 +1806,14 @@
     else if (sh.type === 'summary') { html += `<div class="sheet-title">풀이 요약</div><div class="sheet-sub">길게 눌러 복사하소</div><div class="prod" style="user-select:all;-webkit-user-select:all;word-break:break-all;font-size:13.5px;line-height:1.7">${esc(sh.text)}</div><button type="button" class="btn-sm green invite-share-btn" style="margin-top:10px" data-action="share-summary">📤 바로 공유하기</button><button type="button" class="sheet-x" data-action="sheet-close">닫기</button>`; }
     else if (sh.type === 'legal') { html += legalSheetHTML(sh.doc); }
     else if (sh.type === 'install') { html += installSheetHTML(); }
+    else if (sh.type === 'reviewPhoto') { html += reviewPhotoSheetHTML(sh); }
     box.innerHTML = html;
+  }
+  function reviewPhotoSheetHTML(sh) {
+    return `<div class="sheet-title">손님이 보낸 풀이 화면</div>
+      <div class="sheet-sub">이름과 생년월일은 가려 두었다 · 손가락으로 밀어 내려 보시오</div>
+      <img class="rev-photo-full" src="${esc(sh.src)}" alt="${esc(sh.alt || '손님이 보낸 풀이 화면 캡처')}" loading="lazy" decoding="async">
+      <button type="button" class="sheet-x rev-photo-close" data-action="sheet-close">닫기</button>`;
   }
 
   function prodCard(p, opts) {
@@ -2205,6 +2234,7 @@
       renderView(); return;
     }
     if (a === 'review-submit') { submitReview(); return; }
+    if (a === 'review-photo') { openSheet({ type: 'reviewPhoto', src: el.dataset.src || 'assets/review-trial-01.jpg', alt: el.dataset.alt || '' }); return; }
     if (a === 'legal-open') { openSheet({ type: 'legal', doc: el.dataset.doc || 'terms' }); return; }
 
     // ---- 궁합 ----

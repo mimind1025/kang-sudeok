@@ -27,6 +27,28 @@
   const MAX_NICK = 12;
   const CACHE_LIMIT = 100;
 
+  // ---------- 실제 손님이 남긴 후기 (기본 후기 1건) ----------
+  // 2027-01-01 카톡으로 받은 1호 실제 사용 후기. 지어낸 후기가 아니며,
+  // 이름·생년월일을 가린 캡처 사진(assets/review-trial-01.jpg)을 함께 싣는다.
+  // 기기 localStorage(`ksd_reviews`)와 무관하게 모든 기기에 늘 보이고,
+  // 손님이 새로 남긴 후기(localStorage)는 지우거나 덮어쓰지 않는다.
+  const SEED_REVIEWS = [
+    {
+      id: 'real-01',
+      rating: 5,
+      tags: ['소름', '정확함'],
+      nickname: '유* (20대 후반 · 여성)',
+      badge: '실제 사용 후기',
+      body: '평소에 사주 보는 걸 너무 좋아해서 찾아다니면서 많이 봤는데 이렇게 잘 맞는 건 처음인 것 같아요!!\n읽을수록 너무 잘 맞아서 깜짝 놀랐네요...\n특히 제 성향을 정확하게 나와서 진짜 너무 소름... 시간 가는 줄 모르고 읽었네요\n다른 분들도 꼭 느껴보셨으면 좋겠어요ㅠㅠ',
+      photo: 'assets/review-trial-01.jpg',
+      photo_alt: '실제 사용 후기 손님이 보낸 평생 팔자 풀이 화면 캡처 (이름·생년월일 가림)',
+      date_text: '2027-01-01',
+      verified_buyer: false,
+      seeded: true,
+      created_at: '2026-12-31T15:00:00.000Z'
+    }
+  ];
+
   function apiBase() {
     const b = typeof root.KSD_API_BASE === 'string' ? root.KSD_API_BASE.trim() : '';
     return b.replace(/\/+$/, '');
@@ -81,6 +103,14 @@
   function sortNewest(list) {
     return list.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   }
+  // 기본 후기(SEED_REVIEWS)는 늘 목록에 합쳐 돌려준다 — 같은 id 가 이미 있으면 중복해 넣지 않는다.
+  function withSeeds(list) {
+    const out = Array.isArray(list) ? list.slice() : [];
+    SEED_REVIEWS.forEach(function (s) {
+      if (!out.some(function (r) { return r && r.id === s.id; })) out.push(s);
+    });
+    return sortNewest(out);
+  }
 
   function validate(input) {
     const i = input || {};
@@ -123,10 +153,8 @@
   }
 
   function listSync() {
-    if (cache) return cache.slice();
-    if (isRemote()) return [];
-    cache = readLocal();
-    return cache.slice();
+    if (!cache) cache = isRemote() ? [] : readLocal();
+    return withSeeds(cache);
   }
 
   async function refresh() {
@@ -137,10 +165,10 @@
       const rows = await res.json();
       const list = sortNewest((Array.isArray(rows) ? rows : []).map(normalizeRow).filter(Boolean));
       cache = list;
-      return list.slice();
+      return withSeeds(list);
     }
     cache = readLocal();
-    return cache.slice();
+    return withSeeds(cache);
   }
 
   async function add(input) {
@@ -157,12 +185,12 @@
       const data = await res.json();
       const saved = normalizeRow(Array.isArray(data) ? data[0] : data) || row;
       cache = sortNewest([saved].concat(cache || []));
-      return { ok: true, review: saved, list: cache.slice() };
+      return { ok: true, review: saved, list: withSeeds(cache) };
     }
     const list = readLocal();
     list.unshift(row);
     writeLocal(list);
-    return { ok: true, review: row, list: cache.slice() };
+    return { ok: true, review: row, list: withSeeds(cache) };
   }
 
   // ---------- 집계 ----------
@@ -178,7 +206,7 @@
 
   SD.api = {
     TAGS: TAGS, NICKNAMES: NICKNAMES, MIN_BODY: MIN_BODY, MAX_BODY: MAX_BODY, MAX_NICK: MAX_NICK,
-    REVIEWS_KEY: REVIEWS_KEY,
+    REVIEWS_KEY: REVIEWS_KEY, SEED_REVIEWS: SEED_REVIEWS,
     isRemote: isRemote, listSync: listSync, refresh: refresh, add: add, validate: validate, summary: summary
   };
 })(typeof window !== 'undefined' ? window : globalThis);
