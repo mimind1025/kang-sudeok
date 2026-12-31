@@ -29,24 +29,34 @@
   };
   const LEGAL_ORDER = ['terms', 'privacy', 'refund'];
   const LEGAL_LABEL = { terms: '이용약관', privacy: '개인정보처리방침', refund: '환불규정' };
+  function bizLegalHTML() {
+    return `상호: ${esc(BIZ.shop)} · 대표자: ${esc(BIZ.ceo)} · 사업자등록번호: ${esc(BIZ.regNo)} · 통신판매업신고: ${esc(BIZ.mailOrderNo)} · 소재지: ${esc(BIZ.address)} · 연락처: ${esc(BIZ.phone)} · 이메일: ${esc(BIZ.mail)}`;
+  }
+  const PAY_INFO = {
+    name: '청양 수덕할머니 평생 팔자 장부 (1인 전용)',
+    period: '결제 완료 즉시 웹 화면 열람 (1인 전용, 기간 제한 없음)',
+    pay: '신용·체크카드 및 간편결제',
+    refund: '디지털 콘텐츠 특성상 결제 후 열람 개시 전 7일 이내 전액 환불 가능하며, 열람(장부 열림) 개시 후에는 전자상거래법 제17조 제2항 제5호에 따라 청약철회가 제한됩니다.'
+  };
   const LEGAL_DOCS = {
     terms: {
       title: '이용약관',
-      sub: '시행일: 2026년 12월 28일',
+      sub: '시행일: 2027년 1월 1일',
       html: `<h4>제1조 (목적)</h4>
         <p>이 약관은 미마인드(이하 "회사")가 제공하는 '청양 수덕할머니'(이하 "서비스")의 이용과 관련하여 회사와 이용자의 권리·의무 및 책임 사항을 정함을 목적으로 합니다.</p>
         <h4>제2조 (용어의 정의)</h4>
         <ul>
           <li>"서비스"란 회사가 제공하는 전통 명리학 기반 사주 풀이 콘텐츠 및 이에 부수하는 기능(오늘의 운세, 평생 팔자, 궁합, 꿈풀이, 편지함, 할매와 독대하기, 후기 게시판 등)을 말합니다.</li>
-          <li>"유료 콘텐츠"란 '한 번에 다 열기' 결제 후 열람할 수 있는 장부 전체를 말합니다.</li>
+          <li>"유료 콘텐츠"란 '청양 수덕할머니 평생 팔자 장부 (1인 전용)' 결제 후 열람할 수 있는 장부 전체를 말합니다.</li>
           <li>"이용자"란 이 약관에 동의하고 서비스를 이용하는 자를 말합니다.</li>
         </ul>
         <h4>제3조 (서비스의 제공)</h4>
         <p>회사는 연중 24시간 서비스를 제공하도록 노력합니다. 다만 시스템 점검·교체, 통신 장애, 천재지변 등 회사의 통제를 벗어난 사유로 서비스가 일시 중단될 수 있으며, 이 경우 미리 또는 사후에 안내합니다.</p>
         <h4>제4조 (요금 및 결제)</h4>
-        <p>유료 콘텐츠의 이용 요금은 한 번에 다 열기 15,900원(부가세 포함)이며, 결제 수단과 절차는 결제 화면에 표시합니다.</p>
+        <p>유료 콘텐츠의 상품명은 '청양 수덕할머니 평생 팔자 장부 (1인 전용)'이며, 이용 요금은 15,900원(VAT 포함)입니다. 정가 29,000원에 45% 오픈 특가가 적용된 금액입니다.</p>
+        <p>제공 방식과 제공 기간은 결제 완료 즉시 웹 화면 열람(1인 전용, 기간 제한 없음)이며, 결제 수단은 신용·체크카드 및 간편결제입니다.</p>
         <h4>제5조 (청약철회 및 환불)</h4>
-        <p>청약철회 및 환불은 별도로 고지하는 「환불규정」에 따르며, 「전자상거래 등에서의 소비자보호에 관한 법률」 및 관계 법령이 우선 적용됩니다.</p>
+        <p>유료 콘텐츠는 디지털 콘텐츠 특성상 결제 후 열람 개시 전 7일 이내에는 전액 환불이 가능합니다. 열람(장부 열림)을 개시한 후에는 「전자상거래 등에서의 소비자보호에 관한 법률」 제17조 제2항 제5호에 따라 청약철회가 제한됩니다. 그 밖의 청약철회 및 환불은 별도로 고지하는 「환불규정」에 따르며, 관계 법령이 우선 적용됩니다.</p>
         <h4>제6조 (이용자의 의무)</h4>
         <ul>
           <li>이용자는 서비스의 콘텐츠를 회사의 허락 없이 복제·배포·판매·방송하거나 상업적으로 이용할 수 없습니다.</li>
@@ -56,15 +66,15 @@
         <p>서비스의 사주 풀이는 출생 시각·절기 경계·기본 만세력 기준 및 해석 관법에 따라 달라질 수 있는 참고·오락용 콘텐츠이며, 의료·법률·투자 등 중요한 결정의 근거가 될 수 없습니다. 회사는 이용자가 풀이 내용을 근거로 한 판단이나 행동의 결과에 대하여 책임을 지지 않습니다.</p>
         <h4>제8조 (분쟁 해결)</h4>
         <p>이 약관은 대한민국 법률에 따라 해석·적용됩니다. 서비스 이용과 관련한 분쟁은 관계 법령에 따른 소비자분쟁해결기준에 따라 처리하며, 합의가 이루어지지 않으면 관할 법원에 제기할 수 있습니다.</p>
-        <p class="legal-foot">부칙 — 이 약관은 2026년 12월 28일부터 시행합니다. · 사업자: 미마인드 · 대표자: 강민경</p>`
+        <p class="legal-foot">부칙 — 이 약관은 2027년 1월 1일부터 시행합니다. · ${bizLegalHTML()}</p>`
     },
     privacy: {
       title: '개인정보처리방침',
-      sub: '시행일: 2026년 12월 28일',
+      sub: '시행일: 2027년 1월 1일',
       html: `<h4>1. 수집하는 개인정보 항목</h4>
         <ul>
           <li>사주 입력 정보: 생년월일, 태어난 시(모르는 경우 제외), 성별, 이름 또는 별칭(선택).</li>
-          <li>결제 정보: 상품명, 결제 금액, 결제·주문 번호(결제대행사 또는 앱 마켓을 통해 처리).</li>
+          <li>결제 정보: 상품명, 결제 금액, 결제 수단, 결제·주문 번호(결제대행사(PG)를 통해 처리).</li>
           <li>후기 작성 정보: 닉네임, 별점, 선택 태그, 후기 내용.</li>
           <li>자동 생성 정보: 기기 내 이용 기록(접속 일시·화면 이용 기록 등은 서비스 운영 과정에서 생성될 수 있음).</li>
         </ul>
@@ -79,7 +89,7 @@
         <h4>4. 보유 기간 및 파기</h4>
         <p>기기 내 저장 정보는 이용자가 '장부 데이터 초기화'를 누르거나 브라우저 저장소를 지우면 즉시 삭제됩니다. 관계 법령에 따라 보존이 필요한 결제·거래 기록은 해당 기간 동안 보관 후 파기합니다.</p>
         <h4>5. 제3자 제공 및 처리 위탁</h4>
-        <p>회사는 이용자의 개인정보를 목적 외로 제3자에게 제공하지 않습니다. 다만 결제·환불을 위하여 필요한 범위에서 결제대행사(PG) 또는 앱 마켓 사업자에게 결제 정보가 전달될 수 있습니다.</p>
+        <p>회사는 이용자의 개인정보를 목적 외로 제3자에게 제공하지 않습니다. 다만 결제·환불을 위하여 필요한 범위에서 결제대행사(PG)에 결제 금액·결제 수단·승인 번호 등 결제 정보가 전달될 수 있습니다.</p>
         <h4>6. 이용자의 권리</h4>
         <p>이용자는 언제든지 자신의 개인정보를 조회·정정·삭제하거나 처리 정지를 요청할 수 있습니다. 기기 내 정보는 '내 정보 → 장부 데이터 초기화'로 직접 삭제할 수 있으며, 그 밖의 요청은 아래 개인정보 보호책임자에게 연락할 수 있습니다.</p>
         <h4>7. 안전성 확보 조치</h4>
@@ -88,24 +98,31 @@
         <p>상호: 미마인드 · 대표자: 강민경 · 연락처: 010-7343-8125 · 이메일: mimindkorea@gmail.com</p>
         <h4>9. 고지 의무</h4>
         <p>이 방침의 내용이 추가·삭제·수정되는 경우 시행 전 또는 시행과 동시에 서비스 화면을 통하여 알립니다.</p>
-        <p class="legal-foot">시행일 — 2026년 12월 28일</p>`
+        <p class="legal-foot">${bizLegalHTML()} · 시행일: 2027년 1월 1일</p>`
     },
     refund: {
       title: '환불규정',
-      sub: '전자상거래법 제17조 기준 · 시행일: 2026년 12월 28일',
-      html: `<h4>1. 기본 원칙</h4>
+      sub: '전자상거래법 제17조 기준 · 시행일: 2027년 1월 1일',
+      html: `<h4>1. 상품 정보</h4>
+        <ul>
+          <li>상품명: ${PAY_INFO.name}</li>
+          <li>결제금액: 15,900원 (VAT 포함) — 정가 29,000원 · 45% 오픈 특가</li>
+          <li>제공방식·제공기간: ${PAY_INFO.period}</li>
+          <li>결제수단: ${PAY_INFO.pay}</li>
+        </ul>
+        <h4>2. 기본 원칙</h4>
         <p>회사는 「전자상거래 등에서의 소비자보호에 관한 법률」(이하 "전자상거래법") 제17조 및 관계 법령에 따라 청약철회 및 환불을 처리합니다.</p>
-        <h4>2. 청약철회 가능 기간 — 열람 전</h4>
-        <p>이용자는 유료 콘텐츠('한 번에 다 열기')를 결제한 날부터 7일 이내이면서 콘텐츠의 열람을 시작하기 전까지는 청약철회를 요청하고 전액 환불받을 수 있습니다.</p>
-        <h4>3. 열람을 시작한 경우 — 청약철회 제한</h4>
+        <h4>3. 환불·청약철회 규정 — 열람 개시 전 7일 이내 전액 환불</h4>
+        <p>이용자는 유료 콘텐츠('청양 수덕할머니 평생 팔자 장부 (1인 전용)')를 결제한 날부터 7일 이내이면서 콘텐츠의 열람을 시작하기 전까지는 청약철회를 요청하고 전액 환불받을 수 있습니다.</p>
+        <h4>4. 열람(장부 열림) 개시 후 — 청약철회 제한</h4>
         <p>사주 풀이는 전자상거래법 제17조 제2항 제5호에 따른 디지털 콘텐츠로, 결제 전 무료 맛보기(할매의 첫눈)로 내용을 미리 확인할 수 있습니다. 유료 콘텐츠의 열람(장부 펼치기)을 시작한 경우에는 청약철회가 제한됩니다. 회사는 열람을 시작하기 전이라면 언제든 결제 취소를 받아 드립니다.</p>
-        <h4>4. 열람 후에도 환불되는 경우</h4>
+        <h4>5. 열람 후에도 환불되는 경우</h4>
         <p>표시·광고한 내용과 다르거나 계약 내용과 다르게 이행된 경우에는 전자상거래법 제17조 제3항에 따라 콘텐츠를 이용한 날부터 3개월 이내, 또는 그 사실을 안 날이나 알 수 있었던 날부터 30일 이내에 환불을 요청할 수 있습니다.</p>
-        <h4>5. 환불 요청 방법과 처리 기한</h4>
+        <h4>6. 환불 요청 방법과 처리 기한</h4>
         <p>환불 요청은 아래 연락처(이메일 또는 연락처)로 주문 정보와 결제 수단을 알려 주시면 접수합니다. 회사는 환불 사유를 확인한 날부터 3영업일 이내에 결제를 취소하고 환급 조치를 합니다. 카드 결제 취소는 결제대행사(PG) 및 카드사 사정에 따라 카드 명세서 반영까지 3~7영업일이 더 걸릴 수 있습니다.</p>
-        <h4>6. 문의처</h4>
-        <p>상호: 미마인드 · 대표자: 강민경 · 이메일: mimindkorea@gmail.com · 연락처: 010-7343-8125</p>
-        <p class="legal-foot">시행일 — 2026년 12월 28일</p>`
+        <h4>7. 문의처</h4>
+        <p>상호: 미마인드 · 대표자: 강민경 · 연락처: 010-7343-8125 · 이메일: mimindkorea@gmail.com</p>
+        <p class="legal-foot">${bizLegalHTML()} · 시행일: 2027년 1월 1일</p>`
     }
   };
 
@@ -134,6 +151,18 @@
       <div class="legal-body">${d.html}</div>
       <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>
     </div>`;
+  }
+  // PC(≥768px)에서는 사업자 정보를 기본 펼침 · 모바일(<768px)은 기본 접힘(누르면 펼침) 유지
+  const BIZ_DESKTOP_MQ = '(min-width: 768px)';
+  let bizUserPref = null; // null = 기본값(PC 펼침 · 모바일 접힘), true/false = PC에서 사용자가 고른 상태
+  function bizDesktop() {
+    try { return window.matchMedia(BIZ_DESKTOP_MQ).matches; } catch (e) { return (window.innerWidth || 0) >= 768; }
+  }
+  function syncBizDetails() {
+    const open = bizDesktop() ? (bizUserPref === null ? true : bizUserPref) : false;
+    $$('.sf-biz-details').forEach(function (d) {
+      if (d.open !== open) d.open = open;
+    });
   }
 
   // ---------- 손님 후기 (SD.api 어댑터 — api.js) ----------
@@ -222,7 +251,7 @@
   };
 
   const PRODUCTS = [
-    { key: 'life', name: '본인 1인 평생 장부 · 한 번에 전체 열기', price: '15,900원', desc: '지금 보고 있는 1인 전용 — 평생 팔자·재물·인연·사업·궁합·대운·올해의 복 장부 전부 + 무료 독대 질문권 5개 추가 + 광고 제거', hero: true }
+    { key: 'life', name: '청양 수덕할머니 평생 팔자 장부 (1인 전용)', price: '15,900원 (VAT 포함)', desc: '지금 보고 있는 1인 전용 — 평생 팔자·재물·인연·사업·궁합·대운·올해의 복 장부 전부 + 무료 독대 질문권 5개 추가 + 광고 제거', hero: true }
   ];
   const PROD_BY_KEY = {}; PRODUCTS.forEach(p => PROD_BY_KEY[p.key] = p);
 
@@ -416,7 +445,7 @@
     state.invite.count = (state.invite.count || 0) + 1;
     saveInvite();
     addTickets(INVITE_REWARD_TICKETS);
-    toast('친구 1명이 내 초대 코드를 입력했소 — 무료 독대 질문권 5개가 추가됐다! (프로토타입 테스트)');
+    toast('친구 1명이 내 초대 코드를 입력했소 — 무료 독대 질문권 5개가 추가됐다!');
     render(); if (state.sheet) renderSheet();
   }
   function applyInvite() {
@@ -576,6 +605,7 @@
     updateInstallUI();
     const sf = $('#splash-footer');
     if (sf) sf.innerHTML = footerHTML(false);
+    syncBizDetails();
     if (SD.api && SD.api.refresh) {
       SD.api.refresh().then(list => {
         if (!list || !list.length) return;
@@ -678,6 +708,7 @@
     afterRender();
   }
   function afterRender() {
+    syncBizDetails();
     const tb = $('#topbar');
     if (tb) document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px');
     if (state.tab === 'chat') { window.scrollTo(0, document.body.scrollHeight); return; }
@@ -1356,10 +1387,10 @@
       </button>`;
     });
     html += `<div class="card" style="margin-top:14px">
-      <div class="sec-title" style="margin-top:0">편지 알림 설정 <span class="proto-tag">프로토타입</span></div>
+      <div class="sec-title" style="margin-top:0">편지 알림 설정</div>
       ${[['daily', '매일 아침 — 오늘의 편지'], ['term', '절기마다 — 절기 편지'], ['birth', '생일달 — 생일 편지'], ['warn', '조심할 해 — 경고 편지']].map(([k, t]) => `
         <div class="toggle-row"><span>${t}</span><button type="button" class="sw ${state.letterSettings[k] ? 'on' : ''}" data-action="toggle-letter" data-k="${k}" aria-label="${t} 알림"></button></div>`).join('')}
-      <p class="muted" style="font-size:11.5px;margin-top:8px">정식 앱에서는 이 설정대로 푸시 알림이 간다. 지금은 프로토타입이라 편지함에만 모아 보여 준다.</p>
+      <p class="muted" style="font-size:11.5px;margin-top:8px">받고 싶은 편지 종류를 골라 둘 수 있다. 지금은 편지함에서 받은 편지를 모아 보여 준다.</p>
     </div>`;
     html += detailFoot('letters');
     return html;
@@ -1699,7 +1730,7 @@
         ? `<button type="button" class="btn-more" data-action="open-menu" data-id="lifetime">열린 장부 보기</button>
            ${pdfSaveBtnHTML()}`
         : `<button type="button" class="btn-more" data-action="open-paywall" data-item="life">더 알아보기 · 장부 미리보기</button>
-           <p class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">미리보기 → 더 알아보기 → 잠금 해제 (프로토타입)</p>`}
+           <p class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">미리보기 → 더 알아보기 → 잠금 해제</p>`}
       </div>`;
 
     // 설정
@@ -1722,7 +1753,7 @@
 
     // 고지
     html += `<p class="notice" style="margin-top:18px"><span class="notice-title">안내 — </span>${NOTICE}</p>
-      <p class="muted" style="font-size:11px;text-align:center;margin-top:10px">청양 수덕할머니 · 1단계 프로토타입 v0.1 · 칠갑산 자락에서</p>`;
+      <p class="muted" style="font-size:11px;text-align:center;margin-top:10px">청양 수덕할머니 · 칠갑산 자락에서</p>`;
     html += footerHTML(false);
     return html;
   }
@@ -1762,7 +1793,7 @@
     return `<div class="prod ${opts.hero ? 'hero' : ''}">
       <div class="prod-head"><span class="prod-name">${esc(p.name)}</span><span class="prod-price">${opts.priceHTML || esc(p.price)}</span></div>
       <div class="prod-desc">${esc(p.desc)}</div>
-      <button type="button" class="btn-ghost ${opts.hero ? 'solid' : ''}" data-action="purchase" data-key="${p.key}">${opts.btn || (owned ? '이미 열려 있소' : '[테스트] 열어 보기')}</button>${opts.foot || ''}
+      <button type="button" class="btn-ghost ${opts.hero ? 'solid' : ''}" data-action="purchase" data-key="${p.key}">${opts.btn || (owned ? '이미 열려 있소' : '열어 보기')}</button>${opts.foot || ''}
     </div>`;
   }
   function paywallHTML() {
@@ -1772,13 +1803,21 @@
     const curName = personLabel(activePerson());
 
     let h = `<div class="sheet-title">본인 1인 평생 장부 · ${priceTxt}</div>
-      <div class="sheet-sub">지금 보고 있는 <b>${esc(curName)}</b> 사주 <b>1인 전용</b> — 복잡한 단품 없이 딱 한 번, ${priceTxt}으로 장부 전부와 독대 질문권 5개 추가까지 열립니다 <span class="proto-tag">프로토타입 테스트용</span></div>
+      <div class="sheet-sub">지금 보고 있는 <b>${esc(curName)}</b> 사주 <b>1인 전용</b> — 복잡한 단품 없이 딱 한 번, ${priceTxt}으로 장부 전부와 독대 질문권 5개 추가까지 열립니다</div>
       <div class="pay-price-anchor">
         <span class="pay-price-orig">정가 ${won(LIFE_ORIG_PRICE)}</span>
         <span class="pay-price-pct">${LIFE_OPEN_PCT}% 오픈 특가</span>
         <span class="pay-price-now">${priceTxt}</span>
       </div>
-      <div class="pay-ticket-line" style="text-align:center;font-size:12.5px;color:var(--ink-2);margin:-4px 0 10px">무료 독대 질문권 <b>${state.tickets}개</b> 남음 · 결제하면 <b>+5개 추가</b></div>`;
+      <div class="pay-ticket-line" style="text-align:center;font-size:12.5px;color:var(--ink-2);margin:-4px 0 10px">무료 독대 질문권 <b>${state.tickets}개</b> 남음 · 결제하면 <b>+5개 추가</b></div>
+      <div class="pay-info" aria-label="상품 및 결제 정보">
+        <div class="pay-info-row"><span class="pay-info-k">상품명</span><span class="pay-info-v">${PAY_INFO.name}</span></div>
+        <div class="pay-info-row"><span class="pay-info-k">결제금액</span><span class="pay-info-v"><b>${priceTxt} (VAT 포함)</b><span class="pay-info-sub">정가 ${won(LIFE_ORIG_PRICE)} → ${LIFE_OPEN_PCT}% 오픈 특가</span></span></div>
+        <div class="pay-info-row"><span class="pay-info-k">제공방식·제공기간</span><span class="pay-info-v">${PAY_INFO.period}</span></div>
+        <div class="pay-info-row"><span class="pay-info-k">결제수단</span><span class="pay-info-v">${PAY_INFO.pay}</span></div>
+        <div class="pay-info-row"><span class="pay-info-k">환불·청약철회 규정</span><span class="pay-info-v">${PAY_INFO.refund} <button type="button" class="pay-info-link" data-action="legal-open" data-doc="refund">환불규정 전문 보기</button></span></div>
+        <div class="pay-info-row"><span class="pay-info-k">문의처</span><span class="pay-info-v">${esc(BIZ.phone)} · ${esc(BIZ.mail)}</span></div>
+      </div>`;
 
     h += prodCard(hero, {
       hero: true,
@@ -1786,9 +1825,9 @@
       foot: owned ? '' : `<div class="test-pay-label">테스트 결제(실제 청구 없음)</div>`
     });
     h += `<div class="sec-title">구매 코드 등록</div>
-      <div class="code-row"><input id="code-input" type="text" maxlength="20" placeholder="예: 수덕평생 (테스트 코드)"><button type="button" class="btn-sm solid" data-action="redeem-code">등록</button></div>
+      <div class="code-row"><input id="code-input" type="text" maxlength="20" placeholder="구매 코드를 적어 주시오"><button type="button" class="btn-sm solid" data-action="redeem-code">등록</button></div>
       <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>
-      <p class="pay-note">프로토타입 화면이라 실제 결제·청구는 이뤄지지 않소.<br>정식 출시 때는 App Store · Play 스토어 인앱결제(PG)와 연결된다.</p>`;
+      <p class="pay-note">결제·환불 문의: ${esc(BIZ.phone)} · ${esc(BIZ.mail)}</p>`;
     return h;
   }
   function inviteSheetHTML() {
@@ -1808,7 +1847,7 @@
       </div>
       <button type="button" class="test-btn" data-action="invite-success-test">[테스트] 친구 1명이 내 초대 코드를 입력했어요 — 질문권 +5개 추가</button>
       <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>
-      <p class="pay-note">프로토타입 테스트용 버튼이다. 정식 출시 때는 친구가 코드를 넣으면 양쪽에 자동으로 질문권이 들어간다.</p>`;
+      <p class="pay-note">친구가 내 초대 코드를 입력하면 나와 친구 모두에게 무료 독대 질문권 5개가 들어간다.</p>`;
   }
   function installSheetHTML() {
     return `<div class="install-sheet">
@@ -1884,12 +1923,12 @@
   // ---------- 구매 / 코드 ----------
   function purchase(key) {
     unlockKey(key);
-    if (key === 'adfree') { toast('광고 제거 구독이 켜졌소 (프로토타입 · 실제 청구 없음)'); closeSheet(); render(); return; }
-    if (key === 'q3') { toast('독대 질문권 3개가 들어왔소 (프로토타입 · 실제 청구 없음)'); closeSheet(); render(); if (state.sheet) renderSheet(); return; }
-    if (key === 'q10') { toast('독대 질문권 10개가 들어왔소 (프로토타입 · 실제 청구 없음)'); closeSheet(); render(); return; }
+    if (key === 'adfree') { toast('광고 제거 구독이 켜졌소.'); closeSheet(); render(); return; }
+    if (key === 'q3') { toast('독대 질문권 3개가 들어왔소.'); closeSheet(); render(); if (state.sheet) renderSheet(); return; }
+    if (key === 'q10') { toast('독대 질문권 10개가 들어왔소.'); closeSheet(); render(); return; }
     const name = (PROD_BY_KEY[key] || {}).name || '장부';
     const who = personLabel(activePerson());
-    toast(`${name} — ‘${who}’ 1인 전용 잠금이 풀렸소. 이제 끝까지 볼 수 있다. (프로토타입 · 실제 청구 없음)`);
+    toast(`${name} — ‘${who}’ 1인 전용 잠금이 풀렸소. 이제 끝까지 볼 수 있다.`);
     closeSheet();
     render();
   }
@@ -2025,6 +2064,23 @@
   }
   function bindEvents() {
     document.addEventListener('click', onClick);
+    // PC에서 사용자가 '사업자 정보' 접기/펼치기 토글을 직접 누른 경우엔 그 선택을 기억한다
+    document.addEventListener('click', function (e) {
+      const s = e.target && e.target.closest ? e.target.closest('.sf-biz-summary') : null;
+      if (!s) return;
+      const d = s.closest('.sf-biz-details');
+      if (!d) return;
+      setTimeout(function () {
+        if (!d.isConnected) return;
+        if (bizDesktop()) bizUserPref = d.open; else bizUserPref = null;
+      }, 0);
+    }, true);
+    try {
+      const mq = window.matchMedia(BIZ_DESKTOP_MQ);
+      const onChange = function () { bizUserPref = null; syncBizDetails(); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    } catch (e) {}
     document.addEventListener('input', onDateInput);
     document.addEventListener('change', onDateChange);
     document.addEventListener('keydown', e => {

@@ -533,6 +533,15 @@ select.inp{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.
 .pay-price-orig{font-size:13px;color:var(--muted);letter-spacing:.01em;text-decoration:line-through;text-decoration-color:var(--burgundy);text-decoration-thickness:1px;}
 .pay-price-pct{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:999px;background:linear-gradient(180deg,#7B3541,#5E2530);color:#F7E7C6;font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;}
 .pay-price-now{font-size:21px;font-weight:700;color:var(--burgundy);letter-spacing:.01em;white-space:nowrap;}
+/* 결제 시트 상품·결제·환불 고지 (PG 심사 기준) */
+.pay-info{margin:2px 0 12px;padding:2px 12px;border:1px solid var(--line);border-radius:11px;background:rgba(255,252,246,.66);}
+.pay-info-row{display:flex;flex-direction:column;gap:1px;padding:7px 0;border-top:1px dashed var(--line);font-size:12px;line-height:1.6;color:var(--ink-2);}
+.pay-info-row:first-child{border-top:none;}
+.pay-info-k{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--walnut-2);}
+.pay-info-v{min-width:0;word-break:keep-all;overflow-wrap:anywhere;}
+.pay-info-v b{color:var(--burgundy);font-weight:700;}
+.pay-info-sub{display:block;font-size:11px;color:var(--muted);margin-top:1px;}
+.pay-info-link{display:inline;padding:0;margin:0 0 0 2px;border:none;background:none;font-family:var(--sans);font-size:12px;color:var(--burgundy);text-decoration:underline;text-underline-offset:2px;line-height:inherit;}
 
 /* ===================== 토스트 ===================== */
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:80;max-width:420px;width:calc(100% - 36px);
@@ -542,6 +551,13 @@ select.inp{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.
 @media (min-width:481px){
   body{padding:0;}
   #app{box-shadow:0 0 80px rgba(0,0,0,.55);}
+}
+/* PC(≥768px): 사업자 정보는 기본 펼침 — 토글로 접을 수 있다 */
+@media (min-width:768px){
+  .sf-biz-details{max-width:460px;}
+  .sf-biz-details[open] .sf-biz{padding:10px 14px 9px;}
+  .sf-biz{font-size:12px;gap:3px 12px;}
+  .site-footer-dark .sf-biz-details{max-width:400px;}
 }
 @media (max-width:360px){
   .brand-title{font-size:29px;}
