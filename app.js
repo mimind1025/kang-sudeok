@@ -704,7 +704,7 @@
   function renderTopbar() {
     const p = activePerson(); if (!p) return;
     $('#topbar').innerHTML = `
-      <img class="topbar-avatar" src="sudeok-avatar.jpg" alt="강수덕 할매">
+      <img class="topbar-avatar" src="sudeok-avatar.jpg" alt="수덕할매">
       <div>
         <div class="topbar-name">청양 수덕할머니</div>
         <div class="topbar-sub">칠갑산 자락에서 읽어온 쉰일곱 해의 팔자</div>
@@ -769,7 +769,7 @@
   }
   function storyBannerHTML(compact) {
     return `<button type="button" class="story-banner${compact ? ' compact' : ''}" data-action="open-story">
-      <img class="story-banner-img" src="sudeok-avatar.jpg" alt="강수덕 할매">
+      <img class="story-banner-img" src="sudeok-avatar.jpg" alt="수덕할매">
       <span class="story-banner-main">
         <span class="story-banner-kicker">칠갑산 자락 · 1942년생 · 명리 쉰일곱 해</span>
         <span class="story-banner-title">청양 수덕할머니는 누구인가</span>
@@ -921,7 +921,7 @@
 
     // 0. 초상 — 오벌 프레임 · 다크 비네팅
     html += `<div class="fs-portrait-wrap">
-      <div class="fs-portrait"><img src="sudeok-main.jpg" alt="칠갑산 자락의 방에 앉아 있는 강수덕 할매"></div>
+      <div class="fs-portrait"><img src="sudeok-main.jpg" alt="칠갑산 자락의 방에 앉아 있는 수덕할매"></div>
       <div class="fs-who">${esc(fs.hero.who)}</div>
     </div>`;
 
@@ -1428,7 +1428,7 @@
       <div class="lp-date">${esc(l.dateLabel)}</div>
       <div class="lp-title">${esc(l.title)}</div>
       ${l.paras.map(p => `<p>${p}</p>`).join('')}
-      <div class="lp-sign">— 칠갑산 자락에서, 강수덕</div>
+      <div class="lp-sign">— 칠갑산 자락에서, 수덕할매</div>
     </article>
     <button type="button" class="btn-ghost" style="margin-top:12px" data-action="letters-back">편지함으로 돌아가기</button>`;
     html += detailFoot('letters');
@@ -1585,7 +1585,7 @@
     // 대화
     html += `<div class="chat" id="chat-list">`;
     state.chatMsgs.forEach(m => {
-      html += `<div class="msg md ${m.role}">${m.role === 'grandma' ? '<small class="who">강수덕 할매</small>' : ''}${m.html}</div>`;
+      html += `<div class="msg md ${m.role}">${m.role === 'grandma' ? '<small class="who">수덕할매</small>' : ''}${m.html}</div>`;
     });
     if (state.chatPending) html += `<div class="msg md grandma typing">할매가 장부를 넘기는 중…</div>`;
     html += `</div>`;
@@ -1651,7 +1651,7 @@
     const s = ch.saju;
     html += `<div class="card">
       <div class="profile-card">
-        <img class="profile-avatar" src="sudeok-avatar.jpg" alt="강수덕 할매">
+        <img class="profile-avatar" src="sudeok-avatar.jpg" alt="수덕할매">
         <div style="flex:1;min-width:0">
           <div class="profile-name">${esc(personLabel(p))} <span class="muted" style="font-size:12px;font-weight:400">· ${esc(p.relation)}</span></div>
           <div class="profile-sub">${esc(fmtBirth(p))}</div>
