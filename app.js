@@ -1302,7 +1302,7 @@
       </div>
     </article>
     <div class="pl-actions">
-      <button type="button" class="btn-ghost btn-wood" data-action="pl-share">단톡방에 올릴 문구 보기</button>
+      <button type="button" class="btn-ghost btn-wood" data-action="pl-share">📤 친구에게 바로 공유하기</button>
       <button type="button" class="btn-ghost" data-action="ev-again">다른 친구와 보기</button>
     </div>
     <p class="muted" style="font-size:11.5px;text-align:center;margin-top:10px">전생 이야기는 전통 명리학의 일간·일지·오행·합충 조합을 바탕으로 한 재미용 풀이입니다.</p>`;
@@ -1672,9 +1672,10 @@
       <div class="card">
         <p style="font-size:13.5px">친구에게 링크 공유 후 친구 가입 시 <b>+5개 추가</b> — 나도, 친구도 무료 독대 질문권 5개씩 받는다.</p>
         <div class="invite-code">${esc(code)}</div>
-        <div class="invite-row">
-          <button type="button" class="btn-sm solid" data-action="copy-code">초대 코드 복사</button>
-          <button type="button" class="btn-sm green" data-action="open-invite">초대장 보기</button>
+        <button type="button" class="btn-sm green invite-share-btn" data-action="share-invite">📤 친구에게 바로 공유하기</button>
+        <div class="invite-row" style="margin-top:8px">
+          <button type="button" class="btn-sm solid" style="flex:1" data-action="copy-code">초대 코드 복사</button>
+          <button type="button" class="btn-sm green" style="flex:1" data-action="open-invite">초대장 보기</button>
         </div>
         <p style="font-size:13px;margin:12px 0 4px">받은 초대 코드 입력</p>
         <div class="invite-row">
@@ -1749,7 +1750,7 @@
     else if (sh.type === 'invite') { html += inviteSheetHTML(); }
     else if (sh.type === 'addPerson') { html += addPersonHTML(); }
     else if (sh.type === 'switch') { html += switchHTML(); }
-    else if (sh.type === 'summary') { html += `<div class="sheet-title">풀이 요약</div><div class="sheet-sub">길게 눌러 복사하소</div><div class="prod" style="user-select:all;-webkit-user-select:all;word-break:break-all;font-size:13.5px;line-height:1.7">${esc(sh.text)}</div><button type="button" class="sheet-x" data-action="sheet-close">닫기</button>`; }
+    else if (sh.type === 'summary') { html += `<div class="sheet-title">풀이 요약</div><div class="sheet-sub">길게 눌러 복사하소</div><div class="prod" style="user-select:all;-webkit-user-select:all;word-break:break-all;font-size:13.5px;line-height:1.7">${esc(sh.text)}</div><button type="button" class="btn-sm green invite-share-btn" style="margin-top:10px" data-action="share-summary">📤 바로 공유하기</button><button type="button" class="sheet-x" data-action="sheet-close">닫기</button>`; }
     else if (sh.type === 'legal') { html += legalSheetHTML(sh.doc); }
     else if (sh.type === 'install') { html += installSheetHTML(); }
     box.innerHTML = html;
@@ -1795,9 +1796,10 @@
     return `<div class="sheet-title">친구 초대하기</div>
       <div class="sheet-sub">친구에게 링크 공유 후 친구 가입 시 <b>+5개 추가</b></div>
       <div class="invite-code">${esc(code)}</div>
-      <div style="display:flex;gap:8px">
+      <button type="button" class="btn-sm green invite-share-btn" data-action="share-invite">📤 친구에게 바로 공유하기</button>
+      <div style="display:flex;gap:8px;margin-top:8px">
         <button type="button" class="btn-sm solid" style="flex:1" data-action="copy-code">초대 코드 복사</button>
-        <button type="button" class="btn-sm green" style="flex:1" data-action="copy-invite-text">초대 링크·문구 복사</button>
+        <button type="button" class="btn-sm solid" style="flex:1" data-action="copy-invite-text">초대 링크·문구 복사</button>
       </div>
       <p class="muted" style="font-size:12px;margin-top:10px;text-align:center">“청양 수덕할머니한테 사주 봤어. ${esc(APP_URL)} 이 링크로 들어가 가입할 때 내 초대 코드 <b>${esc(code)}</b> 넣으면 너도 나도 무료 독대 질문권 5개가 추가된다.”</p>
       <div class="card" style="margin-top:12px">
@@ -1903,8 +1905,63 @@
       closeSheet(); render();
     } else { toast('그 코드는 할매 장부에 없구먼. 다시 확인해 보소.'); }
   }
-  function copyText(txt) {
-    toast('아래 글자를 길게 눌러 복사해 주시오: ' + txt);
+  // ---------- 공유 · 복사 (Web Share API 우선, 안 되면 클립보드 복사) ----------
+  function inviteShareText(code) {
+    return `청양 수덕할머니한테 사주 봤어. ${APP_URL} 이 링크로 들어가 가입할 때 내 초대 코드 ${code} 넣으면 너도 나도 무료 독대 질문권 5개가 추가된다.`;
+  }
+  function legacyCopyText(text, done, fail) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, text.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) done(); else fail();
+    } catch (e) { fail(); }
+  }
+  function copyToClipboard(text, okMsg) {
+    const done = function () { toast(okMsg || '복사했소.'); };
+    const fail = function () { toast('아래 글자를 길게 눌러 복사해 주시오: ' + text); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { legacyCopyText(text, done, fail); });
+        return;
+      }
+    } catch (e) {}
+    legacyCopyText(text, done, fail);
+  }
+  // navigator.share 가 있으면 네이티브 공유 시트(카톡·문자 등)를 바로 띄우고,
+  // 사용자가 시트를 닫은 것(AbortError)은 조용히 넘기며, 그 밖의 실패·미지원은 클립보드 복사로 대신한다.
+  function shareTextOrCopy(opts) {
+    opts = opts || {};
+    const title = opts.title || '청양 수덕할머니';
+    const text = opts.text || '';
+    const url = opts.url || APP_URL;
+    const okToast = opts.okToast || '공유 문구를 복사했소. 붙여 넣어 보소.';
+    const copyNow = function () { copyToClipboard(text, okToast); };
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        const p = navigator.share({ title: title, text: text, url: url });
+        if (p && typeof p.then === 'function') {
+          p.then(function () {
+            if (opts.sharedToast) toast(opts.sharedToast);
+          }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            copyNow();
+          });
+        }
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    copyNow();
+  }
+  function copyText(txt, okMsg) {
+    copyToClipboard(txt, okMsg);
   }
   function handleInstallClick() {
     if (isStandalone()) { toast('이미 바탕화면에 수덕할머니가 깔려 있소.'); return; }
@@ -2124,15 +2181,25 @@
     if (a === 'ev-set') { evSet(el.dataset.slot, el.dataset.field, el.dataset.val); return; }
     if (a === 'ev-go') { evGo(); return; }
     if (a === 'ev-again') { ensureEv(); state.ev.result = null; state.ev.b = evDefaultSlot(null); state.scrollTop = true; render(); window.scrollTo(0, 0); return; }
-    if (a === 'pl-share') { const r = state.ev && state.ev.result; if (r) openSheet({ type: 'summary', text: r.shareText }); return; }
+    if (a === 'pl-share' || a === 'ev-share') {
+      const r = state.ev && state.ev.result;
+      if (r) shareTextOrCopy({ title: `청양 수덕할머니 · 전생 인연 ${r.aName || ''} × ${r.bName || ''}`.trim(), text: r.shareText, url: APP_URL, okToast: '전생 인연 공유 문구를 복사했소. 단톡방에 붙여 넣어 보소.' });
+      return;
+    }
+    if (a === 'share-summary') { if (state.sheet && state.sheet.text) shareTextOrCopy({ title: '청양 수덕할머니 풀이 요약', text: state.sheet.text, url: APP_URL, okToast: '풀이 공유 문구를 복사했소.' }); return; }
 
     // ---- 대화 ----
     if (a === 'chat-chip') { chatSend(el.dataset.q); return; }
     if (a === 'chat-send') { chatSend(); return; }
     if (a === 'open-invite') { openSheet({ type: 'invite' }); return; }
     if (a === 'invite-success-test') { inviteSuccessTest(); return; }
+    if (a === 'share-invite') {
+      const c = ensureInvite();
+      shareTextOrCopy({ title: '청양 수덕할머니 — 무료 사주 한 판 보소', text: inviteShareText(c), url: APP_URL, okToast: '초대 링크·문구를 복사했소. 붙여 넣어 보소.' });
+      return;
+    }
     if (a === 'copy-code') { copyText(ensureInvite(), '초대 코드를 복사했소: ' + ensureInvite()); return; }
-    if (a === 'copy-invite-text') { const c = ensureInvite(); copyText(`청양 수덕할머니한테 사주 봤어. ${APP_URL} 이 링크로 들어가 가입할 때 내 초대 코드 ${c} 넣으면 너도 나도 무료 독대 질문권 5개가 추가된다.`, '초대 링크·문구를 복사했소.'); return; }
+    if (a === 'copy-invite-text') { const c = ensureInvite(); copyText(inviteShareText(c), '초대 링크·문구를 복사했소.'); return; }
     if (a === 'apply-invite') { applyInvite(); return; }
 
     // ---- 내 정보 ----
