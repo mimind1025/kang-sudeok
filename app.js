@@ -158,7 +158,7 @@
       <p class="rev-card-body">${esc(r.body)}</p>
     </article>`;
   }
-  // 결제 전 첫 페이지 — 15,900원 CTA 바로 위 컴팩트 후기 미리보기 (다크)
+  // 결제 전 첫 페이지 — 15,900원 결제 버튼 바로 아래 컴팩트 후기 미리보기 (다크)
   function compactReviewsHTML() {
     const list = reviewsList();
     const sum = SD.api.summary(list);
@@ -811,9 +811,6 @@
       <p class="fs-turn-dim">${esc(fs.turn.dim1)}<br>${esc(fs.turn.dim2)}</p>
     </div>`;
 
-    // ④½ 다녀간 손님들 후기 — 15,900원 CTA 바로 위 컴팩트 미리보기 (실제 후기만)
-    html += compactReviewsHTML();
-
     // ⑤ 봉인된 핵심 풀이 미리보기(블러 글라스 카드) + 단일 CTA
     const fsCtaLabel = fs.cta.label;
     html += `<div class="fs-lock">
@@ -829,6 +826,9 @@
       <button type="button" class="btn-more fs-cta-btn" data-action="open-paywall" data-item="life">${esc(fsCtaLabel)}</button>
       <p class="fs-cta-sub">${esc(fs.cta.sub)}</p>
     </div>`;
+
+    // ⑥ 다녀간 손님들 후기 — 15,900원 결제 버튼 바로 아래 컴팩트 미리보기 (실제 후기만)
+    html += compactReviewsHTML();
 
     // 공짜로 먼저 볼 것 — 조용히
     html += `<div class="fs-free">
@@ -1054,7 +1054,7 @@
             </div></div>
         </div>
         <div class="field"><div class="field-label">생년월일 <small>연도는 숫자로, 월·일은 눌러서</small></div>${dateFieldHTML('mf', dp.y, dp.m, dp.d, m.newCal || 'solar')}</div>
-        ${timeFieldHTML('mf', m.newClock || '', '상대 태어난 시')}`;
+        ${timeFieldHTML('mf', (typeof m.newTime === 'number' ? m.newTime : (m.newClock || '')), '상대 태어난 시')}`;
     }
     html += `<div class="field">
         <div class="field-label">어떤 사이인가</div>
@@ -1068,36 +1068,36 @@
     html += detailFoot('match');
     return html;
   }
-  // ---------- 태어난 시(시·분) — 기본 만세력(입력한 시각 그대로) ----------
-  function hourOptions(sel) {
-    let h = `<option value="-1"${sel === -1 ? ' selected' : ''}>시 모름</option>`;
-    for (let i = 0; i < 24; i++) h += `<option value="${i}"${Number(sel) === i ? ' selected' : ''}>${i}시</option>`;
-    return h;
+  // ---------- 태어난 시 — 십이지시(12지지) 시간대 선택 · 기본 만세력(고른 시진 그대로) ----------
+  // 예전 저장값(clock 'HH:MM')은 시주를 계산해 오던 그 경계(23~01·01~03 …) 그대로 지지로 옮겨 준다.
+  function branchOfClock(clock) {
+    if (!clock || !/^\d{1,2}:\d{2}$/.test(clock)) return -1;
+    const q = clock.split(':'); const hv = +q[0], mm = +q[1];
+    if (!(hv >= 0 && hv <= 23 && mm >= 0 && mm <= 59)) return -1;
+    return Math.floor((((hv * 60) + mm + 60) % 1440) / 120);
   }
-  function minuteOptions(sel) {
-    let h = '';
-    for (let i = 0; i < 60; i += 5) { const v = pad2(i); h += `<option value="${v}"${String(sel || '00') === v ? ' selected' : ''}>${v}분</option>`; }
-    return h;
-  }
-  function timeFieldHTML(prefix, clock, label) {
-    let hSel = -1, mSel = '00';
-    if (clock && /^\d{1,2}:\d{2}$/.test(clock)) { const q = clock.split(':'); hSel = +q[0]; mSel = q[1]; }
+  function timeFieldHTML(prefix, val, label) {
+    let sel = -1;
+    if (typeof val === 'number') sel = val;
+    else if (typeof val === 'string' && val) sel = branchOfClock(val);
+    if (!(sel >= 0 && sel <= 11)) sel = -1;
+    let opts = '';
+    for (let i = 0; i < 12; i++) {
+      const p = SD.HOUR_LABELS[i].split(' ');
+      opts += `<button type="button" class="time-opt${sel === i ? ' on' : ''}" data-action="time-pick" data-prefix="${prefix}" data-val="${i}" role="radio" aria-checked="${sel === i ? 'true' : 'false'}"><span class="to-name">${esc(p[0])}</span> <span class="to-range">${esc(p[1] || '')}</span></button>`;
+    }
+    opts += `<button type="button" class="time-opt none${sel === -1 ? ' on' : ''}" data-action="time-pick" data-prefix="${prefix}" data-val="-1" role="radio" aria-checked="${sel === -1 ? 'true' : 'false'}"><span class="to-name">태어난 시 모름</span></button>`;
     return `<div class="field time-field">
-      <div class="field-label">${label || '태어난 시'} <small>모르면 그대로 둬도 된다 · 시·분까지 알면 시주가 더 정확해진다</small></div>
-      <div class="time-row">
-        <select class="inp time-hour" id="${prefix}-time" aria-label="태어난 시(몇 시)">${hourOptions(hSel)}</select>
-        <select class="inp time-min" id="${prefix}-min" aria-label="태어난 시(몇 분)">${minuteOptions(mSel)}</select>
-      </div>
+      <div class="field-label">${label || '태어난 시'} <small>태어난 시간대를 누르면 된다 · 모르면 그대로</small></div>
+      <input type="hidden" id="${prefix}-time" value="${sel}">
+      <div class="time-grid" role="radiogroup" aria-label="${label || '태어난 시'}(십이지시)">${opts}</div>
     </div>`;
   }
   function readTimeFields(prefix) {
-    const hEl = $('#' + prefix + '-time'), mEl = $('#' + prefix + '-min');
-    const hv = hEl ? Number(hEl.value) : -1;
-    if (!(hv >= 0 && hv <= 23)) return { time: -1, clock: '' };
-    const mm = mEl ? String(mEl.value || '00') : '00';
-    const clock = pad2(hv) + ':' + mm;
-    const branch = Math.floor(((((hv * 60) + (+mm)) + 60) % 1440) / 120);
-    return { time: branch, clock: clock };
+    const el = $('#' + prefix + '-time');
+    const v = el ? Number(el.value) : -1;
+    if (!(v >= 0 && v <= 11)) return { time: -1, clock: '' };
+    return { time: v, clock: '' };
   }
 
   // ============================================================
@@ -1889,6 +1889,18 @@
     // ---- 온보딩 ----
     if (a === 'ob-set') { setObField(el.dataset.field, el.dataset.val); return; }
     if (a === 'ob-submit') { submitOnboard(); return; }
+    if (a === 'time-pick') {
+      const prefix = el.dataset.prefix || 'ob';
+      const inp = $('#' + prefix + '-time');
+      if (inp) inp.value = el.dataset.val;
+      const grid = el.closest('.time-grid');
+      if (grid) Array.prototype.forEach.call(grid.querySelectorAll('.time-opt'), b => {
+        const on = b === el;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      return;
+    }
 
     // ---- 탭 ----
     if (a === 'tab') {
@@ -2060,7 +2072,7 @@
       state.ob = { gender: 'F', cal: 'solar' };
       const obY = $('#ob-year'), obN = $('#ob-name'), obT = $('#ob-time');
       if (obY) obY.value = ''; if (obN) obN.value = ''; if (obT) obT.value = '-1';
-      populateObDateSelects(); renderObSegs();
+      populateObDateSelects(); renderObSegs(); populateTimeSelect();
       showSplash();
       toast('장부를 비웠소.');
       return;

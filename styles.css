@@ -1088,8 +1088,15 @@ body.board-dark .sheet-backdrop{background:rgba(5,3,2,.72);}
 /* 이미 바탕화면에 깔려 있으면(standalone) 설치 입구를 숨긴다 */
 .is-standalone .install-entry,.is-standalone .install-card,.is-standalone .sf-install-link{display:none !important;}
 
-/* ---------- 태어난 시(시·분) — 기본 만세력 ---------- */
-.time-row{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;}
+/* ---------- 태어난 시 — 십이지시(12지지) 시간대 선택 · 기본 만세력 ---------- */
+.time-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.time-opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px;padding:6px 3px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,252,246,.6);color:var(--walnut-2);line-height:1.2;text-align:center;}
+.time-opt .to-name{font-family:var(--serif);font-size:13.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap;}
+.time-opt .to-range{font-family:var(--sans);font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.time-opt.on{background:var(--walnut);color:#F6EEDF;border-color:var(--walnut);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
+.time-opt.on .to-range{color:rgba(246,238,223,.8);}
+.time-opt.none{grid-column:1 / -1;min-height:44px;}
+.time-opt.none .to-name{font-size:14px;}
 .true-solar-note{display:inline-block;margin-top:2px;font-size:11.5px;color:var(--muted);}
 .true-solar-note b{color:var(--burgundy);font-weight:600;}
 /* ---------- 내 옆의 사람 — 십성 궁위별 풀이 ---------- */
