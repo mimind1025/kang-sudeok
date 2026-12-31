@@ -43,7 +43,7 @@
         <h4>제3조 (서비스의 제공)</h4>
         <p>회사는 연중 24시간 서비스를 제공하도록 노력합니다. 다만 시스템 점검·교체, 통신 장애, 천재지변 등 회사의 통제를 벗어난 사유로 서비스가 일시 중단될 수 있으며, 이 경우 미리 또는 사후에 안내합니다.</p>
         <h4>제4조 (요금 및 결제)</h4>
-        <p>유료 콘텐츠의 이용 요금은 한 번에 다 열기 12,900원(부가세 포함)이며, 결제 수단과 절차는 결제 화면에 표시합니다.</p>
+        <p>유료 콘텐츠의 이용 요금은 한 번에 다 열기 15,900원(부가세 포함)이며, 결제 수단과 절차는 결제 화면에 표시합니다.</p>
         <h4>제5조 (청약철회 및 환불)</h4>
         <p>청약철회 및 환불은 별도로 고지하는 「환불규정」에 따르며, 「전자상거래 등에서의 소비자보호에 관한 법률」 및 관계 법령이 우선 적용됩니다.</p>
         <h4>제6조 (이용자의 의무)</h4>
@@ -158,7 +158,7 @@
       <p class="rev-card-body">${esc(r.body)}</p>
     </article>`;
   }
-  // 결제 전 첫 페이지 — 12,900원 CTA 바로 위 컴팩트 후기 미리보기 (다크)
+  // 결제 전 첫 페이지 — 15,900원 CTA 바로 위 컴팩트 후기 미리보기 (다크)
   function compactReviewsHTML() {
     const list = reviewsList();
     const sum = SD.api.summary(list);
@@ -217,11 +217,11 @@
   };
 
   const PRODUCTS = [
-    { key: 'life', name: '한 번에 다 열기 · 평생 장부 전체', price: '12,900원', desc: '평생 팔자·재물·인연·사업·궁합·대운·올해의 복 — 장부 전부 + 독대 질문 5회 무료 + 광고 제거', hero: true }
+    { key: 'life', name: '한 번에 다 열기 · 평생 장부 전체', price: '15,900원', desc: '평생 팔자·재물·인연·사업·궁합·대운·올해의 복 — 장부 전부 + 독대 질문 5회 무료 + 광고 제거', hero: true }
   ];
   const PROD_BY_KEY = {}; PRODUCTS.forEach(p => PROD_BY_KEY[p.key] = p);
 
-  const LIFE_PRICE = 12900;
+  const LIFE_PRICE = 15900;
   const INVITE_REWARD_TICKETS = 30;
 
   const REL2MATCH = { '가족': 'family', '연인': 'love', '지인': 'friend', '동료': 'partner' };
@@ -788,7 +788,7 @@
       <p class="fs-turn-dim">${esc(fs.turn.dim1)}<br>${esc(fs.turn.dim2)}</p>
     </div>`;
 
-    // ④½ 다녀간 손님들 후기 — 12,900원 CTA 바로 위 컴팩트 미리보기 (실제 후기만)
+    // ④½ 다녀간 손님들 후기 — 15,900원 CTA 바로 위 컴팩트 미리보기 (실제 후기만)
     html += compactReviewsHTML();
 
     // ⑤ 잠금 3줄 미리보기(블러) + 단일 CTA

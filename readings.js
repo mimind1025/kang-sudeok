@@ -1729,15 +1729,11 @@
     // ---------- ④ 급반전 — 걸리는 것 (원국 계산) ----------
     const blocker = fsBlocker(ch);
 
-    // ---------- ⑤ 잠금 3줄 미리보기 (실제 원국 키워드) ----------
-    const badMonth = worstMonth2027(ch);
-    const bd = ch.bestDaeun;
-    const ps = personaType(ch);
-    const elName = { '목': '나무', '화': '불', '토': '흙', '금': '쇠', '수': '물' };
+    // ---------- ⑤ 잠금 3줄 미리보기 (스포일러 없이 ○·□ 마스킹) ----------
     const lockItems = [
-      { h: '막힌 기운의 진짜 정체와 푸는 법', sub: `${blocker.tag} — ${elName[ys.yong]}(${ys.yong}) 기운 채우는 법` },
-      { h: '올해·내년 들어오는 큰 복과 피할 달', sub: `올해 2026 · 내년 2027 — 특히 ${badMonth.label}에 네 자리가 크게 흔들린다` },
-      { h: '내 진짜 「팔자 유형」 12종 + 13개 장부 전부', sub: `${ps.name} — 그리고 ${bd.age}~${bd.age + 9}세에 열리는 황금기` }
+      { h: '문턱을 막고 있는 진짜 정체와 푸는 법', sub: `${blocker.tag} — 내게 꼭 필요한 ‘○’ 기운 채우는 정확한 법` },
+      { h: '올해·내년 들어오는 큰 복과 조심할 달', sub: '2026·2027 중 딱 ○월 — 이때 네 자리가 크게 흔들린다' },
+      { h: '내 진짜 「팔자 유형」 12종 + 평생 황금기', sub: '13개 장부 전부 · □□형 유형 · 인생이 뒤집히는 ○○세~○○세' }
     ];
 
     return {
@@ -1747,10 +1743,10 @@
       stage1: { mark: '魂', title: '네란 사람', lines: s1 },
       stage2: { mark: '問', title: '할매가 물어 볼 게 있네', questions: qs.slice(0, 3) },
       stage3: { mark: '德', title: '그게 다 네 매력이여', lines: s3 },
-      turn: { small: '근디… 딱 하나, 걸리는 게 있다.', big: '근디… 뭔가 하나가 꽉 걸려 있어.', dim1: blocker.p1, dim2: blocker.p2, blockerId: blocker.id },
+      turn: { small: '복은 이미 와 있던디…', big: '대문 밖에서 못 들어가고 발만 구르네.', dim1: blocker.p1, dim2: blocker.p2, blockerId: blocker.id },
       lockItems,
       cta: {
-        label: '막힌 기운 확인하고 전부 열기 · 12,900원',
+        label: '막힌 대문 열고 전부 확인하기 · 15,900원',
         sub: '13개 장부 전부 + 내 팔자 유형 + 평생 대운 + 개운법 + 독대'
       }
     };
