@@ -560,8 +560,8 @@
         <li><b>방향</b> — ${LUCKY_DIR[ys.yong]} 쪽</li>
         <li><b>숫자</b> — ${LUCKY_NUM[ys.yong]}</li>
         <li><b>생활</b> — ${LUCKY_HABIT[ys.yong]}</li>
-        <li><b>귀인 성씨</b> — ${SURNAME_BY_EL[ys.yong]}</li>
-      </ul>`;
+      </ul>
+      ${guiinProfileHTML(ch, 'life')}`;
 
     // ---- 합충형파해
     const relText = buildRelBlunt(ch);
@@ -751,6 +751,86 @@
     '목': 'ㄱ·ㅋ 성씨 (김·강·고·권·구·곽 등)', '화': 'ㄴ·ㄷ·ㄹ·ㅌ 성씨 (나·남·노·도·류·탁 등)',
     '토': 'ㅇ·ㅎ 성씨 (이·임·안·양·윤·오·한·홍·황 등)', '금': 'ㅅ·ㅈ·ㅊ 성씨 (서·송·신·손·장·정·조·최·차 등)', '수': 'ㅁ·ㅂ·ㅍ 성씨 (박·백·배·변·문·민·방·표 등)'
   };
+
+  // ---------- 사람으로 오는 귀인 (천을귀인 띠 · 음령오행 성씨 · 십성 역할 · 만남 단서) ----------
+  // 모두 ch(원국·용신·십성)에서 계산해 낸 값만 쓴다 — 지어낸 문장 0.
+  const EL_HANJA = { '목': '木', '화': '火', '토': '土', '금': '金', '수': '水' };
+  const GUIIN_TEN_HANJA = { '인성': '印星', '비겁': '比劫', '식상': '食傷', '재성': '財星', '관성': '官星' };
+  const GUIIN_ROLE = {
+    '인성': '윗사람·선배·스승·자격·문서로 밀어 주는 사람',
+    '비겁': '눈높이가 맞는 동년배·친구·업계 동료',
+    '식상': '말재주·손기술·아이디어 좋은 후배·아랫사람',
+    '재성': '현실 감각·돈·영업 감각 뚜렷한 실무자·파트너',
+    '관성': '원칙·기준이 분명하고 판을 정리해 주는 상사·전문가'
+  };
+  const GUIIN_ROLE_TALK = {
+    '인성': '부모뻘·스승뻘 어른이 한마디 해 주면 막힌 문이 열리고, 자격·문서·계약서 한 장이 길을 낸다.',
+    '비겁': '같이 울고 같이 웃는 동년배 — 내 말을 끝까지 들어 주고 손해도 나눠 질 사람이여.',
+    '식상': '그 사람 입과 손끝이 막힌 길을 뚫어 준다. 말 한마디, 손기술 하나에 판이 열린다.',
+    '재성': '네가 판만 깔면 셈을 맞춰 주는 사람 — 어디서 돈이 도는지 알려 준다.',
+    '관성': '네가 흥분할 때 고삐를 잡아 주고, 기준을 세워 판을 정리해 주는 사람이여.'
+  };
+  const GUIIN_GI_CAUTION = {
+    '비겁': '같은 편끼리 붙어 “내가 맞다”고 독선으로 가는 기운 — 친척·지인과 돈이 오가면 판이 좁아진다.',
+    '관성': '나를 누르고 조이는 압박·규율의 기운 — 윗사람 잔소리에 눌려 몸이 먼저 지친다.',
+    '식상': '말과 재주를 다 쏟아내고 수습을 못 하는 기운 — 입을 앞세우면 판을 깬다.',
+    '재성': '돈과 현실 걱정이 몸을 누르는 기운 — 빚·보증·무리한 확장이 그때 터진다.',
+    '인성': '생각만 산처럼 쌓여 첫발을 못 떼는 기운 — “더 준비되면” 하다가 판을 놓친다.'
+  };
+  function elTenGroup(myEl, el) {
+    if (el === myEl) return '비겁';
+    if (SD.GEN_MAP[myEl] === el) return '식상';
+    if (SD.CTRL_MAP[myEl] === el) return '재성';
+    if (SD.CTRL_MAP[el] === myEl) return '관성';
+    if (SD.GEN_MAP[el] === myEl) return '인성';
+    return '';
+  }
+  function guiinProfile(ch) {
+    const s = ch.saju, ds = s.d.s, ys = ch.yongsin, myEl = ch.prof.myEl, oh = s.oh;
+    // 1) 천을귀인(天乙貴人) 띠 — 엔진의 GUIIN_MAP(일간 기준)을 그대로 쓴다.
+    const gBranches = (SD.GUIIN_MAP[ds] || []).slice();
+    const gHan = gBranches.map(b => `${ANIMALS[b]}(${BRANCHES_HAN[b]})`);
+    const gHit = (ch.shinsalClass && ch.shinsalClass.guiin ? ch.shinsalClass.guiin.find(x => x.name === '천을귀인') : null);
+    const gWhere = gHit ? gHit.where.join('·') : '';
+    // 2) 귀인 성씨 — 음령오행 기준: 주 = 용신, 보조 = 희신
+    // 3) 귀인의 역할·성향 — 십성: 일간 오행 대비 용신·희신·기신의 관계
+    const role = elTenGroup(myEl, ys.yong), subRole = elTenGroup(myEl, ys.hee), giRole = elTenGroup(myEl, ys.gi);
+    const ge = EL_GAEWOON[ys.yong], geSub = EL_GAEWOON[ys.hee];
+    const yongCnt = oh[ys.yong] || 0;
+    return {
+      dayStem: STEMS[ds], dayStemHan: STEMS_HAN[ds],
+      guiinBranches: gBranches, guiinZodiacs: gBranches.map(b => ANIMALS[b]), guiinHan: gHan,
+      guiinNatal: !!gHit, guiinWhere: gWhere,
+      zodiacLine: `일간 ${STEMS[ds]}(${STEMS_HAN[ds]}) → ${gHan.join(' · ')}띠`,
+      natalLine: gHit ? `네 원국 ${gWhere}에 천을귀인이 이미 앉아 있다` : '네 원국엔 안 보인다 — 운에서 천을귀인이 들어올 때 사람으로 만난다',
+      yong: ys.yong, yongHan: EL_HANJA[ys.yong], hee: ys.hee, heeHan: EL_HANJA[ys.hee], gi: ys.gi, giHan: EL_HANJA[ys.gi],
+      yongCnt, yongCntLine: yongCnt === 0 ? `용신 ${ys.yong}(${EL_HANJA[ys.yong]}) · 원국엔 ${ys.yong}${josaK(ys.yong, '가', '이')} 한 방울도 없다` : `용신 ${ys.yong}(${EL_HANJA[ys.yong]}) · 원국에 ${ys.yong} ${yongCnt}개`,
+      primarySurname: SURNAME_BY_EL[ys.yong], subSurname: SURNAME_BY_EL[ys.hee],
+      surnameLead: SURNAME_BY_EL[ys.yong].split(' ')[0],
+      role, roleHan: GUIIN_TEN_HANJA[role], roleText: GUIIN_ROLE[role], roleTalk: GUIIN_ROLE_TALK[role],
+      subRole, subRoleHan: GUIIN_TEN_HANJA[subRole], subRoleText: GUIIN_ROLE[subRole],
+      color: ge.color, dir: ge.dir, num: ge.num, subColor: geSub.color,
+      giRole, giRoleHan: GUIIN_TEN_HANJA[giRole], giCaution: GUIIN_GI_CAUTION[giRole],
+      note: '※ 훈민정음 음령오행 기준'
+    };
+  }
+  function guiinProfileHTML(ch, mode) {
+    const p = guiinProfile(ch);
+    if (!p.role || !p.zodiacLine || !p.guiinBranches.length) return '';
+    const zShort = p.guiinZodiacs.map(z => z + '띠').join('·');
+    return `<div class="guiin-box" data-guiin="${esc(mode || 'life')}">
+      <div class="gb-head"><span class="gb-seal">貴</span><span class="gb-title">사람으로 오는 귀인</span><em class="gb-kick">천을귀인 띠 · 주·보조 성씨 · 십성 역할 · 만남 단서</em></div>
+      <ul class="gb-list">
+        <li><span class="gb-k">천을귀인 띠</span><span class="gb-v">${esc(p.zodiacLine)}<span class="gb-sub">${esc(p.natalLine)}</span></span></li>
+        <li><span class="gb-k">주 귀인 성씨</span><span class="gb-v"><b>${esc(p.primarySurname)}</b><span class="gb-sub">${esc(p.yongCntLine)} <span class="gb-note">(${esc(p.note)})</span></span></span></li>
+        <li><span class="gb-k">보조 귀인 성씨</span><span class="gb-v"><b>${esc(p.subSurname)}</b><span class="gb-sub">희신 ${esc(p.hee)}(${esc(p.heeHan)}) · ${esc(p.subRole)}(${esc(p.subRoleHan)}) — ${esc(p.subRoleText)}</span></span></li>
+        <li><span class="gb-k">귀인의 역할</span><span class="gb-v"><b>${esc(p.role)}(${esc(p.roleHan)})</b> — ${esc(p.roleText)}<span class="gb-sub">${esc(p.roleTalk)}</span></span></li>
+        <li><span class="gb-k">만남의 단서</span><span class="gb-v">색 <b>${esc(p.color)}</b> · <b>${esc(p.dir)}</b> 자리 · 숫자 <b>${esc(p.num)}</b><span class="gb-sub">보조 기운 색 — ${esc(p.subColor)}</span></span></li>
+        <li><span class="gb-k">조심할 기운</span><span class="gb-v">기신 <b>${esc(p.gi)}(${esc(p.giHan)})</b> · ${esc(p.giRole)}(${esc(p.giRoleHan)})<span class="gb-sub">${esc(p.giCaution)}</span></span></li>
+      </ul>
+      <p class="gb-foot">할매 한마디 — ${esc(zShort)}거나 ${esc(p.surnameLead)} 성씨, 그리고 ${esc(p.dir)} 자리에서 ${esc(p.color)} 빛을 두른 사람. 그런 사람이 곁에 오면 놓치지 마라.</p>
+    </div>`;
+  }
   const HEALTH_WEAK = {
     '목': '간·담·눈이 먼저 피곤해진다. 목·어깨·근육이 뭉치고, 스트레스가 쌓이면 두통으로 온단 말여. 스트레칭과 수면이 약이여.',
     '화': '혈액순환·심장·수면 리듬이 약해. 손발이 차고 기력이 빨리 떨어진단 말여. 따뜻하게 입고 가벼운 유산소를 해라.',
@@ -1733,7 +1813,7 @@
     const lockItems = [
       { h: '문턱을 막고 있는 진짜 정체와 푸는 법', sub: `${blocker.tag} — 내게 꼭 필요한 ‘○’ 기운 채우는 정확한 법` },
       { h: '올해·내년 들어오는 큰 복과 조심할 달', sub: '2026·2027 중 딱 ○월 — 이때 네 자리가 크게 흔들린다' },
-      { h: '내 진짜 「팔자 유형」 12종 + 평생 황금기', sub: '13개 장부 전부 · □□형 유형 · 인생이 뒤집히는 ○○세~○○세' }
+      { h: '내 진짜 「팔자 유형」 60갑자 일주 물상 + 평생 황금기', sub: '13개 장부 전부 · □□형 유형 · 인생이 뒤집히는 ○○세~○○세' }
     ];
 
     return {
@@ -3351,101 +3431,161 @@
   }
 
 
-  // ---------- 6) 내 팔자 유형 — MBTI식 12종 배지 ----------
-  const PERSONA_TYPES = [
-    { id: 'bulldozer', name: '불도저 개척가형', seal: '拓', tags: ['#밀어붙이기', '#독립심', '#승부욕'],
-      summary: '남 밑에선 숨이 막히고, 내 이름 걸고 판을 열 때 가장 빛나는 사람.',
-      stage: '1인 사업 · 현장 대장 · 영업 개척 · 오너',
-      score: ch => { const c = ch.prof.counts, s = ch.shinsalClass.sal.map(x => x.name);
-        return c.비겁 * 3 + (ch.prof.strengthKey === '강' ? 3 : 0) + (s.includes('양인살') || s.includes('백호대살') || s.includes('괴강살') ? 2 : 0) + (c.관성 === 0 ? 2 : 0) - c.관성; } },
-    { id: 'bigmoney', name: '큰손 사업가형', seal: '商', tags: ['#돈감각', '#판짜기', '#통큰승부'],
-      summary: '돈 냄새를 맡고, 굴러오는 기회를 손에 쥐는 눈이 있어요.',
-      stage: '사업 · 영업 · 유통 · 중개 · 투자 판',
-      score: ch => { const c = ch.prof.counts, d = ch.prof.detail;
-        return c.재성 * 3 + (d['편재'] >= 1 ? 2 : 0) + (c.식상 >= 1 ? 1 : 0) - (ch.prof.strengthKey === '약' ? 1 : 0); } },
-    { id: 'scholar', name: '깊은 샘물 학문가형', seal: '學', tags: ['#깊이파기', '#배움', '#직관'],
-      summary: '겉은 조용한데 속엔 생각의 우물이 깊어요. 한번 파면 남보다 깊게 들어가는 사람.',
-      stage: '연구 · 교육 · 자격 · 기획 · 상담',
-      score: ch => { const c = ch.prof.counts, g = ch.shinsalClass.guiin.map(x => x.name);
-        return c.인성 * 3 + (g.includes('문창귀인') ? 2 : 0) + (g.includes('학당귀인') || g.includes('태극귀인') ? 1 : 0) + (ch.prof.detail['편인'] >= 1 ? 1 : 0); } },
-    { id: 'artist', name: '달빛 무대 예술가형', seal: '藝', tags: ['#표현', '#감성', '#시선'],
-      summary: '가만히 있어도 눈에 띄고, 재주가 사람을 끌어들이는 사람.',
-      stage: '콘텐츠 · 뷰티 · 방송 · 예술 · 브랜딩',
-      score: ch => { const c = ch.prof.counts, s = ch.shinsalClass.sal.map(x => x.name), d = ch.prof.detail;
-        return c.식상 * 2 + (s.includes('도화살') ? 3 : 0) + (s.includes('홍염살') ? 2 : 0) + (s.includes('화개살') ? 2 : 0) + (d['상관'] >= 1 ? 1 : 0); } },
-    { id: 'artisan', name: '한 우물 장인형', seal: '匠', tags: ['#집중', '#손재주', '#꼼꼼'],
-      summary: '한 가지에 꽂히면 끝까지 파고들어, 손끝에 진짜 실력이 남는 사람.',
-      stage: '기술 · 전문직 · 요식 · 뷰티 · 공예 · 의료',
-      score: ch => { const c = ch.prof.counts, s = ch.shinsalClass.sal.map(x => x.name), d = ch.prof.detail;
-        return c.식상 * 2 + c.관성 * 2 + (s.includes('화개살') || s.includes('현침살') ? 2 : 0) + (d['정관'] >= 1 ? 1 : 0) + (d['식신'] >= 1 ? 1 : 0); } },
-    { id: 'healer', name: '마음 잇는 상담가형', seal: '和', tags: ['#공감', '#눈치', '#힐링'],
-      summary: '남의 마음 한쪽을 먼저 읽어 주는 다정한 눈이 있어요.',
-      stage: '상담 · 교육 · 복지 · 서비스 · 의료',
-      score: ch => { const c = ch.prof.counts, s = ch.shinsalClass.sal.map(x => x.name), g = ch.shinsalClass.guiin.map(x => x.name), d = ch.prof.detail;
-        return c.인성 * 2 + (d['식신'] >= 1 ? 2 : 0) + (s.includes('귀문관살') ? 2 : 0) + (g.includes('천을귀인') || g.includes('월덕귀인') ? 1 : 0) + (ch.saju.gender === 'F' ? 0.5 : 0); } },
-    { id: 'fighter', name: '판 흔드는 승부사형', seal: '勝', tags: ['#배짱', '#승부', '#속도'],
-      summary: '남들이 겁먹을 때 먼저 덤비고, 큰 승부처에서 이기는 사람.',
-      stage: '영업 · 운동 · 현장 · 투자 · 법 · 의료',
-      score: ch => { const s = ch.shinsalClass.sal.map(x => x.name), d = ch.prof.detail;
-        return (s.includes('양인살') ? 3 : 0) + (s.includes('백호대살') ? 3 : 0) + (s.includes('괴강살') ? 2 : 0) + (d['편관'] >= 1 ? 2 : 0) + (d['상관'] >= 1 ? 1 : 0); } },
-    { id: 'keeper', name: '복을 모으는 살림가형', seal: '福', tags: ['#알뜰', '#안정', '#신뢰'],
-      summary: '꼬박꼬박 쌓고, 사람을 안심시키는 손이 있어요. 오래 가는 재산은 너 같은 사람이 만들어요.',
-      stage: '재무 · 관리 · 부동산 · 공무 · 교육 · 요식',
-      score: ch => { const d = ch.prof.detail, c = ch.prof.counts;
-        return d['정재'] * 3 + d['정관'] * 2 + c.인성 * 1 + (ch.prof.myEl === '토' ? 1 : 0); } },
-    { id: 'wanderer', name: '자유로운 유랑가형', seal: '遊', tags: ['#이동', '#온라인', '#새판'],
-      summary: '한 곳에 묶어 두면 병이 나는 사람. 길 위에서 더 큰 걸 줍는 팔자.',
-      stage: '유통 · 온라인 · 여행 · 출장 · 중개 · 무역',
-      score: ch => { const s = ch.shinsalClass.sal.map(x => x.name), d = ch.prof.detail, c = ch.prof.counts;
-        return (s.includes('역마살') ? 4 : 0) + (d['편재'] >= 1 ? 1 : 0) + (c.식상 >= 2 ? 1 : 0) + (ch.rels.some(r => r.type === '충') ? 1 : 0); } },
-    { id: 'strategist', name: '황금 저울 전략가형', seal: '策', tags: ['#계획', '#분석', '#판단'],
-      summary: '감정에 휘둘리지 않고 셈을 정확히 놓는 머리 — 판을 한 수 앞서 읽는 사람.',
-      stage: '기획 · 전략 · 금융 · 분석 · 자문 · 컨설팅',
-      score: ch => { const c = ch.prof.counts, d = ch.prof.detail;
-        return c.관성 * 2 + (d['편인'] >= 1 ? 2 : 0) + (d['상관'] >= 1 ? 1 : 0) + (c.관성 >= 1 && c.인성 >= 1 ? 2 : 0); } },
-    { id: 'connector', name: '사람 모으는 연결자형', seal: '緣', tags: ['#인맥', '#분위기', '#소통'],
-      summary: '사람이 곁에 모이고 분위기를 띄우는 데 천부적인 재주가 있어요.',
-      stage: '영업 · 서비스 · 기획 · 행사 · 커뮤니티',
-      score: ch => { const c = ch.prof.counts, d = ch.prof.detail, s = ch.shinsalClass.sal.map(x => x.name);
-        return c.비겁 * 2 + (d['겁재'] >= 1 ? 1 : 0) + (c.식상 >= 1 ? 1 : 0) + (s.includes('도화살') || s.includes('홍염살') ? 1 : 0) + (c.관성 >= 1 ? 1 : 0); } },
-    { id: 'guardian', name: '단단한 수호자형', seal: '守', tags: ['#책임', '#신뢰', '#수호'],
-      summary: '맡기면 끝까지 해내는 의리와 책임의 사람 — 모두가 기대는 버팀목이에요.',
-      stage: '관리 · 조직 · 법무 · 의료 · 교육 · 공공',
-      score: ch => { const c = ch.prof.counts, d = ch.prof.detail;
-        return c.관성 * 3 + (d['정관'] >= 1 ? 2 : 0) + c.인성 * 1 + (ch.prof.strengthKey === '중' ? 1 : 0); } }
-  ];
+  // ---------- 6) 내 팔자 유형 — 60갑자 일주 물상 × 10격국 × 3강약 ----------
+  //   · 첫눈에 보이는 「유형」이 사람마다 달라야 한다 — 12개 통에 몰아넣던 옛 배지를 걷어 냈다.
+  //   · ① 60갑자 일주 물상(천간 10 × 지지 12 = 60 고유 조합, 충돌 0)
+  //   · ② 배지 줄: ○○(漢)일주 · 격국 · 신강약 · 격국 핵심 패턴
+  //   · ③ 해시태그 3개: 이 원국의 격국 · 구조 패턴(또는 최다 십성) · 대표 살(없으면 대표 귀인)에서만 뽑는다.
+  //   · ④ 결: 격국(10) × 강약(3) = 30 고전 아키타입
+  //   · 모든 문장은 ch.gyeok · ch.prof · ch.shinsalClass 에서만 계산해 낸다. (지어낸 값 0)
+  const ILJU_60 = {
+    // 갑(甲) 큰 소나무 — 자 인 진 오 신 술
+    '0-0': '얼음 밑 샘을 문 겨울 소나무', '0-2': '봄 산등성의 우람한 소나무', '0-4': '비 갠 봄 논밭의 용트림 소나무',
+    '0-6': '붉은 말 위의 큰 소나무', '0-8': '서리 바위 위의 소나무', '0-10': '가을 끝 언덕의 마른 소나무',
+    // 을(乙) 넝쿨·화초 — 축 묘 사 미 유 해
+    '1-1': '얼어붙은 겨울 논밭의 넝쿨', '1-3': '봄꽃 들길의 넝쿨', '1-5': '초여름 풀숲을 타고 오른 넝쿨',
+    '1-7': '여름 끝 모래밭의 넝쿨', '1-9': '가을 달빛에 핀 들국화', '1-11': '초겨울 강가의 물풀',
+    // 병(丙) 태양 — 자 인 진 오 신 술
+    '2-0': '한겨울 얼음 위의 태양', '2-2': '봄 산등성 위의 아침 해', '2-4': '비 갠 봄 논밭 위의 무지개 해',
+    '2-6': '한여름 들판 위의 한낮 태양', '2-8': '서리 바위 위의 가을 햇살', '2-10': '가을 끝 언덕 위의 저녁 노을',
+    // 정(丁) 촛불·별 — 축 묘 사 미 유 해
+    '3-1': '얼어붙은 논밭의 겨울 등불', '3-3': '봄꽃 들길의 촛불', '3-5': '초여름 풀숲의 촛불',
+    '3-7': '여름 끝 모래밭의 모닥불', '3-9': '가을 달빛 아래 촛불', '3-11': '초겨울 강가의 도깨비불',
+    // 무(戊) 큰 산 — 자 인 진 오 신 술
+    '4-0': '한겨울 강가의 눈 덮인 산', '4-2': '봄 산등성의 우뚝한 큰 산', '4-4': '비 갠 봄 논밭의 큰 산',
+    '4-6': '한여름 들판의 뜨거운 산', '4-8': '서리 내린 바위산', '4-10': '가을 끝 언덕의 큰 산',
+    // 기(己) 밭흙 — 축 묘 사 미 유 해
+    '5-1': '얼어붙은 겨울 논밭', '5-3': '봄꽃 들길의 밭흙', '5-5': '초여름 풀숲의 마른 밭흙',
+    '5-7': '여름 끝 모래밭의 마른 흙', '5-9': '가을 달빛 아래 가을 밭', '5-11': '초겨울 강가의 질퍽한 밭흙',
+    // 경(庚) 강철 칼·쇠도끼 — 자 인 진 오 신 술
+    '6-0': '한겨울 얼음 강의 강철 칼', '6-2': '봄 산등성의 날 선 쇠도끼', '6-4': '비 갠 봄 논밭의 쇠쟁기',
+    '6-6': '한여름 들판에 달군 쇠', '6-8': '서리 바위의 강철 칼', '6-10': '가을 끝 언덕의 쇠도끼',
+    // 신(辛) 보석·바늘 — 축 묘 사 미 유 해
+    '7-1': '얼어붙은 논밭의 은장식', '7-3': '봄꽃 들길의 보석', '7-5': '초여름 풀숲의 바늘',
+    '7-7': '여름 끝 모래밭의 옥조각', '7-9': '가을 달빛 아래 다이아몬드', '7-11': '초겨울 강가의 서리 낀 보석',
+    // 임(壬) 큰 바다·강 — 자 인 진 오 신 술
+    '8-0': '한겨울 얼음 밑 큰 바다', '8-2': '봄 산등성에서 흐르는 강', '8-4': '비 갠 봄 논밭을 채운 강물',
+    '8-6': '한여름 들판 위의 소나기', '8-8': '서리 바위에서 떨어지는 폭포', '8-10': '가을 끝 언덕을 감은 강물',
+    // 계(癸) 이슬·빗물 — 축 묘 사 미 유 해
+    '9-1': '얼어붙은 논밭의 서리 이슬', '9-3': '봄꽃 들길의 이슬', '9-5': '초여름 풀숲의 풀잎 이슬',
+    '9-7': '여름 끝 모래밭의 빗방울', '9-9': '가을 달빛 아래 이슬', '9-11': '초겨울 강가의 빗방울'
+  };
+  const GYEOK_10 = {
+    '비견': { ability: '제 힘으로 서는', base: '건록(建祿) 독립가',
+      sum: '월지에 내 권세(건록)가 서 있어 남 밑보다 제 이름 걸고 판 여는 쪽이 맞다.',
+      stage: '1인 사업 · 프리랜서 · 대리점 · 강사 · 현장 대장' },
+    '겁재': { ability: '칼을 쥐고 판을 뒤집는', base: '양인(羊刃) 승부사',
+      sum: '월지에 칼(양인)이 서 있어 한번 결심하면 물러섬이 없고, 승부처에서 크게 터진다.',
+      stage: '영업 · 운동·피트니스 · 현장 · 투자 · 법·수사' },
+    '식신': { ability: '입과 손이 복을 부르는', base: '식신(食神) 장인',
+      sum: '월지에 식신이 앉아 입과 손이 좋으니, 먹이고 베푸는 재주로 평생 먹고산다.',
+      stage: '요식 · 뷰티 · 요리 · 강의 · 콘텐츠 · 손재주 기술' },
+    '상관': { ability: '말·손의 재주로 판을 여는', base: '상관(傷官) 재주꾼',
+      sum: '월지에 상관이 앉아 머리와 입이 빠르고, 남이 못 하는 걸 해 내는 재주꾼이다.',
+      stage: '콘텐츠 · 방송 · 브랜딩 · 강의 · 뷰티 · 영업' },
+    '편재': { ability: '큰 판을 굴리는', base: '편재(偏財) 사업가',
+      sum: '월지에 편재가 앉아 큰 판을 보는 눈이 있고, 판이 커야 신이 난다.',
+      stage: '사업 · 유통 · 중개 · 투자 · 영업 · 무역' },
+    '정재': { ability: '꼬박꼬박 쌓아 올리는', base: '정재(正財) 살림꾼',
+      sum: '월지에 정재가 앉아 꼬박꼬박 벌고 모으는 살림살이가 몸에 뱄다.',
+      stage: '재무 · 회계 · 부동산 · 유통 · 급여직 · 살림 장사' },
+    '편관': { ability: '압박을 무기로 뒤집는', base: '칠살(七殺) 돌파수',
+      sum: '월지에 칠살이 앉아 압박과 승부가 일상이고, 그걸 이겨 낼 때 크게 선다.',
+      stage: '현장 대장 · 의료·소방·경찰 · 운동 · 법 · 승부 업종' },
+    '정관': { ability: '원칙과 신용으로 서는', base: '정관(正官) 관리자',
+      sum: '월지에 정관이 앉아 원칙과 책임을 먹고 살고, 맡기면 끝까지 해낸다.',
+      stage: '관리 · 공공 · 법무 · 조직 · 교육 · 의료' },
+    '편인': { ability: '남이 못 보는 걸 보는', base: '편인(偏印) 지략가',
+      sum: '월지에 편인이 앉아 남이 못 보는 걸 보는 눈이 있고, 한 우물에 깊게 판다.',
+      stage: '연구 · 기획 · 상담 · 예술 · 특수 기술 · 심리·명리' },
+    '정인': { ability: '배움과 자격으로 밀고 나가는', base: '정인(正印) 학자',
+      sum: '월지에 정인이 앉아 배움·자격·문서가 밥그릇이 되고, 어른의 도움이 붙는다.',
+      stage: '교육 · 자격직 · 문서·행정 · 출판 · 상담 · 간호·복지' }
+  };
+  const GYEOK_STRENGTH_ARCH = {
+    '강': '신강(身強)이라 기세로 밀어붙이는 형', '중': '중화(中和)라 균형을 잡은 형', '약': '신약(身弱)이라 기운을 모아 세우는 형'
+  };
+  const GYEOK_STRENGTH_SUM = {
+    '강': '신강이라 내 기운이 세니, 넘치는 기운을 밖으로 풀어 결과물로 바꿔야 크게 트인다.',
+    '중': '중화라 한쪽으로 기울지 않았으니, 쓸 기운(용신)을 곁에 두면 균형이 잡힌다.',
+    '약': '신약이라 내 몸이 여리니, 나를 받쳐 줄 기운과 내 편을 먼저 챙겨야 버틴다.'
+  };
+  const PERSONA_SPECIAL_PATTERNS = ['재다신약', '상관견관', '관살혼잡', '재성혼잡', '식상태과', '관살태과', '구인식상', '비겁쟁재', '비겁태과'];
+  const PERSONA_PATTERN_PRIORITY = PERSONA_SPECIAL_PATTERNS.concat(['살인상생', '식상생재', '관인상생', '재생관']);
+  const PERSONA_PATTERN_ALIAS = { '식상태과': '식상과다', '관살태과': '관살과다', '비겁태과': '비겁과다' };
+  const PERSONA_SAL_STAGE = {
+    '도화살': '접객·방송', '홍염살': '뷰티·브랜딩', '역마살': '유통·출장', '화개살': '예술·연구', '현침살': '정밀 기술·글쓰기',
+    '양인살': '칼 쓰는 전문직·운동', '백호대살': '의료·현장·요식', '괴강살': '오너·강사', '귀문관살': '상담·분석', '원진살': '대인 서비스'
+  };
+  function personaPatterns(ch) {
+    const raw = (ch.tenRel && ch.tenRel.patterns ? ch.tenRel.patterns : []).map(x => x.name.split('(')[0]);
+    const d = ch.prof.detail;
+    if (d['편관'] >= 1 && d['정관'] >= 1) raw.push('관살혼잡');
+    if (d['편재'] >= 1 && d['정재'] >= 1) raw.push('재성혼잡');
+    const set = {};
+    raw.forEach(n => { set[n] = true; });
+    return PERSONA_PATTERN_PRIORITY.filter(n => set[n]);
+  }
   function personaType(ch) {
-    const s = ch.saju, c = ch.prof.counts, d = ch.prof.detail;
-    const scored = PERSONA_TYPES.map(t => ({ t, sc: t.score(ch) }));
-    const seed = hashStr(`${s.y.b}-${s.m.b}-${s.d.s}-${s.d.b}-${ch.prof.strengthKey}`);
-    scored.forEach(x => { x.sc = Math.round((x.sc + ((seed % 7) * 0.01)) * 100) / 100; });
-    scored.sort((a, b) => b.sc - a.sc);
-    const top = scored[0].t, second = scored[1].t;
-    const domMap = { '비겁': '사람·자존심(비겁)', '식상': '재주·표현(식상)', '재성': '돈·결과물(재성)', '관성': '책임·규율(관성)', '인성': '배움·보호(인성)' };
+    const s = ch.saju, c = ch.prof.counts, ds = s.d.s, db = s.d.b;
+    const ilju = STEMS[ds] + BRANCHES[db], iljuHan = STEMS_HAN[ds] + BRANCHES_HAN[db];
+    const iljuName = ILJU_60[`${ds}-${db}`] || `${ilju}(${iljuHan})일주`;
+    const gTen = ch.gyeok.ten, gName = ch.gyeok.name, gShort = gName.split('(')[0];
+    const gInfo = GYEOK_10[gTen] || GYEOK_10['비견'];
+    const sk = ch.prof.strengthKey;
+    const patterns = personaPatterns(ch);
     const dom = ['비겁', '식상', '재성', '관성', '인성'].slice().sort((a, b) => c[b] - c[a])[0];
-    const sal = ch.shinsalClass.sal.map(x => x.name), gu = ch.shinsalClass.guiin.map(x => x.name);
-    const whyBits = [`가장 센 기운 ${domMap[dom]} ${c[dom]}개`, `${s.d.s !== undefined ? DM[s.d.s].title.split('·')[0].trim() : ''} 일간(${ch.prof.strength.replace(/\(.*\)/, '')})`];
-    if (gu[0]) whyBits.push(`${gu[0]}의 복`);
-    if (sal[0]) whyBits.push(`${sal[0]}의 기운`);
+    const salList = (ch.shinsalClass.sal || []).slice().filter(x => x.name !== '공망').sort((a, b) => b.weight - a.weight);
+    const guList = (ch.shinsalClass.guiin || []);
+    const badge = `${ilju}(${iljuHan})일주 · ${gName} · ${ch.prof.strength}` + (patterns.length ? ` · ${patterns.slice(0, 2).join(' · ')}` : '');
+    const archetype = `${gInfo.ability} ${gInfo.base} · ${GYEOK_STRENGTH_ARCH[sk]}`;
+    const domTag = '#' + dom + (c[dom] >= 3 ? '과다' : c[dom] + '개');
+    const sp = patterns.find(n => PERSONA_SPECIAL_PATTERNS.indexOf(n) >= 0);
+    const tags = [];
+    const addTag = t => { if (t && tags.indexOf(t) < 0 && tags.length < 3) tags.push(t); };
+    addTag('#' + gShort);
+    addTag(sp ? '#' + (PERSONA_PATTERN_ALIAS[sp] || sp) : domTag);
+    if (salList[0]) addTag('#' + salList[0].name);
+    else if (guList[0]) addTag('#' + guList[0].name);
+    if (guList[0]) addTag('#' + guList[0].name);
+    addTag(domTag);
+    if (tags.length < 3) addTag('#' + ch.prof.myEl + '일간');
+    const stageItems = gInfo.stage.split(' · ');
+    salList.slice(0, 2).forEach(x => { if (PERSONA_SAL_STAGE[x.name] && stageItems.length < 6) stageItems.push(PERSONA_SAL_STAGE[x.name]); });
+    const stage = stageItems.slice(0, 6).join(' · ');
+    const whyBits = [
+      `일간 ${STEMS[ds]}(${STEMS_HAN[ds]})이 일지 ${BRANCHES[db]}(${BRANCHES_HAN[db]}) 위에 앉은 ${ilju}(${iljuHan})일주`,
+      gName, ch.prof.strength, `가장 센 기운 ${dom}(${c[dom]}개)`
+    ];
+    if (guList[0]) whyBits.push(`${guList[0].name}의 복`);
+    if (salList[0]) whyBits.push(`${salList[0].name}의 기운`);
+    const summary = `${gInfo.sum} ${GYEOK_STRENGTH_SUM[sk]} 가장 센 기운은 ${dom} ${c[dom]}개 — ${GROUP_MEAN[dom]}.`;
     return {
-      id: top.id, name: top.name, seal: top.seal, tags: top.tags.slice(), summary: top.summary, stage: top.stage,
-      secondName: second.name, why: whyBits.join(' · ')
+      id: `ilju-${ds}-${db}`, name: `${iljuName} · ${gInfo.base}`, iljuName, ilju, iljuHan,
+      seal: BRANCHES_HAN[db], gyeok: gName, gyeokTen: gTen, gyeokShort: gShort,
+      strength: ch.prof.strength, strengthKey: sk,
+      badge, archetype, patterns, tags: tags.slice(0, 3), summary, stage,
+      familyName: null,
+      why: whyBits.join(' · ')
     };
   }
   function personaCardHTML(ch) {
     const p = personaType(ch);
+    const patLine = p.patterns.length ? `. 게다가 ${esc(p.patterns.slice(0, 2).join(' · '))} 구조까지 겹친다` : '';
     return `<div class="persona-card">
       <div class="persona-kicker">할매가 본 내 팔자 유형 · 八字 類型</div>
       <div class="persona-main">
         <span class="persona-stamp">${esc(p.seal)}</span>
         <div class="persona-name-wrap">
           <div class="persona-name">${esc(p.name)}</div>
+          <div class="persona-badge">${esc(p.badge)}</div>
           <div class="persona-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
         </div>
       </div>
-      <p class="persona-sum">${p.summary}</p>
+      <div class="persona-gyeol"><span>결</span><em>${esc(p.archetype)}</em></div>
+      <p class="persona-sum">${esc(p.summary)}</p>
       <p class="persona-stage"><b>찰떡 무대</b> ${esc(p.stage)}</p>
-      <p class="persona-why">왜 이 유형이냐면 — ${esc(p.why)}. 한 줄 더하면 <b>${esc(p.secondName)}</b>의 결도 섞여 있다.</p>
+      <p class="persona-why">왜 이 유형이냐면 — ${esc(p.why)}${patLine}.</p>
     </div>`;
   }
 
@@ -3898,7 +4038,7 @@
     }
     const bd = ch.bestDaeun;
     b4 += `<p><b>시기로 오는 귀인 —</b> ${bd.age}~${bd.age + 9}세 ${gz(bd)} 대운(${bd.score}점)이 평생 가장 크게 열리는 판이여.</p>`;
-    b4 += `<p><b>사람으로 오는 귀인 —</b> ${SURNAME_BY_EL[ys.yong]}, ${ge.color} 소품, ${ge.dir} 쪽 자리, 숫자 ${ge.num}. 이런 기운을 가진 사람이 곁에 오면 놓치지 마라.</p>`;
+    b4 += `<p><b>사람으로 오는 귀인 —</b> 띠와 성씨, 그 사람이 어떤 얼굴로 오는지까지 할매가 도장처럼 짚어 놨다.</p>` + guiinProfileHTML(ch, 'shadow');
     b4 += `<p class="rxline">할매 한 줄 — <b>${esc(ys.yong)}</b> 기운을 가까이 두고, <b>${topSal ? esc(topSal.name) : (topCombo ? esc(topCombo.name) : '그림자')}</b>을 ${topSal ? '재주로 뒤집어 써라' : '피하지 말고 무기로 삼아라'}. 이것만 하면 훨씬 크게 먹는다.</p>`;
     const b4Block = { h: '④ 진짜 나를 살려 주는 귀인', body: b4, premium: true };
 
@@ -3920,7 +4060,7 @@
 
   SD.R = { esc, hashStr, pick, gz, gzk, nameOf, DM, TEN_MEAN, SHINSAL_INFO, pillarData, pillarBoard, ohBars, tenBars, meter, tag,
     EASY_TERMS, easyBoxHTML, easyBoxFor, easyItemsFor, easyBoxMake, easyCombo, scoreBand, bandNote, gaugeHTML, inlineGauge,
-    PERSONA_TYPES, personaType, personaCardHTML,
+    ILJU_60, GYEOK_10, GYEOK_STRENGTH_ARCH, PERSONA_SPECIAL_PATTERNS, personaPatterns, personaType, personaCardHTML,
     EL_GAEWOON, SAL_GAEWOON, gaewoon, chartStrengths, carrotCard, envyLine, STORY_FOLD, storyHTML,
     firstSight, firstSightRecap, today, lifetime, year, money, love, match, business, family, daeun, shadow, pastLife,
     worstMonth2027, monthStartSolar, TEN_OF_BRANCH, describeSeunHook, coreOneLiner, tenPlaces, placesStr, fullGz,
@@ -3928,5 +4068,6 @@
     REL_LABEL, SAL_STORY, GUIIN_STORY, forceCard,
     COMBO_INFO, allCombos, comboDetail, clashBlockFor, combosHTML, crisisCopy, breakCopy, crisisHookBlock, comboHookBlock, lifeCrisisBlocks, matchClashBlock,
     LUCKY_COLOR, LUCKY_DIR, LUCKY_NUM, LUCKY_HABIT, SURNAME_BY_EL, HEALTH_WEAK, HEALTH_OVER, scoreMeter, breakdown, deltaOf,
+    guiinProfile, guiinProfileHTML, elTenGroup,
     _internal: { ohBluntOver, ohBluntZero, palaceBlunt, daeunBluntLine, finaleBlunt, gmBlunt, yongsinBlunt, relBlunt, buildRelBlunt, tenDistText, daeunTag: DAEUN_TAG } };
 })(typeof window !== 'undefined' ? window : globalThis);

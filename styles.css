@@ -321,6 +321,21 @@ select.inp{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.
 
 .luckyul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;}
 .luckyul li{font-size:13.5px;margin:0;}
+/* 사람으로 오는 귀인 — 천을귀인 띠 · 음령오행 성씨 · 십성 역할 · 만남 단서 */
+.guiin-box{margin:10px 0 12px;padding:11px 12px 10px;border-radius:12px;border:1px solid rgba(154,118,66,.42);background:linear-gradient(180deg,rgba(250,245,234,.95),rgba(240,230,210,.7));box-shadow:0 4px 12px rgba(48,30,16,.06);}
+.gb-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px;}
+.gb-seal{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:var(--burgundy);color:#F7F0E1;font-family:var(--serif);font-size:13px;font-weight:700;flex:0 0 auto;}
+.gb-title{font-family:var(--serif);font-size:15.5px;font-weight:700;color:var(--walnut);}
+.gb-kick{font-style:normal;font-size:11px;color:var(--muted);letter-spacing:.02em;flex:1 1 100%;line-height:1.45;}
+.gb-list{list-style:none;margin:0;padding:0;font-size:13.5px;line-height:1.62;}
+.gb-list li{display:flex;gap:8px;align-items:baseline;padding:6px 0;margin:0;border-top:1px dashed var(--line);}
+.gb-list li:first-child{border-top:0;}
+.gb-k{flex:0 0 76px;font-weight:700;color:var(--olive-2);font-size:12.5px;letter-spacing:-.01em;line-height:1.5;}
+.gb-v{flex:1;min-width:0;color:var(--ink-2);}
+.gb-v b{color:var(--walnut);}
+.gb-sub{display:block;font-size:12.5px;color:var(--muted);line-height:1.58;}
+.gb-note{font-size:11.5px;color:var(--muted);}
+.gb-foot{margin:8px 0 0;padding-top:7px;border-top:1px solid var(--line-2);font-family:var(--serif);font-size:13.5px;line-height:1.65;color:var(--walnut);}
 .two-col{display:grid;grid-template-columns:1fr;gap:10px;}
 .two-col h4{font-family:var(--serif);font-size:15px;margin-bottom:5px;}
 .c-good{color:var(--olive-2);} .c-bad{color:var(--burgundy);}
@@ -756,9 +771,13 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
 .persona-main{display:flex;align-items:center;gap:12px;margin:10px 0 8px;position:relative;z-index:1;}
 .persona-stamp{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:12px;background:linear-gradient(180deg,#C9A15D,#9A7434);color:#2E2118;font-family:var(--serif);font-size:28px;font-weight:800;box-shadow:inset 0 0 0 2px rgba(46,33,24,.25),0 4px 12px rgba(0,0,0,.3);}
 .persona-name-wrap{flex:1;min-width:0;}
-.persona-name{font-family:var(--serif);font-size:24px;font-weight:800;line-height:1.25;letter-spacing:.02em;color:#FBF3E0;text-shadow:0 2px 6px rgba(0,0,0,.3);}
+.persona-name{font-family:var(--serif);font-size:21px;font-weight:800;line-height:1.3;letter-spacing:.01em;color:#FBF3E0;text-shadow:0 2px 6px rgba(0,0,0,.3);}
 .persona-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;}
 .persona-tags span{font-size:11.5px;font-weight:600;color:#F1DCB0;background:rgba(226,194,134,.14);border:1px solid rgba(226,194,134,.4);border-radius:999px;padding:1px 8px;letter-spacing:.01em;}
+.persona-badge{font-size:12px;font-weight:600;color:#F1DCB0;line-height:1.5;margin-top:3px;letter-spacing:.01em;}
+.persona-gyeol{position:relative;z-index:1;display:flex;gap:7px;align-items:baseline;font-family:var(--serif);font-size:14px;line-height:1.55;color:#F7E9C8;margin:2px 0 7px;padding:7px 9px;border-radius:8px;background:rgba(226,194,134,.1);border:1px solid rgba(226,194,134,.28);}
+.persona-gyeol span{flex:0 0 auto;font-size:11px;font-weight:700;color:#2E2118;background:#C9A15D;border-radius:4px;padding:0 5px;line-height:1.6;}
+.persona-gyeol em{font-style:normal;}
 .persona-sum{font-family:var(--serif);font-size:15.5px;line-height:1.7;color:#F5EBD8;margin:2px 0 8px;position:relative;z-index:1;}
 .persona-stage{font-size:13px;line-height:1.6;color:#EFE3CB;margin:0 0 6px;position:relative;z-index:1;}
 .persona-stage b{display:inline-block;margin-right:6px;padding:0 6px;border-radius:4px;background:#C9A15D;color:#2E2118;font-size:11px;font-weight:700;vertical-align:1px;}
