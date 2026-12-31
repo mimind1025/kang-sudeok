@@ -3822,7 +3822,7 @@
     try { friendScore = match(chX, chY, 'friend').score; } catch (e) { friendScore = null; }
 
     const aName = nameOf(cha, '나'), bName = nameOf(chb, '상대');
-    const shareText = `[청양 수덕할머니 · 전생 인연] ${aName} × ${bName} — 「${tpl.title}」\n${plStrip(tpl.one(c))}\n두 사람 생년월일만 넣으면 누구나 무료로 전생 인연을 봐 준다: https://mimind1025.github.io/kang-sudeok/`;
+    const shareText = `[청양 수덕할머니 · 전생 인연] ${aName} × ${bName} — 「${tpl.title}」\n${plStrip(tpl.one(c))}\n두 사람 생년월일만 넣으면 누구나 무료로 전생 인연을 봐 준다: https://sudeok.kr/`;
 
     return {
       id: tpl.id, title: tpl.title, han: tpl.han, seal: tpl.seal,

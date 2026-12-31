@@ -269,7 +269,7 @@
   }
 
   // ---------- 바탕화면에 앱으로 깔기 (PWA) ----------
-  const APP_URL = 'https://mimind1025.github.io/kang-sudeok/';
+  const APP_URL = 'https://sudeok.kr/';
   let installPrompt = null;
   function isStandalone() {
     try {
