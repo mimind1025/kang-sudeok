@@ -217,7 +217,7 @@
   };
 
   const PRODUCTS = [
-    { key: 'life', name: '한 번에 다 열기 · 평생 장부 전체', price: '15,900원', desc: '평생 팔자·재물·인연·사업·궁합·대운·올해의 복 — 장부 전부 + 독대 질문 5회 무료 + 광고 제거', hero: true }
+    { key: 'life', name: '본인 1인 평생 장부 · 한 번에 전체 열기', price: '15,900원', desc: '지금 보고 있는 1인 전용 — 평생 팔자·재물·인연·사업·궁합·대운·올해의 복 장부 전부 + 독대 질문 5회 무료 + 광고 제거', hero: true }
   ];
   const PROD_BY_KEY = {}; PRODUCTS.forEach(p => PROD_BY_KEY[p.key] = p);
 
@@ -341,26 +341,49 @@
     state.people = store.getJSON('ksd.people.index', []);
     state.activeId = store.get('ksd.activeId', null);
     state.ent = store.getJSON('ksd.ent', {});
+    if (!state.ent || typeof state.ent !== 'object') state.ent = {};
+    if (!state.ent.unlockedProfiles || typeof state.ent.unlockedProfiles !== 'object') state.ent.unlockedProfiles = {};
     state.tickets = Number(store.get('ksd.tickets', '0')) || 0;
     state.invite = store.getJSON('ksd.invite', { code: '', count: 0, used: [] });
     state.readLetters = store.getJSON('ksd.letters.read', []);
     state.letterSettings = Object.assign({ daily: true, term: true, birth: true, warn: true }, store.getJSON('ksd.letter.settings', {}));
     state.dream.history = store.getJSON('ksd.dream.history', []);
     if (!state.people.find(p => p.id === state.activeId)) state.activeId = state.people[0] ? state.people[0].id : null;
+    // 예전 전역 평생 장부(life) → 지금 보던 1명 전용으로 안전 이관 (1결제 = 1인 전용)
+    if (state.ent.life || state.ent.life_one) {
+      const firstId = state.activeId || (state.people[0] && state.people[0].id);
+      if (firstId) state.ent.unlockedProfiles[firstId] = true;
+      delete state.ent.life; delete state.ent.life_one;
+      saveEnt();
+    }
   }
   function saveIndex() { store.setJSON('ksd.people.index', state.people); store.set('ksd.activeId', state.activeId || ''); }
   function saveEnt() { store.setJSON('ksd.ent', state.ent); }
   function saveTickets() { store.set('ksd.tickets', String(state.tickets)); }
   function saveInvite() { store.setJSON('ksd.invite', state.invite); }
 
-  // ---------- 자격 ----------
-  function isLife() { return !!state.ent.life; }
-  function isUnlocked(key) { if (!key) return true; if (key === 'life') return !!state.ent.life || !!state.ent.life_one; return !!state.ent.life || !!state.ent[key]; }
+  // ---------- 자격 (1결제 = 지금 보고 있는 본인 1인 전용) ----------
+  function currentProfileId() { const p = activePerson(); return p ? p.id : (state.activeId || null); }
+  function unlockedMap() {
+    if (!state.ent.unlockedProfiles || typeof state.ent.unlockedProfiles !== 'object') state.ent.unlockedProfiles = {};
+    return state.ent.unlockedProfiles;
+  }
+  function profileUnlocked(id) { return !!(id && unlockedMap()[id] === true); }
+  function isLife() { return profileUnlocked(currentProfileId()); }
+  function hasAnyLife() { const m = unlockedMap(); return Object.keys(m).some(k => m[k] === true); }
+  function isUnlocked(key) { if (!key) return true; if (key === 'life') return isLife(); return isLife() || !!state.ent[key]; }
   function unlockKey(key) {
     if (key === 'adfree') { state.ent.adfree = true; saveEnt(); return; }
     if (key === 'q3') { addTickets(3); return; }
     if (key === 'q10') { addTickets(10); return; }
-    if (key === 'life' && !state.ent.life) { state.tickets += 5; saveTickets(); }
+    if (key === 'life') {
+      const pid = currentProfileId();
+      if (!pid) return;
+      const m = unlockedMap();
+      if (m[pid] !== true) { m[pid] = true; state.tickets += 5; saveTickets(); }
+      saveEnt();
+      return;
+    }
     state.ent[key] = true; saveEnt();
   }
   function addTickets(n) { state.tickets += n; saveTickets(); }
@@ -791,10 +814,17 @@
     // ④½ 다녀간 손님들 후기 — 15,900원 CTA 바로 위 컴팩트 미리보기 (실제 후기만)
     html += compactReviewsHTML();
 
-    // ⑤ 잠금 3줄 미리보기(블러) + 단일 CTA
+    // ⑤ 봉인된 핵심 풀이 미리보기(블러 글라스 카드) + 단일 CTA
     const fsCtaLabel = fs.cta.label;
     html += `<div class="fs-lock">
-      <div class="fs-lock-blur" aria-hidden="true">${fs.lockItems.map(it => `<p>${esc(it.sub)}</p>`).join('')}</div>
+      <div class="fs-seal" aria-label="봉인된 핵심 풀이 미리보기">
+        <div class="fs-seal-head"><span class="fs-seal-ico" aria-hidden="true">🔒</span><span class="fs-seal-cap">봉인된 핵심 풀이 미리보기</span><span class="fs-seal-tag" aria-hidden="true">封</span></div>
+        <div class="fs-seal-body">
+          <div class="fs-seal-lines" aria-hidden="true">${fs.lockItems.map(it => `<p>${esc(it.sub)}</p>`).join('')}</div>
+          <div class="fs-seal-fade" aria-hidden="true"></div>
+        </div>
+        <div class="fs-seal-foot">봉인을 풀면 장부 뒷장이 그대로 펼쳐진다</div>
+      </div>
       <ul class="fs-lock-list">${fs.lockItems.map(it => `<li class="fs-lock-item"><span class="fs-lock-ico">🔒</span><span class="fs-lock-main"><span class="fs-lock-h">${esc(it.h)}</span></span></li>`).join('')}</ul>
       <button type="button" class="btn-more fs-cta-btn" data-action="open-paywall" data-item="life">${esc(fsCtaLabel)}</button>
       <p class="fs-cta-sub">${esc(fs.cta.sub)}</p>
@@ -907,8 +937,8 @@
         <div class="lock-seal">封</div>
         <div class="lock-title">여기서부터는 할매의 장부 뒷장</div>
         <ul class="lock-list">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        <button type="button" class="btn-more" data-action="open-paywall" data-item="life">한 번에 다 열기 · ${won(LIFE_PRICE)}</button>
-        <div class="lock-price">단품 없이 딱 한 번 결제로 전부 열립니다</div>
+        <button type="button" class="btn-more" data-action="open-paywall" data-item="life">본인 1인 평생 장부 열기 · ${won(LIFE_PRICE)}</button>
+        <div class="lock-price">결제한 본인 1인 전용 — 딱 한 번 결제로 전부 열립니다</div>
         <div class="lock-sub">평생 팔자 · 재물 · 인연 · 사업 · 궁합 · 대운 · 올해의 복 · 독대 5회 무료</div>
       </div>
     </div>`;
@@ -1341,7 +1371,7 @@
     reviewSyncDraft();
     const d = state.reviewDraft;
     const nick = d.nickname === '__custom' ? (d.nickCustom || '') : d.nickname;
-    const payload = { rating: d.rating, tags: d.tags.slice(), nickname: nick || SD.api.NICKNAMES[0], body: d.body, verified_buyer: isLife() };
+    const payload = { rating: d.rating, tags: d.tags.slice(), nickname: nick || SD.api.NICKNAMES[0], body: d.body, verified_buyer: hasAnyLife() };
     const pre = SD.api.validate(payload);
     if (!pre.ok) { toast(pre.msg); return; }
     Promise.resolve(SD.api.add(payload)).then(res => {
@@ -1519,7 +1549,7 @@
       html += `<div class="ledger-row ${active ? 'active' : ''}">
         <span class="ledger-id">${esc(personLabel(pp).slice(0, 1))}</span>
         <div class="ledger-main">
-          <div class="ledger-name">${esc(personLabel(pp))}${pp.relation !== '나' ? `<span class="rel">${esc(pp.relation)}</span>` : '<span class="rel">나</span>'}${active ? ' <span class="rel" style="background:var(--burgundy);color:#F6EEE0;border-color:var(--burgundy)">보는 중</span>' : ''}</div>
+          <div class="ledger-name">${esc(personLabel(pp))}${pp.relation !== '나' ? `<span class="rel">${esc(pp.relation)}</span>` : '<span class="rel">나</span>'}${active ? ' <span class="rel" style="background:var(--burgundy);color:#F6EEE0;border-color:var(--burgundy)">보는 중</span>' : ''}${profileUnlocked(pp.id) ? ' <span class="rel" style="background:var(--olive);color:#F4F0E2;border-color:var(--olive)">열림</span>' : ' <span class="rel">🔒 잠금</span>'}</div>
           <div class="ledger-meta">${esc(R.gz(pc.saju.d))}일주 · ${SD.ANIMALS[pc.saju.y.b]}띠 · ${pc.prof.strength} · ${pc.curDaeun.age}세 대운</div>
         </div>
         <div class="ledger-btns">
@@ -1573,9 +1603,9 @@
       <div class="premium-card">
         <div class="pc-top">
           <span class="seal">封</span>
-          <div><div class="pc-title">청양 수덕할머니 평생 장부 풀이</div><div class="pc-price">한 번에 다 열기 · ${won(LIFE_PRICE)}</div></div>
+          <div><div class="pc-title">청양 수덕할머니 평생 장부 풀이</div><div class="pc-price">본인 1인 평생 장부 · ${won(LIFE_PRICE)}</div></div>
         </div>
-        <p style="font-size:13px;color:var(--ink-2);line-height:1.65">할매가 오십칠 해 장부에 적어 온 것 — 네 타고난 기운(귀인·살), 평생 팔자, 재물·인연·사업·궁합·대운·올해의 복을 끝까지 펼쳐 본다.</p>
+        <p style="font-size:13px;color:var(--ink-2);line-height:1.65">할매가 오십칠 해 장부에 적어 온 것 — 지금 보고 있는 사람 1인의 타고난 기운(귀인·살), 평생 팔자, 재물·인연·사업·궁합·대운·올해의 복을 끝까지 펼쳐 본다.</p>
         <ul class="lock-list">${LOCK_ITEMS.life.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         ${isLife()
         ? `<button type="button" class="btn-more" data-action="open-menu" data-id="lifetime">열린 장부 보기</button>`
@@ -1586,7 +1616,7 @@
     // 설정
     html += `<div class="sec-title">장부 설정</div>
       <div class="card">
-        <div class="toggle-row"><span>쌓인 장부 <small class="muted">(사람 ${state.people.length}명 · 질문권 ${state.tickets}개)</small></span><span class="muted" style="font-size:12px">${isLife() ? '평생 장부 열림' : Object.keys(state.ent).filter(k => state.ent[k]).length ? '일부 장부 열림' : '무료 이용 중'}</span></div>
+        <div class="toggle-row"><span>쌓인 장부 <small class="muted">(사람 ${state.people.length}명 · 질문권 ${state.tickets}개)</small></span><span class="muted" style="font-size:12px">${isLife() ? '평생 장부 열림' : Object.keys(state.ent).filter(k => k !== 'unlockedProfiles' && state.ent[k]).length ? '일부 장부 열림' : '무료 이용 중'}</span></div>
         <button type="button" class="btn-ghost" style="margin-top:10px;color:var(--burgundy)" data-action="${state.resetArm ? 'reset-confirm' : 'reset-arm'}">${state.resetArm ? '정말 전부 지우겠소? 한 번 더 누르면 장부가 비워진다' : '장부 데이터 초기화'}</button>
       </div>`;
 
@@ -1645,15 +1675,16 @@
   }
   function paywallHTML() {
     const hero = PROD_BY_KEY.life;
-    const owned = !!state.ent.life;
+    const owned = isLife();
     const priceTxt = won(LIFE_PRICE);
+    const curName = personLabel(activePerson());
 
-    let h = `<div class="sheet-title">한 번에 다 열기 · ${priceTxt}</div>
-      <div class="sheet-sub">복잡한 단품 없이 딱 한 번, ${priceTxt}으로 장부 전부와 독대 질문 5회 무료까지 열립니다 <span class="proto-tag">프로토타입 테스트용</span></div>`;
+    let h = `<div class="sheet-title">본인 1인 평생 장부 · ${priceTxt}</div>
+      <div class="sheet-sub">지금 보고 있는 <b>${esc(curName)}</b> 사주 <b>1인 전용</b> — 복잡한 단품 없이 딱 한 번, ${priceTxt}으로 장부 전부와 독대 질문 5회 무료까지 열립니다 <span class="proto-tag">프로토타입 테스트용</span></div>`;
 
     h += prodCard(hero, {
       hero: true,
-      btn: owned ? '평생 장부 — 이미 열려 있소' : `[테스트 결제] ${priceTxt}으로 장부 전체 열기`,
+      btn: owned ? '평생 장부 — 이미 열려 있소' : `[테스트 결제] ${priceTxt}으로 본인 장부 전체 열기`,
       foot: owned ? '' : `<div class="test-pay-label">테스트 결제(실제 청구 없음)</div>`
     });
     h += `<div class="sec-title">구매 코드 등록</div>
@@ -1735,13 +1766,15 @@
       <button type="button" class="sheet-x" data-action="sheet-close">닫기</button>`;
   }
   function switchHTML() {
-    let h = `<div class="sheet-title">사주 장부 전환</div><div class="sheet-sub">볼 사람을 고르시오</div>`;
+    let h = `<div class="sheet-title">사주 장부 전환</div><div class="sheet-sub">볼 사람을 고르시오 — 평생 장부는 결제한 본인 1인만 열립니다</div>`;
     state.people.forEach(p => {
       const pc = getChartById(p.id);
+      const open = profileUnlocked(p.id);
       h += `<button type="button" class="prod" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left" data-action="set-active" data-id="${p.id}">
         <span class="ledger-id">${esc(personLabel(p).slice(0, 1))}</span>
         <span style="flex:1"><span class="prod-name">${esc(personLabel(p))}</span> <span class="muted" style="font-size:12px">${esc(p.relation)}</span><br><span class="muted" style="font-size:12px">${esc(R.gz(pc.saju.d))}일주 · ${SD.ANIMALS[pc.saju.y.b]}띠</span></span>
         ${p.id === state.activeId ? '<span class="menu-status open">보는 중</span>' : ''}
+        <span class="menu-status ${open ? 'open' : 'lock'}">${open ? '열림' : '🔒 잠금'}</span>
       </button>`;
     });
     h += `<button type="button" class="btn-ghost" data-action="add-person-open" style="margin-top:6px">＋ 사람 추가</button>
@@ -1756,7 +1789,8 @@
     if (key === 'q3') { toast('독대 질문권 3개가 들어왔소 (프로토타입 · 실제 청구 없음)'); closeSheet(); render(); if (state.sheet) renderSheet(); return; }
     if (key === 'q10') { toast('독대 질문권 10개가 들어왔소 (프로토타입 · 실제 청구 없음)'); closeSheet(); render(); return; }
     const name = (PROD_BY_KEY[key] || {}).name || '장부';
-    toast(`${name} — 잠금이 풀렸소. 이제 끝까지 볼 수 있다. (프로토타입 · 실제 청구 없음)`);
+    const who = personLabel(activePerson());
+    toast(`${name} — ‘${who}’ 1인 전용 잠금이 풀렸소. 이제 끝까지 볼 수 있다. (프로토타입 · 실제 청구 없음)`);
     closeSheet();
     render();
   }
@@ -1765,8 +1799,10 @@
     const v = (inp ? inp.value : '').trim().toUpperCase();
     if (!v) { toast('구매 코드를 적어 봐라.'); return; }
     if (v === '수덕평생' || v === 'SUDEOK' || v === 'SUDEOK-ALL' || v === '수덕' || v === 'TEST') {
-      state.ent.life = true; saveEnt();
-      toast('평생 장부 코드가 확인됐소 — 장부 전체가 열렸다.');
+      const was = isLife();
+      const who = personLabel(activePerson());
+      unlockKey('life');
+      toast(was ? '이미 열려 있는 장부 코드다.' : `평생 장부 코드가 확인됐소 — ‘${who}’ 1인 장부가 열렸다.`);
       closeSheet(); render();
     } else { toast('그 코드는 할매 장부에 없구먼. 다시 확인해 보소.'); }
   }
