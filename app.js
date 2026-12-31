@@ -23,8 +23,9 @@
   // ---------- 사업자 정보 · 약관 · 손님 후기 (v9) ----------
   const BIZ = {
     shop: '미마인드', ceo: '강민경',
-    regNo: '[입력 예정]', mailOrderNo: '[입력 예정]',
-    mail: '[입력 예정]', phone: '[입력 예정]'
+    address: '경기도 화성시 만세구 향남읍 상신하길로298번길 7-21, 1동 505호(KT시네마원)',
+    regNo: '547-14-02028', mailOrderNo: '제2025-화성향남-0161호',
+    mail: 'mimindkorea@gmail.com', phone: '010-7343-8125'
   };
   const LEGAL_ORDER = ['terms', 'privacy', 'refund'];
   const LEGAL_LABEL = { terms: '이용약관', privacy: '개인정보처리방침', refund: '환불규정' };
@@ -84,7 +85,7 @@
         <h4>7. 안전성 확보 조치</h4>
         <p>회사는 개인정보의 안전한 처리를 위하여 접근 권한 관리, 저장 정보의 최소화, 거래 기록의 접근 제한 등 합리적인 조치를 합니다.</p>
         <h4>8. 개인정보 보호책임자</h4>
-        <p>상호: 미마인드 · 대표자: 강민경 · 연락처: [입력 예정] · 이메일: [입력 예정]</p>
+        <p>상호: 미마인드 · 대표자: 강민경 · 연락처: 010-7343-8125 · 이메일: mimindkorea@gmail.com</p>
         <h4>9. 고지 의무</h4>
         <p>이 방침의 내용이 추가·삭제·수정되는 경우 시행 전 또는 시행과 동시에 서비스 화면을 통하여 알립니다.</p>
         <p class="legal-foot">시행일 — 2026년 12월 28일</p>`
@@ -103,7 +104,7 @@
         <h4>5. 환불 요청 방법과 처리 기한</h4>
         <p>환불 요청은 아래 연락처(이메일 또는 연락처)로 주문 정보와 결제 수단을 알려 주시면 접수합니다. 회사는 환불 사유를 확인한 날부터 3영업일 이내에 결제를 취소하고 환급 조치를 합니다. 카드 결제 취소는 결제대행사(PG) 및 카드사 사정에 따라 카드 명세서 반영까지 3~7영업일이 더 걸릴 수 있습니다.</p>
         <h4>6. 문의처</h4>
-        <p>상호: 미마인드 · 대표자: 강민경 · 이메일: [입력 예정] · 연락처: [입력 예정]</p>
+        <p>상호: 미마인드 · 대표자: 강민경 · 이메일: mimindkorea@gmail.com · 연락처: 010-7343-8125</p>
         <p class="legal-foot">시행일 — 2026년 12월 28일</p>`
     }
   };
@@ -111,12 +112,16 @@
   function footerHTML(dark) {
     return `<footer class="site-footer${dark ? ' site-footer-dark' : ''}" aria-label="약관 및 사업자 정보">
       <div class="sf-links">${LEGAL_ORDER.map(k => `<button type="button" class="sf-link" data-action="legal-open" data-doc="${k}">${LEGAL_LABEL[k]}</button>`).join('<span class="sf-dot" aria-hidden="true">·</span>')}</div>
-      <div class="sf-biz">
-        <span>상호: ${esc(BIZ.shop)}</span><span>대표자: ${esc(BIZ.ceo)}</span>
-        <span>사업자등록번호: ${esc(BIZ.regNo)}</span><span>통신판매업신고: ${esc(BIZ.mailOrderNo)}</span>
-        <span>이메일: ${esc(BIZ.mail)}</span><span>연락처: ${esc(BIZ.phone)}</span>
-      </div>
-      <div class="sf-copy">청양 수덕할머니 · 칠갑산 자락에서 읽어온 쉰일곱 해의 팔자</div>
+      <details class="sf-biz-details">
+        <summary class="sf-biz-summary"><span>사업자 정보</span><span class="sf-biz-chev" aria-hidden="true">▾</span></summary>
+        <div class="sf-biz">
+          <span>상호: ${esc(BIZ.shop)}</span><span>대표자: ${esc(BIZ.ceo)}</span>
+          <span>사업자등록번호: ${esc(BIZ.regNo)}</span><span>통신판매업신고: ${esc(BIZ.mailOrderNo)}</span>
+          <span class="sf-biz-addr">소재지: ${esc(BIZ.address)}</span>
+          <span>이메일: ${esc(BIZ.mail)}</span><span>연락처: ${esc(BIZ.phone)}</span>
+        </div>
+      </details>
+      <div class="sf-copy">© 미마인드</div>
       <button type="button" class="sf-install-link" data-action="install-app">📲 바탕화면에 앱으로 깔기</button>
     </footer>`;
   }
@@ -222,6 +227,8 @@
   const PROD_BY_KEY = {}; PRODUCTS.forEach(p => PROD_BY_KEY[p.key] = p);
 
   const LIFE_PRICE = 15900;
+  const LIFE_ORIG_PRICE = 29000;
+  const LIFE_OPEN_PCT = Math.round((1 - LIFE_PRICE / LIFE_ORIG_PRICE) * 100);
   const INVITE_REWARD_TICKETS = 30;
 
   const REL2MATCH = { '가족': 'family', '연인': 'love', '지인': 'friend', '동료': 'partner' };
@@ -784,6 +791,79 @@
     </div>`;
   }
 
+  // 봉인 바로 아래 — 열면 펼쳐지는 장부 값어치 요약 (실측 분량)
+  // 유료 8개 장부(평생 팔자·그림자·올해의 복·돈복·인연·궁합·장사·사업·10년 대운) 본문을
+  // 샘플 5명 원국으로 실제 생성해 HTML 태그·공백을 빼고 세면 29,387~32,960자.
+  // A4 한 장 1,500자 기준 → 19.6~22.0장. 그래서 "A4 약 20~22장 분량".
+  const FS_VALUE_ITEMS = ['평생 팔자', '내 앞길의 그림자', '2027 신년 사주', '토정비결', '돈복', '인연 · 궁합', '10년 대운', '장사와 사업', '자식복 · 가족운', '꿈풀이 · 편지함', '독대 질문 +5회', '오늘의 운세'];
+  function fsValueHTML() {
+    return `<div class="fs-value" aria-label="열면 펼쳐지는 장부 전체">
+      <p class="fs-value-copy">돈 새는 구멍, 조심할 해, 내 옆에 둘 사람까지.<br>한 번만 열어 두면 평생 안 까먹게 싹 다 적어 놨어.</p>
+      <div class="fs-value-badge">A4 약 20~22장 분량 · 평생 다시 열람</div>
+      <ul class="fs-value-grid">${FS_VALUE_ITEMS.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    </div>`;
+  }
+
+  // ---------- 내 팔자 장부 PDF로 저장 (열린 본인 장부 전용 · 인쇄/PDF) ----------
+  const PRINT_CHAPTERS = ['lifetime', 'shadow', 'year', 'money', 'love', 'business', 'daeun', 'family', 'today'];
+  function pdfSaveBtnHTML() {
+    if (!isLife()) return '';
+    return `<button type="button" class="pdf-save-btn" data-action="print-pdf">📄 내 팔자 장부 PDF로 저장</button>`;
+  }
+  function printReportHTML(ch, p) {
+    const s = ch.saju;
+    const cols = [['년주', s.y], ['월주', s.m], ['일주', s.d], ['시주', s.h]];
+    const name = personLabel(p);
+    const today = new Date();
+    const dateTxt = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
+    let html = `<div class="pr-bar"><span class="pr-bar-t">📄 내 팔자 장부 PDF로 저장</span><button type="button" class="pr-btn" data-action="print-go">🖨 인쇄 · PDF로 저장</button><button type="button" class="pr-btn ghost" data-action="print-close">닫기</button></div>
+    <p class="pr-hint">인쇄 창에서 'PDF로 저장'을 고르면 폰에 평생 보관돼요!</p>
+    <div class="pr-page">
+      <div class="pr-cover">
+        <div class="pr-brand">청양 수덕할머니</div>
+        <h1 class="pr-title">청양 수덕할머니 · ${esc(name)}의 평생 팔자 장부</h1>
+        <div class="pr-sub">${esc(fmtBirth(p))}</div>
+        <table class="pr-saju"><tr><th></th>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr>
+          <tr><th>천간</th>${cols.map(c => `<td>${c[1] ? esc(SD.STEMS[c[1].s]) : '--'}</td>`).join('')}</tr>
+          <tr><th>지지</th>${cols.map(c => `<td>${c[1] ? esc(SD.BRANCHES[c[1].b]) : '--'}</td>`).join('')}</tr>
+        </table>
+        <div class="pr-meta">일주 ${esc(R.gz(s.d))} · ${esc(SD.ANIMALS[s.y.b])}띠 · ${esc(ch.prof.strength || '')}</div>
+        <div class="pr-meta">${esc(name)} 1인 전용 평생 장부 · ${dateTxt} 펼침</div>
+      </div>`;
+    PRINT_CHAPTERS.forEach(id => {
+      const m = MENUS.find(x => x.id === id); if (!m) return;
+      let r = null; try { r = getReading(id, ch); } catch (e) { r = null; }
+      if (!r) return;
+      const openHere = !r.premiumKey || isUnlocked(r.premiumKey);
+      const blocks = (r.blocks || []).filter(b => b.premium ? openHere : true);
+      html += `<section class="pr-chapter"><h2 class="pr-h2">${esc(m.title)}</h2>`;
+      if (r.lead) html += `<div class="pr-lead">${r.lead}</div>`;
+      blocks.forEach(b => { html += `<div class="pr-blk"><h3>${esc(b.h || '')}</h3><div class="pr-body">${b.body || ''}</div></div>`; });
+      if (r.rx) html += `<div class="pr-rx"><b>할매의 한 줄 처방</b> — ${esc(r.rx)}</div>`;
+      html += `</section>`;
+    });
+    html += `<div class="pr-foot">© 미마인드 · sudeok.kr</div></div>`;
+    return html;
+  }
+  function openPrintReport() {
+    if (!isLife()) { toast('열린 장부에서만 PDF로 저장할 수 있소.'); return; }
+    const ch = activeChart(), p = activePerson();
+    if (!ch || !p) return;
+    let box = $('#print-report');
+    if (!box) { box = document.createElement('div'); box.id = 'print-report'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '내 팔자 장부 인쇄 미리보기'); document.body.appendChild(box); }
+    box.innerHTML = printReportHTML(ch, p);
+    box.classList.add('show');
+    document.documentElement.classList.add('pr-open');
+    box.scrollTop = 0;
+    toast('인쇄 창에서 \'PDF로 저장\'을 고르면 폰에 평생 보관돼요!');
+    setTimeout(function () { try { window.print(); } catch (e) {} }, 450);
+  }
+  function closePrintReport() {
+    const box = $('#print-report');
+    if (box) { box.classList.remove('show'); box.innerHTML = ''; }
+    document.documentElement.classList.remove('pr-open');
+  }
+
   function renderFirstSight(ch, p) {
     const fs = R.firstSight(ch);
     let html = `<section id="first-sight" class="fs-cine">`;
@@ -823,6 +903,12 @@
         <div class="fs-seal-foot">봉인을 풀면 장부 뒷장이 그대로 펼쳐진다</div>
       </div>
       <ul class="fs-lock-list">${fs.lockItems.map(it => `<li class="fs-lock-item"><span class="fs-lock-ico">🔒</span><span class="fs-lock-main"><span class="fs-lock-h">${esc(it.h)}</span></span></li>`).join('')}</ul>
+      ${fsValueHTML()}
+      <div class="fs-price-anchor">
+        <span class="fs-price-orig">정가 ${won(LIFE_ORIG_PRICE)}</span>
+        <span class="fs-price-pct">${LIFE_OPEN_PCT}% 오픈 특가</span>
+        <span class="fs-price-now">${won(LIFE_PRICE)}</span>
+      </div>
       <button type="button" class="btn-more fs-cta-btn" data-action="open-paywall" data-item="life">${esc(fsCtaLabel)}</button>
       <p class="fs-cta-sub">${esc(fs.cta.sub)}</p>
     </div>`;
@@ -864,6 +950,7 @@
   // ---------- 결제 후 소반 (열린 장부 목록) ----------
   function renderBoardUnlocked(ch, p) {
     let html = `<div class="unlocked-banner">✦ 장부가 활짝 열려 있소 — 이제 뒷장까지 다 볼 수 있다.</div>`;
+    html += pdfSaveBtnHTML();
     html += repCardsHTML(false);
     html += storyBannerHTML(false);
     html += `<div class="sec-title">할매의 풀이 소반</div>
@@ -1608,7 +1695,8 @@
         <p style="font-size:13px;color:var(--ink-2);line-height:1.65">할매가 오십칠 해 장부에 적어 온 것 — 지금 보고 있는 사람 1인의 타고난 기운(귀인·살), 평생 팔자, 재물·인연·사업·궁합·대운·올해의 복을 끝까지 펼쳐 본다.</p>
         <ul class="lock-list">${LOCK_ITEMS.life.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         ${isLife()
-        ? `<button type="button" class="btn-more" data-action="open-menu" data-id="lifetime">열린 장부 보기</button>`
+        ? `<button type="button" class="btn-more" data-action="open-menu" data-id="lifetime">열린 장부 보기</button>
+           ${pdfSaveBtnHTML()}`
         : `<button type="button" class="btn-more" data-action="open-paywall" data-item="life">더 알아보기 · 장부 미리보기</button>
            <p class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">미리보기 → 더 알아보기 → 잠금 해제 (프로토타입)</p>`}
       </div>`;
@@ -1680,7 +1768,12 @@
     const curName = personLabel(activePerson());
 
     let h = `<div class="sheet-title">본인 1인 평생 장부 · ${priceTxt}</div>
-      <div class="sheet-sub">지금 보고 있는 <b>${esc(curName)}</b> 사주 <b>1인 전용</b> — 복잡한 단품 없이 딱 한 번, ${priceTxt}으로 장부 전부와 독대 질문 5회 무료까지 열립니다 <span class="proto-tag">프로토타입 테스트용</span></div>`;
+      <div class="sheet-sub">지금 보고 있는 <b>${esc(curName)}</b> 사주 <b>1인 전용</b> — 복잡한 단품 없이 딱 한 번, ${priceTxt}으로 장부 전부와 독대 질문 5회 무료까지 열립니다 <span class="proto-tag">프로토타입 테스트용</span></div>
+      <div class="pay-price-anchor">
+        <span class="pay-price-orig">정가 ${won(LIFE_ORIG_PRICE)}</span>
+        <span class="pay-price-pct">${LIFE_OPEN_PCT}% 오픈 특가</span>
+        <span class="pay-price-now">${priceTxt}</span>
+      </div>`;
 
     h += prodCard(hero, {
       hero: true,
@@ -1978,6 +2071,11 @@
     if (a === 'sheet-close') { closeSheet(); return; }
     if (a === 'purchase') { purchase(el.dataset.key); return; }
     if (a === 'redeem-code') { redeemCode(); return; }
+
+    // ---- 내 팔자 장부 PDF로 저장 (열린 장부 전용) ----
+    if (a === 'print-pdf') { openPrintReport(); return; }
+    if (a === 'print-go') { toast('인쇄 창에서 \'PDF로 저장\'을 고르면 폰에 평생 보관돼요!'); setTimeout(function () { try { window.print(); } catch (e) {} }, 250); return; }
+    if (a === 'print-close') { closePrintReport(); return; }
 
     // ---- 손님 후기 · 약관 ----
     if (a === 'open-reviews') { openReviews(); return; }
