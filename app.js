@@ -1778,6 +1778,8 @@
       html += `<p class="muted rev-none">아직 남겨진 후기가 없소. 위에 별점과 한 마디를 남기면 할매 장부 첫 장에 적힌다.</p>`;
     }
     html += detailFoot('reviews');
+    html += `<p class="notice"><span class="notice-title">안내 — </span>${esc(NOTICE)}</p>`;
+    html += footerHTML(false);
     return html;
   }
   function submitReview() {
