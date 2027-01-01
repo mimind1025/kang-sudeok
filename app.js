@@ -1884,9 +1884,7 @@
       </div>`;
 
     // 설정
-    const resetConfirmMsg = hasAnyLife()
-      ? `대화·꿈풀이·미결제 기록만 비웁니다. 결제한 장부와 남은 질문권(${state.tickets}개)은 그대로 남아요. 한 번 더 누르시오.`
-      : `대화·꿈풀이·사주 기록을 비웁니다. 남은 질문권(${state.tickets}개)은 그대로 남아요. 한 번 더 누르시오.`;
+    const resetConfirmMsg = '한 번 더 누르면 저장된 내 정보와 장부·결제 기록까지 모두 지우고 처음 화면으로 돌아가오. (손님 후기는 그대로 남소)';
     html += `<div class="sec-title">장부 설정</div>
       <div class="card">
         <div class="toggle-row"><span>쌓인 장부 <small class="muted">(사람 ${state.people.length}명 · 질문권 ${state.tickets}개)</small></span><span class="muted" style="font-size:12px">${isLife() ? '평생 장부 열림' : Object.keys(state.ent).filter(k => k !== 'unlockedProfiles' && state.ent[k]).length ? '일부 장부 열림' : '무료 이용 중'}</span></div>
@@ -2474,26 +2472,15 @@
     }
     if (a === 'reset-arm') { state.resetArm = true; renderView(); return; }
     if (a === 'reset-confirm') {
-      // 장부 데이터 초기화 — 결제 자격(ksd.ent)·질문권(ksd.tickets)·초대(ksd.invite)·결제한 사람의 장부는
-      // 그대로 두고, 대화(ksd.chat.*)·꿈풀이 기록·읽은 편지·미결제 사람 기록만 비운다. (후기 ksd_reviews 는 원래 손대지 않는다)
-      const unlocked = unlockedMap();
-      const paidPeople = state.people.filter(p => p && unlocked[p.id] === true);
+      // 내 정보·장부 완전 초기화 — ksd. 로 시작하는 저장값 전부 삭제
+      // (결제 자격 ksd.ent · 질문권 ksd.tickets · 초대 ksd.invite · 사람 · 대화 · 꿈풀이 · 읽은 편지까지 싹 비운다)
+      // ksd_reviews(실제 사용 후기)와 sudeok_preview_unlocked(4826 잠금 해제)는 ksd. 으로 시작하지 않으므로 건드리지 않는다.
       try { Object.keys(localStorage).filter(k => k.indexOf('ksd.') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
-      // 남겨 둘 것 다시 적기
-      store.setJSON('ksd.ent', state.ent);
-      store.set('ksd.tickets', String(state.tickets));
-      store.setJSON('ksd.invite', state.invite);
-      if (paidPeople.length) {
-        state.people = paidPeople;
-        state.activeId = paidPeople[0].id;
-        state.onboarded = true;
-        paidPeople.forEach(p => store.setJSON('ksd.person.' + p.id, p));
-        store.setJSON('ksd.people.index', state.people);
-        store.set('ksd.activeId', state.activeId);
-        store.set('ksd.onboarded', '1');
-      } else {
-        state.onboarded = false; state.people = []; state.activeId = null;
-      }
+      // 메모리 상태도 앱 첫 기본값 그대로 되돌린다
+      state.onboarded = false; state.people = []; state.activeId = null;
+      state.ent = {};
+      state.tickets = 0;
+      state.invite = { code: '', count: 0, used: [] };
       state.readLetters = [];
       state.letterSettings = { daily: true, term: true, birth: true, warn: true };
       state.chatMsgs = []; state.chatMsgsKey = null; state.chatDraft = '';
@@ -2501,20 +2488,17 @@
       state.dream = { lastQuery: '', result: null, history: [] };
       state.resetArm = false; state.delArm = null;
       state.activeReadingId = null;
-      if (paidPeople.length) {
-        state.tab = 'fu'; state.fu = { view: 'board' }; state.ledgerTab = 'today';
-        state.scrollTop = true;
-        render();
-        window.scrollTo(0, 0);
-        toast(`대화·꿈풀이·미결제 기록을 비웠소. 결제한 장부와 질문권 ${state.tickets}개는 그대로 남아 있소.`);
-        return;
-      }
+      state.tab = 'fu'; state.fu = { view: 'board' }; state.ledgerTab = 'today';
+      state.match = { rel: 'love', pick: null, chartB: null, relUsed: null };
+      state.ev = null;
       state.ob = { gender: 'F', cal: 'solar' };
+      try { closeSheet(); } catch (e) {}
       const obY = $('#ob-year'), obN = $('#ob-name'), obT = $('#ob-time');
       if (obY) obY.value = ''; if (obN) obN.value = ''; if (obT) obT.value = '-1';
       populateObDateSelects(); renderObSegs(); populateTimeSelect();
-      showSplash();
-      toast(`사주 기록을 비웠소. 남은 질문권 ${state.tickets}개는 그대로 남아 있소.`);
+      render();
+      window.scrollTo(0, 0);
+      toast('처음 상태로 깨끗하게 비웠소.');
       return;
     }
   }
