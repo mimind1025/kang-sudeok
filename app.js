@@ -676,6 +676,9 @@
     if (state.onboarded && state.people.length) showShell();
     else showSplash();
     bindEvents();
+    const startWarm = function () { setTimeout(warmIntro, 600); };
+    if (document.readyState === 'complete') startWarm();
+    else window.addEventListener('load', startWarm, { once: true });
   }
   function showSplash() { document.body.classList.remove('board-dark'); $('#splash').classList.remove('hidden'); $('#shell').classList.add('hidden'); }
   function showShell() { $('#splash').classList.add('hidden'); $('#shell').classList.remove('hidden'); ensureInvite(); render(); }
@@ -721,18 +724,21 @@
     const name = ($('#ob-name').value || '').trim().slice(0, 12);
     const tm = readTimeFields('ob');
     const p = { id: uid('p'), name, relation: '나', gender: state.ob.gender, cal: state.ob.cal, y: v.dt.y, m: v.dt.m, d: v.dt.d, time: tm.time, clock: tm.clock, createdAt: Date.now() };
-    state.people = [p];
-    state.activeId = p.id;
-    state.onboarded = true;
-    store.set('ksd.onboarded', '1');
-    saveIndex();
-    store.setJSON('ksd.person.' + p.id, p);
-    if (store.get('ksd.tickets', null) === null) { state.tickets = 5; saveTickets(); }
-    ensureInvite();
-    state.tab = 'fu'; state.fu = { view: 'board' };
-    showShell();
-    window.scrollTo(0, 0);
-    toast('할매가 기둥을 폈다. "어허… 이 팔자 좀 보소."');
+    // 무료 맛보기 진입 — 건너뛰기 없는 8초 인트로가 끝나면(ended) 그대로 무료 맛보기 결과 화면이 열린다
+    playIntroThen(function () {
+      state.people = [p];
+      state.activeId = p.id;
+      state.onboarded = true;
+      store.set('ksd.onboarded', '1');
+      saveIndex();
+      store.setJSON('ksd.person.' + p.id, p);
+      if (store.get('ksd.tickets', null) === null) { state.tickets = 5; saveTickets(); }
+      ensureInvite();
+      state.tab = 'fu'; state.fu = { view: 'board' };
+      showShell();
+      window.scrollTo(0, 0);
+      toast('할매가 기둥을 폈다. "어허… 이 팔자 좀 보소."');
+    });
   }
 
   // ---------- 탭 / 셸 ----------
@@ -2552,6 +2558,128 @@
     state.scrollTop = true;
     render();
     window.scrollTo(0, 0);
+  }
+
+  // ============================================================
+  // 무료 맛보기 8초 인트로 영상 — 생년월일 확인 후 클릭 직후 전체 화면 오버레이로 재생
+  //   · 건너뛰기 버튼 없음 — ended(8.04초) 뒤 0.35초 페이드아웃하며 맛보기 결과 화면이 열린다
+  //   · 클릭 제스처 안에서 소리 포함 .play() → 브라우저가 막으면 무음 폴백 + 작은 '소리 켜기'만
+  //   · 오류·재생 불가·12초 안전 타임아웃이면 곧바로 맛보기 결과 화면
+  // ============================================================
+  const INTRO_ASSET = 'assets/intro-shadow-8s.mp4';
+  const INTRO_TIMEOUT_MS = 12000;
+  let introBox = null;
+  let introBusy = false;
+
+  function ensureIntroBox() {
+    if (introBox) return introBox;
+    let ov = document.getElementById('intro-overlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'intro-overlay';
+      ov.setAttribute('aria-label', '수덕할머니 그림자사주 인트로 영상');
+      ov.hidden = true;
+      const v = document.createElement('video');
+      v.id = 'intro-video';
+      v.setAttribute('playsinline', '');
+      v.setAttribute('webkit-playsinline', '');
+      v.setAttribute('preload', 'metadata');
+      v.setAttribute('disablepictureinpicture', '');
+      v.setAttribute('disableremoteplayback', '');
+      v.src = INTRO_ASSET;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'intro-sound-btn';
+      btn.hidden = true;
+      btn.textContent = '🔊 소리 켜기';
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        try {
+          v.muted = false; v.volume = 1;
+          if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        } catch (e) {}
+        btn.hidden = true;
+      });
+      ov.appendChild(v);
+      ov.appendChild(btn);
+      document.body.appendChild(ov);
+    }
+    introBox = { overlay: ov, video: ov.querySelector('#intro-video'), sound: ov.querySelector('#intro-sound-btn') };
+    return introBox;
+  }
+
+  // 첫 화면 로딩이 끝난 뒤에 영상을 미리 받아 둔다 — 클릭하는 순간 지연 없이 바로 재생
+  function warmIntro() {
+    try {
+      const box = ensureIntroBox();
+      if (!box.video || !box.overlay.hidden) return;
+      if (box.video.readyState >= 3) return;
+      box.video.preload = 'auto';
+      box.video.load();
+    } catch (e) {}
+  }
+
+  function playIntroThen(done) {
+    let box = null;
+    try { box = ensureIntroBox(); } catch (e) { box = null; }
+    if (!box || !box.video) { done(); return; }
+    if (introBusy) return;
+    introBusy = true;
+    const v = box.video, ov = box.overlay, snd = box.sound;
+    let finished = false;
+    let timer = null;
+
+    function cleanup() {
+      if (timer) { clearTimeout(timer); timer = null; }
+      v.removeEventListener('ended', onEnded);
+      v.removeEventListener('error', onError);
+    }
+    function finish() {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      try { v.pause(); } catch (e) {}
+      // 맛보기 결과 화면을 먼저 그려 두고 — 오버레이를 0.35초 페이드아웃
+      try { done(); } catch (e) {}
+      ov.classList.add('intro-out');
+      setTimeout(function () {
+        ov.hidden = true;
+        ov.classList.remove('intro-out');
+        snd.hidden = true;
+        document.documentElement.classList.remove('intro-open');
+        try { v.currentTime = 0; v.muted = false; } catch (e) {}
+        introBusy = false;
+      }, 360);
+    }
+    function onEnded() { finish(); }
+    function onError() { finish(); }
+
+    v.addEventListener('ended', onEnded);
+    v.addEventListener('error', onError);
+    timer = setTimeout(finish, INTRO_TIMEOUT_MS);
+
+    ov.classList.remove('intro-out');
+    ov.hidden = false;
+    document.documentElement.classList.add('intro-open');
+    snd.hidden = true;
+    try { v.muted = false; v.volume = 1; v.currentTime = 0; } catch (e) {}
+
+    let pr = null;
+    try { pr = v.play(); } catch (e) { pr = null; }
+    if (pr && typeof pr.then === 'function') {
+      pr.catch(function () {
+        if (finished) return;
+        // 브라우저가 소리 있는 자동재생을 막았을 때만 — 무음으로 바로 재생하고 구석에 작은 '소리 켜기'만
+        try {
+          v.muted = true;
+          snd.hidden = false;
+          const p2 = v.play();
+          if (p2 && typeof p2.catch === 'function') {
+            p2.catch(function () { finish(); });
+          }
+        } catch (e2) { finish(); }
+      });
+    }
   }
 
   // ---------- 시작 ----------
