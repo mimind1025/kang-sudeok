@@ -1325,71 +1325,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #D4
 }
 .ltab:active{transform:translateY(1px);}
 
-/* --- 장부 머리 --- */
-.ledger-head{display:flex;align-items:flex-start;gap:11px;margin:2px 0 11px;}
-.ledger-seal{
-  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:9px;
-  background:linear-gradient(180deg,#B83A2D,#962C22);color:#FBF5EA;font-family:var(--serif);font-size:21px;
-  box-shadow:inset 0 0 0 2px rgba(251,245,234,.32),0 4px 12px rgba(0,0,0,.45);
-}
-.ledger-head-main{flex:1;min-width:0;}
-.ledger-kicker{font-family:var(--serif);font-size:10.5px;letter-spacing:.16em;color:var(--gold);line-height:1.4;}
-.ledger-title{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:.02em;color:var(--walnut);line-height:1.32;}
-.ledger-sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5;}
-.ledger-heritage{font-family:var(--serif);font-size:12px;color:var(--gold);letter-spacing:.08em;margin:0 2px 4px;}
-
-/* --- 접이식 아코디언 카드 --- */
-.acc{
-  position:relative;margin:0 0 9px;border:1px solid var(--line);border-radius:13px;
-  background:linear-gradient(180deg,#1E1714,#181310);
-  box-shadow:0 3px 12px rgba(0,0,0,.35);overflow:hidden;
-}
-.acc.open{border-color:rgba(200,67,53,.5);box-shadow:0 10px 24px rgba(0,0,0,.5);}
-.acc-head{
-  display:flex;align-items:flex-start;gap:10px;width:100%;min-height:56px;
-  padding:12px 11px 11px 13px;text-align:left;border:none;background:transparent;color:inherit;
-}
-.acc-head:active{background:rgba(243,233,218,.04);}
-.acc-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start;}
-.acc-tag-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-.acc-tag{
-  display:inline-block;padding:1px 7px;border-radius:4px;background:#B83A2D;color:#FBF5EA;
-  font-family:var(--serif);font-size:10.5px;font-weight:600;letter-spacing:.06em;line-height:1.55;white-space:nowrap;
-}
-.acc-title{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--walnut);line-height:1.4;letter-spacing:.01em;}
-.acc-sum{
-  font-size:12.5px;line-height:1.55;color:var(--muted);
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-}
-.acc-chev{
-  flex:0 0 auto;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;
-  margin-top:1px;color:var(--gold);font-size:13px;transition:transform .2s ease;
-}
-.acc.open .acc-chev{transform:rotate(180deg);}
-.acc-body{display:none;}
-.acc.open .acc-body{display:block;animation:accIn .22s ease;}
-@keyframes accIn{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:none;}}
-.acc .blk-b{padding:11px 13px 14px;border-top:1px solid var(--line);}
-.acc .blk-b > .easy-box{margin-top:10px;}
-.acc .open-badge{font-family:var(--sans);font-size:10px;padding:1px 6px;border-radius:4px;background:var(--olive);color:#EFF5E6;letter-spacing:.04em;font-weight:600;margin-left:6px;vertical-align:middle;}
-
-/* 접히지 않는 대표 카드(내 팔자 유형) */
-.blk-hero{margin:12px 0 10px;padding:13px 12px 4px;border-radius:14px;border:1px solid rgba(212,175,106,.35);background:linear-gradient(180deg,#221A15,#191411);box-shadow:0 8px 20px rgba(0,0,0,.35);}
-.blk-hero .blk-h{margin-bottom:10px;}
-.blk-hero .blk-b{padding-bottom:8px;}
-
-/* 장부 안 작은 안내 · 궁합 다리 */
-.ledger-bridge{margin:14px 0 6px;padding:12px 13px;border-radius:13px;border:1px solid rgba(212,175,106,.32);background:linear-gradient(180deg,#211913,#181310);display:flex;align-items:center;gap:11px;width:100%;text-align:left;}
-.ledger-bridge-seal{flex:0 0 auto;width:36px;height:36px;border-radius:8px;background:#B83A2D;color:#FBF5EA;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:17px;}
-.ledger-bridge-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
-.ledger-bridge-k{font-family:var(--serif);font-size:10.5px;letter-spacing:.12em;color:var(--gold);}
-.ledger-bridge-t{font-family:var(--serif);font-size:15.5px;font-weight:700;color:var(--walnut);line-height:1.35;}
-.ledger-bridge-s{font-size:12px;color:var(--muted);line-height:1.45;}
-.ledger-bridge-arrow{flex:0 0 auto;color:var(--gold);font-family:var(--serif);font-size:17px;}
-
-/* '더보기' 갈래 안의 목록 */
-.more-cap{font-family:var(--serif);font-size:12px;letter-spacing:.14em;color:var(--gold);margin:2px 2px 8px;}
-.ledger-foot-note{font-size:11.5px;color:var(--muted);text-align:center;margin:12px 0 0;line-height:1.6;}
+/* --- 장부 탭 안의 제목 바: 고정 가로 탭 바로 아래에 붙게 --- */
+.ledger-body .rd-sticky{top:calc(var(--topbar-h,57px) + var(--ltabs-h,61px));}
 
 /* --- 별점 · 스위치: 먹 바탕에서 안 보이던 옅은 먹색 --- */
 .rev-star{color:rgba(243,233,218,.26);}

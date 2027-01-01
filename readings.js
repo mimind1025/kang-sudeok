@@ -483,7 +483,7 @@
     const dayFlow = `<ul><li><b>아침 —</b> ${HOUR_GOOD[luckyEl]}에 중요한 연락·약속을 잡아라. “${tenS === '상관' ? '오늘은 옳은 말도 반만.' : '천천히, 하나씩.'}” 하고 시작하면 하루가 쉬워진단 말여.</li><li><b>낮 —</b> ${td.good} 하나에만 집중. 눈에 보이는 굴러온 돈·호의는 조건부터 확인해라.</li><li><b>저녁 —</b> ${td.bad}는 오늘 하지 말고 내일로. 잠들기 전 걱정 세 줄을 종이에 적어 내려놓고 불을 꺼라.</li></ul>`;
 
     return {
-      no: 1, seal: '氣', id: 'today', title: '오늘의 기척',
+      no: 1, seal: '一', id: 'today', title: '할매가 봐주는 오늘의 운세',
       sub: `${y}년 ${m}월 ${dd}일 (${dow}) · ${gz(SD.getYearGanzhi(y))}년 ${gz(mgz)}월 ${gz({ s: tS, b: tB })}일`,
       teaser: `${mood} (${sc}점) — ${lead.replace(/<[^>]+>/g, '').slice(0, 46)}…`,
       lead, score: sc, mood,
@@ -632,10 +632,10 @@
       : '';
     const crisisBlocks = lifeCrisisBlocks(ch);
 
-    const summary = `[수덕할머니 그림자사주 · 명줄에 새긴 원국] ${s.solar.y}.${s.solar.m}.${s.solar.d} ${s.gender === 'F' ? '여' : '남'} · ${fullGz(ch)} · ${prof.strength} · 용신 ${ys.yong} · ${ch.gyeok.name}`;
+    const summary = `[수덕할머니 그림자사주 평생 팔자] ${s.solar.y}.${s.solar.m}.${s.solar.d} ${s.gender === 'F' ? '여' : '남'} · ${fullGz(ch)} · ${prof.strength} · 용신 ${ys.yong} · ${ch.gyeok.name}`;
 
     return {
-      no: 2, seal: '命', id: 'life', title: '명줄에 새긴 원국',
+      no: 2, seal: '二', id: 'life', title: '내가 타고난 평생 팔자',
       sub: `${fullGz(ch)} · ${ch.gyeok.name} · ${prof.strength}`,
       teaser: `${dm.title} · ${prof.strength} · 용신 ${ys.yong}`,
       lead,
@@ -2343,7 +2343,7 @@
       <li><b>말을 아껴라</b> — 2027년에 제일 먼저 너를 베는 건 남이 아니라 네 입이여.</li>
     </ol>`;
 
-    const summary = `[수덕할머니 그림자사주 · 정미년 한 해의 파도] 2026 ${y26.score}점 · 2027 ${y27.score}점 · 토정비결 ${tg.code}괘 · 조심할 달 ${ws27.label}`;
+    const summary = `[수덕할머니 그림자사주 · 올해 들어오는 복] 2026 ${y26.score}점 · 2027 ${y27.score}점 · 토정비결 ${tg.code}괘 · 조심할 달 ${ws27.label}`;
 
     // ── 7대 업그레이드: 점수 판 · 타고난 복 · 실생활 예시 · 개운 한 줄
     const gw = gaewoon(ch);
@@ -2362,7 +2362,7 @@
     const gaewoonYear = `<div class="gw-card"><div class="gw-title"><span class="gw-el el-${gw.primary}">${gw.primary}</span> ${ge.name} 기운 — 올해·내년에 하는 개운법</div><ul class="gw-list"><li><b>색·숫자·방향</b> ${ge.color} · 숫자 ${ge.num} · ${ge.dir}</li><li><b>음식·차</b> ${ge.food}</li><li><b>일상 습관</b> ${ge.habit}</li><li><b>환경·취미</b> ${ge.env} · ${ge.hobby}</li></ul></div><p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p>`;
 
     return {
-      no: 3, seal: '年', id: 'year', title: '정미년 한 해의 파도', sub: `2026 병오 ${y26.score}점 · 2027 정미 ${y27.score}점 · 토정비결 ${tg.code}괘`, teaser: `2027 정미년 ${y27.score}점 · 토정비결 ${tg.code}괘 — ${y27.score >= 62 ? '잡아야 할 해' : y27.score >= 48 ? '다지는 해' : '참아야 할 해'}`, lead, premiumKey: 'year',
+      no: 3, seal: '三', id: 'year', title: '올해 들어오는 복', sub: `2026 병오 ${y26.score}점 · 2027 정미 ${y27.score}점 · 토정비결 ${tg.code}괘`, teaser: `2027 정미년 ${y27.score}점 · 토정비결 ${tg.code}괘 — ${y27.score >= 62 ? '잡아야 할 해' : y27.score >= 48 ? '다지는 해' : '참아야 할 해'}`, lead, premiumKey: 'year',
       blocks: [
         { h: '⓪ 타고난 복 — 올해·내년에 들어오는 확실한 복', body: carrotYear, easy: false },
         { h: '점수 판 — 평균 기준선에서 어디쯤인가', body: scoreBoard, easy: false },
@@ -2492,7 +2492,7 @@
     const gaewoonMoney = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p><p class="muted">돈복에서 채울 기운은 <b>${gw.primary}</b>(${ge.color} 색, ${ge.dir} 방향, 숫자 ${ge.num}) — ${ge.habit.split(',')[0]}. 전체 처방은 평생 팔자 장부 하단에 있다.</p>`;
     const summary = `[수덕할머니 그림자사주 · 돈복] ${fullGz(ch)} · 돈그릇 ${m.score}점(등급 ${m.grade} · ${scoreBand(m.score).label}) · ${head}`;
     return {
-      no: 4, seal: '財', id: 'money', title: '재물 곳간과 밥그릇', sub: `돈그릇 ${m.score}점 · 등급 ${m.grade} · ${scoreBand(m.score).label}`, teaser: `${m.score}점(${scoreBand(m.score).label}) — ${head}`, lead, premiumKey: 'money',
+      no: 4, seal: '四', id: 'money', title: '내 팔자에 돈복은 얼마나 있나', sub: `돈그릇 ${m.score}점 · 등급 ${m.grade} · ${scoreBand(m.score).label}`, teaser: `${m.score}점(${scoreBand(m.score).label}) — ${head}`, lead, premiumKey: 'money',
       blocks: [
         { h: '⓪ 타고난 돈복 — 네 돈복에 타고난 복', body: carrotMoney, easy: false },
         { h: '① 돈그릇 — 몇 점인고 하니', body: b1 },
@@ -2640,7 +2640,7 @@
     const gaewoonLove = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gw.line}</p><p class="muted">인연에서 채우면 좋은 기운은 <b>${gw.primary}</b>(${ge.color}, ${ge.dir}, 숫자 ${ge.num}) — ${ge.habit.split(',')[0]}. 사람을 만나는 자리에서도 이 기운을 곁에 둬라.</p>`;
     const summary = `[수덕할머니 그림자사주 · 인연] ${fullGz(ch)} · 인연운 ${L.score}점(${scoreBand(L.score).label}) · ${head}`;
     return {
-      no: 5, seal: '緣', id: 'love', title: '붉은 실과 악연', sub: `인연운 ${L.score}점 · ${scoreBand(L.score).label} · ${isF ? '관성(남자 별)' : '재성(여자 별)'} ${L.star}개`, teaser: `${L.score}점(${scoreBand(L.score).label}) — ${head}`, lead, premiumKey: 'love',
+      no: 5, seal: '五', id: 'love', title: '내 인연은 어디에 있나', sub: `인연운 ${L.score}점 · ${scoreBand(L.score).label} · ${isF ? '관성(남자 별)' : '재성(여자 별)'} ${L.star}개`, teaser: `${L.score}점(${scoreBand(L.score).label}) — ${head}`, lead, premiumKey: 'love',
       blocks: [
         { h: '⓪ 타고난 인연복 — 네 인연에 타고난 복', body: carrotLove, easy: false },
         { h: '① 타고난 인연의 별 — 몇 개인고 하니', body: gaugeHTML(L.score, { note: '인연운 점수 — 평균 기준선(보통 55~65점대)에서 어디쯤인지 보면 된다.' }) + st },
@@ -2819,7 +2819,7 @@
     const gaewoonMatch = `<p class="gaewoon-line"><b>개운 한 줄 —</b> ${gwA.line}</p><p class="muted">궁합에서 채우면 좋은 기운은 <b>${gwA.primary}</b>(${geA.color}, ${geA.dir}, 숫자 ${geA.num}) — 둘이 같이 ${geA.habit.split(',')[0]}.</p>`;
     const summary = `[수덕할머니 그림자사주 · 궁합] ${na}(${gz(A.d)}) × ${nb}(${gz(B.d)}) · ${relLabel} · ${sc}점(${grade} · ${scoreBand(sc).label}) ${headline}`;
     return {
-      no: 6, seal: '緣', id: 'match', title: '붉은 실 끝의 두 팔자', sub: `${na}(${gz(A.d)}) × ${nb}(${gz(B.d)}) · ${relLabel}`, teaser: `${sc}점 ${grade} — ${headline}`, lead: `${sc}점 <b>${grade}</b> · ${scoreBand(sc).label} — ${headline}`, score: sc, grade, premiumKey: 'match',
+      no: 6, seal: '六', id: 'match', title: '둘이 함께 살 팔자인가', sub: `${na}(${gz(A.d)}) × ${nb}(${gz(B.d)}) · ${relLabel}`, teaser: `${sc}점 ${grade} — ${headline}`, lead: `${sc}점 <b>${grade}</b> · ${scoreBand(sc).label} — ${headline}`, score: sc, grade, premiumKey: 'match',
       blocks: [
         { h: '⓪ 먼저 좋은 점 — 둘 사이에 확실히 좋은 것', body: carrotMatch, easy: false },
         { h: '① 한눈에 보는 궁합', body: b1 },
@@ -3944,9 +3944,9 @@
     const mainName = topSal ? topSal.name : (topCombo ? topCombo.name : ch.yongsin.yong + ' 기운의 빈 자리');
     const mainWhere = topSal ? topSal.where.join('·') : (topCombo ? topCombo.tag : '오행 분포');
     return `<div class="sh-card">
-      <div class="sh-kicker">할매가 첫눈에 본 업살 · 煞</div>
+      <div class="sh-kicker">할매가 첫눈에 본 그림자 · 影</div>
       <div class="sh-pillars">${esc(fullGz(ch))}</div>
-      <div class="sh-main"><span class="sh-seal">煞</span><div><div class="sh-name">${esc(mainName)}</div><div class="sh-where">${esc(mainWhere)}</div></div></div>
+      <div class="sh-main"><span class="sh-seal">影</span><div><div class="sh-name">${esc(mainName)}</div><div class="sh-where">${esc(mainWhere)}</div></div></div>
       <div class="sh-cols">
         <div class="sh-col"><div class="sh-col-h">나를 살려 주는 귀인</div><div class="sh-chips">${guiin}</div></div>
         <div class="sh-col"><div class="sh-col-h">앞길을 붙잡는 살</div><div class="sh-chips">${sal}</div></div>
@@ -3975,7 +3975,7 @@
       peek += `<p>네 기둥엔 유난히 붙잡는 살이 잘 안 보인다. 조용한 대신 판을 흔들 힘이 약하니, 이 그림자가 언제 고개를 드는지 그때를 아는 게 먼저여.</p>`;
     }
     peek += `<p class="hit">이 그림자가 <b>왜 같은 자리에서 너를 되풀이해 막는지</b>, <b>그걸 뒤집어 무기로 쓰는 법</b>, <b>진짜 너를 살려 주는 귀인이 누군지</b> — 장부 뒷장에 이어서 적어 놨다.</p>`;
-    const peekBlock = { h: '업살 맛보기 — 할매가 첫눈에 본 것', body: peek, easy: false };
+    const peekBlock = { h: '그림자 맛보기 — 할매가 첫눈에 본 것', body: peek, easy: false };
 
     // ---------- ① 지금 앞길을 가장 세게 붙잡는 그림자(원인) ----------
     let b1 = '';
@@ -3997,7 +3997,7 @@
       b1 += `<p>그리고 기둥 안에서 <b>${esc(topCombo.name)}</b>이 같이 걸려 있네. ${topCombo.symptom}</p>`;
     }
     b1 += `<p class="muted">그림자는 “없애야 할 흉”이 아니라, 아직 어디에 써야 할지 모르는 센 기운이여. 그래서 아래 두 장에서 이걸 쓰는 법을 적는다.</p>`;
-    const b1Block = { h: '① 지금 목덜미를 가장 세게 붙잡은 업살 — 그 정체', body: b1, premium: true };
+    const b1Block = { h: '① 지금 앞길을 가장 세게 붙잡는 그림자 — 원인', body: b1, premium: true };
 
     // ---------- ② 왜 같은 자리에서 번번이 막혔는가 ----------
     let b2 = '';
@@ -4017,7 +4017,7 @@
     if (zeroEls.indexOf(ys.yong) >= 0) facts.push(`<b>쓸 기운 ${ys.yong}이 원국에 0개</b> — ${ohBluntZero(ys.yong)}`);
     if (facts.length) b2 += `<ul>` + facts.slice(0, 5).map(f => `<li>${f}</li>`).join('') + `</ul>`;
     b2 += `<p class="hit">그러니 네가 게으르거나 운이 없어서가 아니여. 기둥에 걸린 이 자리들이 번번이 발목을 잡은 것이니, 그 자리를 비켜 가는 법만 알아도 판이 바뀐다.</p>`;
-    const b2Block = { h: '② 왜 같은 자리에서 번번이 발이 걸렸는가', body: b2, premium: true };
+    const b2Block = { h: '② 왜 같은 자리에서 번번이 막혔는가', body: b2, premium: true };
 
     // ---------- ③ 그림자를 뒤집어 내 무기로 쓰는 법 ----------
     let b3 = `<p>그림자는 없애는 게 아니라 <b>뒤집어 쓰는 것</b>이여.</p>`;
@@ -4032,7 +4032,7 @@
     if (topSal && topCombo) b3 += `<p><b>살려 쓰는 자리 —</b> ${topCombo.good}</p>`;
     b3 += `<div class="gw-card"><div class="gw-title"><span class="gw-el el-${ys.yong}">${ys.yong}</span> ${ge.name} 기운 — 오늘부터 하나</div><ul class="gw-list"><li><b>오늘 한 가지</b> ${ge.habit.split(',').slice(0, 2).join(', ')}</li><li><b>입을 색</b> ${ge.color}</li><li><b>들를 곳</b> ${ge.dir} 방향 · ${ge.hobby.split(',')[0]}</li><li><b>한 잔</b> ${ge.food.split(',').slice(0, 2).join(', ')}</li></ul></div>`;
     b3 += `<p class="muted">부적이나 굿에 돈 쓸 필요 없다. 옷 색 하나, 하루 습관 하나로 이 그림자는 네 편으로 돌아선다.</p>`;
-    const b3Block = { h: '③ 그 업살을 뒤집어 내 무기로 쓰는 법', body: b3, premium: true };
+    const b3Block = { h: '③ 그 그림자를 뒤집어 내 무기로 쓰는 법', body: b3, premium: true };
 
     // ---------- ④ 진짜 나를 살려 주는 귀인 ----------
     let b4 = '';
@@ -4055,12 +4055,12 @@
     const b4Block = { h: '④ 진짜 나를 살려 주는 귀인', body: b4, premium: true };
 
     const topName = topSal ? topSal.name : (topCombo ? topCombo.name : (zeroEls[0] ? zeroEls[0] + ' 기운' : ys.gi));
-    const teaser = `뼈 속의 살·귀인 심층풀이 — 앞길을 붙잡은 업살: ${topName}`;
-    const summary = `[수덕할머니 그림자사주 · 업살 심층풀이] ${fullGz(ch)} · ${prof.strength} · 업살 ${topName} · 용신 ${ys.yong}`;
+    const teaser = `뼈 속의 살·귀인 심층풀이 — 앞길을 붙잡은 그림자: ${topName}`;
+    const summary = `[수덕할머니 그림자사주 · 그림자 심층풀이] ${fullGz(ch)} · ${prof.strength} · 그림자 ${topName} · 용신 ${ys.yong}`;
 
     return {
-      no: 13, seal: '煞', id: 'shadow', title: '발목 잡는 업살(業殺)',
-      sub: '뼈 속의 살(煞)과 귀인 심층풀이',
+      no: 13, seal: '影', id: 'shadow', title: '내 앞길을 막는 그림자',
+      sub: '뼈 속의 살·귀인 심층풀이',
       teaser,
       lead: `기둥을 펴 놓고 첫눈에 걸린 것 — <b>${esc(topName)}</b>. 앞길을 막는 건 살이 아니라, 그 살을 아직 어디에 쓸지 모르는 것이여.`,
       blocks: [peekBlock, b1Block, b2Block, b3Block, b4Block],
