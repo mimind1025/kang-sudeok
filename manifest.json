@@ -1,14 +1,14 @@
 {
-  "name": "청양 수덕할머니",
-  "short_name": "수덕할머니",
-  "description": "칠갑산 자락에서 읽어온 쉰일곱 해의 팔자",
+  "name": "수덕할머니 그림자사주",
+  "short_name": "그림자사주",
+  "description": "칠갑산 자락에서 전해 내려오는 이야기",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#3D2B22",
-  "background_color": "#F6F1E7",
+  "theme_color": "#0D0A09",
+  "background_color": "#14100E",
   "icons": [
     {
       "src": "icon-192.png",

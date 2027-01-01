@@ -1,5 +1,5 @@
 /* ============================================================
-   청양 수덕할머니 — 앱 UI · 상태 관리 (app.js)
+   수덕할머니 그림자사주 — 앱 UI · 상태 관리 (app.js)
    단일 파일, 의존: data.js · engine.js · readings.js · chat.js
    ============================================================ */
 (function () {
@@ -33,7 +33,7 @@
     return `상호: ${esc(BIZ.shop)} · 대표자: ${esc(BIZ.ceo)} · 사업자등록번호: ${esc(BIZ.regNo)} · 통신판매업신고: ${esc(BIZ.mailOrderNo)} · 소재지: ${esc(BIZ.address)} · 연락처: ${esc(BIZ.phone)} · 이메일: ${esc(BIZ.mail)}`;
   }
   const PAY_INFO = {
-    name: '청양 수덕할머니 평생 팔자 장부 (1인 전용)',
+    name: '수덕할머니 그림자사주 평생 팔자 장부 (1인 전용)',
     period: '결제 완료 즉시 웹 화면 열람 (1인 전용, 기간 제한 없음)',
     pay: '신용·체크카드 및 간편결제',
     refund: '디지털 콘텐츠 특성상 결제 후 열람 개시 전 7일 이내 전액 환불 가능하며, 열람(장부 열림) 개시 후에는 전자상거래법 제17조 제2항 제5호에 따라 청약철회가 제한됩니다.'
@@ -43,17 +43,17 @@
       title: '이용약관',
       sub: '시행일: 2027년 1월 1일',
       html: `<h4>제1조 (목적)</h4>
-        <p>이 약관은 미마인드(이하 "회사")가 제공하는 '청양 수덕할머니'(이하 "서비스")의 이용과 관련하여 회사와 이용자의 권리·의무 및 책임 사항을 정함을 목적으로 합니다.</p>
+        <p>이 약관은 미마인드(이하 "회사")가 제공하는 '수덕할머니 그림자사주'(이하 "서비스")의 이용과 관련하여 회사와 이용자의 권리·의무 및 책임 사항을 정함을 목적으로 합니다.</p>
         <h4>제2조 (용어의 정의)</h4>
         <ul>
           <li>"서비스"란 회사가 제공하는 전통 명리학 기반 사주 풀이 콘텐츠 및 이에 부수하는 기능(오늘의 운세, 평생 팔자, 궁합, 꿈풀이, 편지함, 할매와 독대하기, 후기 게시판 등)을 말합니다.</li>
-          <li>"유료 콘텐츠"란 '청양 수덕할머니 평생 팔자 장부 (1인 전용)' 결제 후 열람할 수 있는 장부 전체를 말합니다.</li>
+          <li>"유료 콘텐츠"란 '수덕할머니 그림자사주 평생 팔자 장부 (1인 전용)' 결제 후 열람할 수 있는 장부 전체를 말합니다.</li>
           <li>"이용자"란 이 약관에 동의하고 서비스를 이용하는 자를 말합니다.</li>
         </ul>
         <h4>제3조 (서비스의 제공)</h4>
         <p>회사는 연중 24시간 서비스를 제공하도록 노력합니다. 다만 시스템 점검·교체, 통신 장애, 천재지변 등 회사의 통제를 벗어난 사유로 서비스가 일시 중단될 수 있으며, 이 경우 미리 또는 사후에 안내합니다.</p>
         <h4>제4조 (요금 및 결제)</h4>
-        <p>유료 콘텐츠의 상품명은 '청양 수덕할머니 평생 팔자 장부 (1인 전용)'이며, 이용 요금은 15,900원(VAT 포함)입니다. 정가 29,000원에 45% 오픈 특가가 적용된 금액입니다.</p>
+        <p>유료 콘텐츠의 상품명은 '수덕할머니 그림자사주 평생 팔자 장부 (1인 전용)'이며, 이용 요금은 15,900원(VAT 포함)입니다. 정가 29,000원에 45% 오픈 특가가 적용된 금액입니다.</p>
         <p>제공 방식과 제공 기간은 결제 완료 즉시 웹 화면 열람(1인 전용, 기간 제한 없음)이며, 결제 수단은 신용·체크카드 및 간편결제입니다.</p>
         <h4>제5조 (청약철회 및 환불)</h4>
         <p>유료 콘텐츠는 디지털 콘텐츠 특성상 결제 후 열람 개시 전 7일 이내에는 전액 환불이 가능합니다. 열람(장부 열림)을 개시한 후에는 「전자상거래 등에서의 소비자보호에 관한 법률」 제17조 제2항 제5호에 따라 청약철회가 제한됩니다. 그 밖의 청약철회 및 환불은 별도로 고지하는 「환불규정」에 따르며, 관계 법령이 우선 적용됩니다.</p>
@@ -113,7 +113,7 @@
         <h4>2. 기본 원칙</h4>
         <p>회사는 「전자상거래 등에서의 소비자보호에 관한 법률」(이하 "전자상거래법") 제17조 및 관계 법령에 따라 청약철회 및 환불을 처리합니다.</p>
         <h4>3. 환불·청약철회 규정 — 열람 개시 전 7일 이내 전액 환불</h4>
-        <p>이용자는 유료 콘텐츠('청양 수덕할머니 평생 팔자 장부 (1인 전용)')를 결제한 날부터 7일 이내이면서 콘텐츠의 열람을 시작하기 전까지는 청약철회를 요청하고 전액 환불받을 수 있습니다.</p>
+        <p>이용자는 유료 콘텐츠('수덕할머니 그림자사주 평생 팔자 장부 (1인 전용)')를 결제한 날부터 7일 이내이면서 콘텐츠의 열람을 시작하기 전까지는 청약철회를 요청하고 전액 환불받을 수 있습니다.</p>
         <h4>4. 열람(장부 열림) 개시 후 — 청약철회 제한</h4>
         <p>사주 풀이는 전자상거래법 제17조 제2항 제5호에 따른 디지털 콘텐츠로, 결제 전 무료 맛보기(할매의 첫눈)로 내용을 미리 확인할 수 있습니다. 유료 콘텐츠의 열람(장부 펼치기)을 시작한 경우에는 청약철회가 제한됩니다. 회사는 열람을 시작하기 전이라면 언제든 결제 취소를 받아 드립니다.</p>
         <h4>5. 열람 후에도 환불되는 경우</h4>
@@ -254,13 +254,13 @@
 
   // ---------- 메뉴 ----------
   const MENUS = [
-    { id: 'today', seal: '一', title: '할매가 봐주는 오늘의 운세', key: null },
-    { id: 'shadow', seal: '影', title: '내 앞길을 막는 그림자', key: 'life' },
-    { id: 'lifetime', seal: '二', title: '내가 타고난 평생 팔자', key: 'life' },
-    { id: 'year', seal: '三', title: '올해 들어오는 복 (2026 병오 · 2027 정미)', key: 'year' },
-    { id: 'money', seal: '四', title: '내 팔자에 돈복은 얼마나 있나', key: 'money' },
-    { id: 'love', seal: '五', title: '내 인연은 어디에 있나', key: 'love' },
-    { id: 'match', seal: '六', title: '둘이 함께 살 팔자인가', key: 'match' },
+    { id: 'today', seal: '氣', title: '오늘의 기척', key: null },
+    { id: 'shadow', seal: '煞', title: '발목 잡는 업살(業殺)', key: 'life' },
+    { id: 'lifetime', seal: '命', title: '명줄에 새긴 원국', key: 'life' },
+    { id: 'year', seal: '年', title: '정미년 한 해의 파도', key: 'year' },
+    { id: 'money', seal: '財', title: '재물 곳간과 밥그릇', key: 'money' },
+    { id: 'love', seal: '緣', title: '붉은 실과 악연', key: 'love' },
+    { id: 'match', seal: '緣', title: '붉은 실 끝의 두 팔자', key: 'match' },
     { id: 'business', seal: '七', title: '장사와 사업의 흐름', key: 'business' },
     { id: 'family', seal: '八', title: '자식복과 가족운', key: null },
     { id: 'daeun', seal: '九', title: '앞으로 10년의 대운', key: 'daeun' },
@@ -268,13 +268,27 @@
     { id: 'letters', seal: '信', title: '할매의 편지함', key: null }
   ];
   const MENU_SHORT = {
-    today: '오늘의 운세', shadow: '그림자 심층풀이', lifetime: '평생 팔자', year: '올해의 복', money: '돈복', love: '인연', match: '궁합',
+    today: '오늘의 기척', shadow: '업살', lifetime: '원국', year: '2027', money: '곳간', love: '인연', match: '궁합',
     business: '장사·사업', family: '자식·가족운', daeun: '10년 대운', dream: '꿈풀이', letters: '편지함'
   };
   const MENU_BY_ID = {}; MENUS.forEach(m => { MENU_BY_ID[m.id] = m; });
 
+  // ---------- 그림자사주 장부 갈래 — 상단 고정 가로 탭 ----------
+  const LEDGER_TABS = [
+    { id: 'today', han: '氣', label: '오늘', title: '오늘의 기척', sub: '할매가 오늘 네 앞에 놓인 기척을 읽는다' },
+    { id: 'shadow', han: '煞', label: '업살', title: '발목 잡는 업살(業殺)', sub: '네 앞길에 걸린 살의 정체와 뒤집어 쓰는 법' },
+    { id: 'lifetime', han: '命', label: '원국', title: '명줄에 새긴 원국', sub: '타고난 원국과 평생의 고비 · 황금기' },
+    { id: 'money', han: '財', label: '곳간', title: '재물 곳간과 밥그릇', sub: '돈이 드나드는 곳간과 네 밥그릇의 크기' },
+    { id: 'love', han: '緣', label: '인연', title: '붉은 실과 악연', sub: '네게 닿는 붉은 실과 조심해야 할 악연' },
+    { id: 'year', han: '年', label: '2027', title: '정미년 한 해의 파도', sub: '2027 정미년 — 들어오는 복과 조심할 달' },
+    { id: 'gaewoon', han: '方', label: '개운', title: '액운 막는 개운법', sub: '부족한 기운 채우는 비결 · 살을 복으로 돌리는 법' },
+    { id: 'more', han: '他', label: '더보기', title: '그 밖의 장부', sub: '장사와 사업 · 10년 대운 · 가족 · 꿈풀이 · 편지함 · 후기' }
+  ];
+  const LEDGER_TAB_IDS = LEDGER_TABS.map(t => t.id);
+  const LEDGER_TAB_BY_ID = {}; LEDGER_TABS.forEach(t => { LEDGER_TAB_BY_ID[t.id] = t; });
+
   const LOCK_ITEMS = {
-    shadow: ['① 지금 앞길을 가장 세게 붙잡는 그림자의 진짜 정체', '② 왜 같은 자리에서 번번이 막혔는지 — 기둥에 걸린 자리 전부', '③ 그 그림자를 뒤집어 내 무기로 쓰는 법', '④ 진짜 나를 살려 주는 귀인과 그 사람을 알아보는 법'],
+    shadow: ['① 지금 목덜미를 가장 세게 붙잡은 업살(業殺)의 진짜 정체', '② 왜 같은 자리에서 번번이 발이 걸렸는지 — 기둥에 걸린 자리 전부', '③ 그 업살을 뒤집어 내 무기로 쓰는 법', '④ 진짜 나를 살려 주는 귀인과 그 사람을 알아보는 법'],
     life: ['할매 눈에 걸린 인생의 큰 고비 — 지나온 판과 앞으로 올 판', '기운이 부딪칠 때 — 충돌 조합 풀이(증상·살려 쓰는 법·경고·한 줄 처방)', '네 살을 흔드는 정확한 해와 달 — 2026~2027 꺾이는 달', '평생 돈복의 흐름 — 목돈이 들어오는 해와 샐 해', '피해야 할 인연 유형과 들어오는 시기', '용신·기신·합충·신살·지장간까지 장부 뒷장 전체', '10년 대운 타임라인과 황금기 처방'],
     money: ['평생 돈의 흐름 — 목돈이 들어오는 해', '네게 맞는 돈 버는 방식과 업종', '재물 3계명 — 절대 하지 말 것'],
     love: ['끌리는 사람 · 붙는 사람', '조심할 유형 — 네가 데이는 패턴', '인연이 들어오는 시기', '결혼·재혼·동거 — 할매의 처방'],
@@ -282,11 +296,11 @@
     business: ['현금흐름과 계약 — 새는 자리', '동업과 사람 — 누구를 곁에 둬야 하나', '지금 2026~2027 — 계속해도 되나', '업종과 확장 시기'],
     daeun: ['앞으로 10년 — 꺾이는 해·잡아야 할 해', '대운 처방 — 언제 벌고 언제 버틸고'],
     year: ['2027 월별 흐름 — 조심할 달·잡을 달', '2026~2027 처방 — 무엇을 잡고 무엇을 놓나'],
-    life_one: ['평생 팔자 장부 — 용신·합충·공망·신살·충돌 조합·인생 고비·황금기']
+    life_one: ['명줄에 새긴 원국 — 용신·합충·공망·신살·충돌 조합·인생 고비·황금기']
   };
 
   const PRODUCTS = [
-    { key: 'life', name: '청양 수덕할머니 평생 팔자 장부 (1인 전용)', price: '15,900원 (VAT 포함)', desc: '지금 보고 있는 1인 전용 — 평생 팔자·재물·인연·사업·궁합·대운·올해의 복 장부 전부 + 무료 독대 질문권 5개 추가 + 광고 제거', hero: true }
+    { key: 'life', name: '수덕할머니 그림자사주 평생 팔자 장부 (1인 전용)', price: '15,900원 (VAT 포함)', desc: '지금 보고 있는 1인 전용 — 명줄에 새긴 원국·재물 곳간·붉은 실·사업·궁합·10년 대운·정미년 장부 전부 + 무료 독대 질문권 5개 추가 + 광고 제거', hero: true }
   ];
   const PROD_BY_KEY = {}; PRODUCTS.forEach(p => PROD_BY_KEY[p.key] = p);
 
@@ -304,6 +318,7 @@
     activeId: null,
     tab: 'fu',
     fu: { view: 'board' },
+    ledgerTab: 'today',
     activeReadingId: null,
     ent: {},
     tickets: 0,
@@ -601,9 +616,22 @@
     closeSheet();
     state.delArm = null;
     if (id === 'repeat') return;
+    // 결제로 장부가 열린 본인은 — 상단 가로 탭이 그대로 장부를 넘긴다
+    if (LEDGER_TAB_IDS.indexOf(id) >= 0 && isLife()) {
+      state.tab = 'fu';
+      state.fu = { view: 'board' };
+      state.ledgerTab = id;
+      state.activeReadingId = id === 'more' ? null : id;
+      state.scrollTop = true;
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
     if (id === 'match') { state.activeReadingId = 'match'; state.fu = { view: 'matchForm' }; }
     else if (id === 'dream') { state.activeReadingId = 'dream'; state.fu = { view: 'dream' }; }
     else if (id === 'letters') { state.activeReadingId = 'letters'; state.fu = { view: 'letters' }; }
+    else if (id === 'gaewoon') { state.activeReadingId = 'gaewoon'; state.fu = { view: 'board' }; state.ledgerTab = 'gaewoon'; }
+    else if (id === 'more') { state.activeReadingId = null; state.fu = { view: 'board' }; state.ledgerTab = 'more'; }
     else { state.activeReadingId = id; state.fu = { view: 'reading', menu: id }; }
     state.scrollTop = true;
     render();
@@ -721,8 +749,8 @@
     $('#topbar').innerHTML = `
       <img class="topbar-avatar" src="sudeok-avatar.jpg" alt="수덕할매">
       <div>
-        <div class="topbar-name">청양 수덕할머니</div>
-        <div class="topbar-sub">칠갑산 자락에서 읽어온 쉰일곱 해의 팔자</div>
+        <div class="topbar-name">수덕할머니 그림자사주</div>
+        <div class="topbar-sub">칠갑산 자락에서 전해 내려오는 이야기</div>
       </div>
       <button type="button" class="topbar-person" data-action="open-switch" aria-label="사주 장부 전환">
         <b>${esc(personLabel(p))}</b>
@@ -746,6 +774,16 @@
     syncBizDetails();
     const tb = $('#topbar');
     if (tb) document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px');
+    // 고정 가로 탭 — 켜진 장부가 가운데로 오게 가로 스크롤을 맞춘다
+    try {
+      const track = document.querySelector('#ledger-tabs .ledger-tabs-track');
+      const onTab = track ? track.querySelector('.ltab.on') : null;
+      if (track && onTab) {
+        const r = onTab.getBoundingClientRect(), tr = track.getBoundingClientRect();
+        const delta = (r.left - tr.left) - (track.clientWidth - r.width) / 2;
+        track.scrollLeft = Math.max(0, track.scrollLeft + delta);
+      }
+    } catch (e) {}
     if (state.tab === 'chat') { window.scrollTo(0, document.body.scrollHeight); return; }
     if (state.scrollTop) { window.scrollTo(0, 0); state.scrollTop = false; }
   }
@@ -767,17 +805,154 @@
   }
   function stripHtml(h) { return String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
 
-  // 모든 풀이 블록 공통 렌더 — 본문 아래에 「무슨 소린고 하니…」 쉬운 풀이 박스를 자동으로 붙인다
-  function blkHTML(b, badgeHTML) {
-    let extra = '';
-    if (b.easy && typeof b.easy === 'string') extra = b.easy;
-    else if (b.easy !== false && R.easyBoxFor) extra = R.easyBoxFor(b.body || '', { max: 4 });
-    return `<div class="blk"><h3 class="blk-h">${esc(b.h)}${badgeHTML || ''}</h3><div class="blk-b">${b.body}</div>${extra}</div>`;
+  // ---------- 접이식 아코디언 카드 (글이 길잖아) ----------
+  // 접힘: [주홍 용어 태그] + 굵은 한 줄 제목 + 핵심 요약 1~2줄 + ▾ / 펼침: 원문 그대로
+  const ACC_TAG_RULES = [
+    [/개운 한 줄/, '개운'],
+    [/타고난 사업복|사업에 타고난/, '사업복'],
+    [/사업 체질/, '사업 체질'],
+    [/벌이는 재주/, '벌이는 재주'],
+    [/접는 재주/, '접는 재주'],
+    [/동업자|동업과 사람/, '동업과 사람'],
+    [/판을 흔드는 충돌/, '충돌'],
+    [/현금흐름/, '현금흐름'],
+    [/계속해도 되나|지금 2026~2027/, '2026~2027'],
+    [/업종과 확장/, '업종·확장'],
+    [/타고난 가족복/, '가족복'],
+    [/자식 자리/, '자식 자리'],
+    [/자식의 기운/, '자식 기운'],
+    [/자식 걱정/, '자식 걱정'],
+    [/부모·형제/, '부모·형제'],
+    [/집안·아랫사람/, '집안 사람'],
+    [/자식·가족에게/, '가족 예시'],
+    [/지금 서 있는 대운/, '지금 대운'],
+    [/대운 타임라인/, '대운 흐름'],
+    [/꺾이는 해·잡아야/, '10년 파도'],
+    [/대운 처방/, '대운 처방'],
+    [/큰 결정은 이렇게/, '대운 예시'],
+    [/먼저 좋은 점/, '좋은 점'],
+    [/한눈에 보는 궁합/, '궁합 점수'],
+    [/기질 호흡/, '기질 호흡'],
+    [/감정과 생활 리듬/, '생활 리듬'],
+    [/두 사람 사이에 터지는/, '충돌'],
+    [/돈과 현실/, '돈과 현실'],
+    [/말과 다툼/, '말다툼'],
+    [/오래 사는 법/, '오래 사는 법'],
+    [/팔자 유형/, '팔자 유형'],
+    [/오늘의 운세|몇 점인고 하니/, '운세'],
+    [/오늘의 복/, '오늘의 복'],
+    [/오늘의 기운/, '기운'],
+    [/오늘 조심할 것/, '조심'],
+    [/오늘 써먹을 것/, '써먹기'],
+    [/아침·낮·저녁/, '하루'],
+    [/오늘의 밥상/, '밥상'],
+    [/맛보기/, '첫눈'],
+    [/가장 세게 붙잡는/, '업살'],
+    [/번번이 막혔|번번이 발이|번번이 걸렸/, '걸린 자리'],
+    [/뒤집어/, '무기'],
+    [/귀인/, '귀인'],
+    [/들어오는 복/, '들어오는 복'],
+    [/타고난 복|타고난 돈복|타고난 인연복/, '타고난 복'],
+    [/사주 원국표/, '원국'],
+    [/첫눈 —|한 줄 총평/, '총평'],
+    [/오행 분포/, '오행'],
+    [/십성 분포/, '십성'],
+    [/내 옆의 사람/, '옆사람'],
+    [/용신과 기신/, '용신'],
+    [/합·충|합충/, '합충'],
+    [/공망/, '공망'],
+    [/지장간|신살/, '신살'],
+    [/충돌 조합|돈이 새는 충돌|인연을 흔드는/, '충돌'],
+    [/큰 고비|앞으로 올 고비/, '고비'],
+    [/성격의 명암/, '성격'],
+    [/평생 건강/, '건강'],
+    [/황금기/, '대운'],
+    [/평생 총평/, '총평'],
+    [/부족한 기운/, '채울 기운'],
+    [/센 살/, '센 살'],
+    [/돈그릇/, '돈그릇'],
+    [/버는 재주/, '버는 재주'],
+    [/새는 구멍/, '새는 구멍'],
+    [/들고 가는 사람/, '새는 돈'],
+    [/평생 돈의 흐름/, '돈의 흐름'],
+    [/버는 방식/, '업종'],
+    [/재물 3계명/, '3계명'],
+    [/인연의 별/, '인연의 별'],
+    [/배우자 자리/, '배우자 자리'],
+    [/내 곁의 사람/, '곁의 사람'],
+    [/끌리는 사람/, '끌리는 사람'],
+    [/조심할 유형/, '악연'],
+    [/들어오는 시기/, '시기'],
+    [/결혼·재혼|동거/, '처방'],
+    [/점수 판/, '점수'],
+    [/2026 병오/, '2026'],
+    [/2027 정미년|2027 월별|월별 흐름/, '2027'],
+    [/토정비결/, '토정비결'],
+    [/처방 —|처방/, '처방'],
+    [/실생활 예시/, '예시']
+  ];
+  function accTagOf(b) {
+    const h = String((b && b.h) || '');
+    if (b && b.accTag) return b.accTag;
+    for (let i = 0; i < ACC_TAG_RULES.length; i++) {
+      if (ACC_TAG_RULES[i][0].test(h)) return ACC_TAG_RULES[i][1];
+    }
+    let t = h.replace(/^[⓪①②③④⑤⑥⑦⑧⑨⑩]\s*/, '').trim();
+    t = t.split(/\s*—\s*/)[0].trim().split('(')[0].trim();
+    return t.slice(0, 7) || '장부';
   }
+  function accTitleOf(b) {
+    const raw = String((b && b.h) || '').trim();
+    const t = raw.replace(/\s*—\s*/g, ' · ').trim();
+    const base = t.replace(/^[⓪①②③④⑤⑥⑦⑧⑨⑩]\s*/, '');
+    const tag = accTagOf(b);
+    if (tag && base.indexOf(tag + ' · ') === 0) return base.slice(tag.length + 3).trim();
+    return t || raw;
+  }
+  function accSummaryOf(b) {
+    const t = stripHtml(b.body || '').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    let s = t.replace(/^[福影煞命財緣年方貴]\s*/, '');
+    s = s.replace(/평균 기준선(\s+\d+)+\s*/g, '').replace(/\s+/g, ' ').trim();
+    const m = s.match(/^([\s\S]{8,90}?[.!?。])(?:\s|$)/);
+    if (m) return m[1].trim();
+    if (s.length <= 72) return s;
+    let cut = s.slice(0, 68);
+    const sp = cut.lastIndexOf(' ');
+    if (sp > 24) cut = cut.slice(0, sp);
+    return cut.replace(/[,·\s]+$/, '') + '…';
+  }
+  function accEasyHTML(b) {
+    if (b.easy && typeof b.easy === 'string') return b.easy;
+    if (b.easy !== false && R.easyBoxFor) return R.easyBoxFor(b.body || '', { max: 4 });
+    return '';
+  }
+  function accHTML(b, badgeHTML) {
+    const tag = accTagOf(b);
+    const title = accTitleOf(b);
+    const sum = accSummaryOf(b);
+    return `<div class="acc">
+      <button type="button" class="acc-head" data-action="acc-toggle" aria-expanded="false">
+        <span class="acc-main">
+          <span class="acc-tag-row"><span class="acc-tag">${esc(tag)}</span>${badgeHTML || ''}</span>
+          <span class="acc-title">${esc(title)}</span>
+          ${sum ? `<span class="acc-sum">${esc(sum)}</span>` : ''}
+        </span>
+        <span class="acc-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="acc-body"><div class="blk-b">${b.body || ''}${accEasyHTML(b)}</div></div>
+    </div>`;
+  }
+  // 펼치지 않고 늘 보이는 대표 블록(내 팔자 유형)
+  function heroBlkHTML(b, badgeHTML) {
+    return `<div class="blk blk-hero"><h3 class="blk-h">${esc(b.h)}${badgeHTML || ''}</h3><div class="blk-b">${b.body || ''}</div></div>`;
+  }
+  // 옛 이름 유지(내부 호출 호환)
+  function blkHTML(b, badgeHTML) { return accHTML(b, badgeHTML); }
 
   function renderStory() {
     state.activeReadingId = 'story';
-    let html = detailSticky({ title: '청양 수덕할머니는 누구인가', sub: '칠갑산 자락에서 읽어온 쉰일곱 해의 팔자', backLabel: '목록', backAction: 'story-back', seal: '德' });
+    let html = detailSticky({ title: '수덕할머니 그림자사주는 누구인가', sub: '칠갑산 자락에서 전해 내려오는 이야기', backLabel: '목록', backAction: 'story-back', seal: '德' });
     html += R.storyHTML();
     html += detailFoot('today');
     return html;
@@ -787,7 +962,7 @@
       <img class="story-banner-img" src="sudeok-avatar.jpg" alt="수덕할매">
       <span class="story-banner-main">
         <span class="story-banner-kicker">칠갑산 자락 · 1942년생 · 명리 쉰일곱 해</span>
-        <span class="story-banner-title">청양 수덕할머니는 누구인가</span>
+        <span class="story-banner-title">수덕할머니 그림자사주는 누구인가</span>
         <span class="story-banner-sub">${compact ? '1942년 소녀 시절부터 쉰일곱 해 장부까지 — 할매 이야기' : '시외버스를 갈아타고 찾아오던 산골 할매의 이야기 — 눌러서 펼쳐 보기'}</span>
       </span>
       <span class="story-banner-arrow">→</span>
@@ -832,24 +1007,24 @@
     return html;
   }
 
-  // ---------- 대표 장부 2장 — 가로 스와이프 카드 (딥 블랙 · 딥 와인) ----------
+  // ---------- 대표 장부 2장 — 가로 스와이프 카드 (딥 먹색 · 주홍 인장) ----------
   function repCardsHTML(dark) {
     return `<div class="rep-wrap${dark ? ' rep-dark' : ''}">
-      <div class="rep-head"><span class="rep-cap">수덕할머니 대표 장부</span><span class="rep-cap-sub">옆으로 넘겨 보소</span></div>
+      <div class="rep-head"><span class="rep-cap">수덕할매의 대표 장부</span><span class="rep-cap-sub">옆으로 넘겨 보소</span></div>
       <div class="rep-scroll">
         <button type="button" class="rep-card rep-shadow" data-action="open-menu" data-id="shadow">
           <span class="rep-badge hot">HOT</span>
-          <span class="rep-seal">影</span>
-          <span class="rep-title">내 앞길을 막는 그림자</span>
-          <span class="rep-sub">뼈 속의 살·귀인 심층풀이</span>
-          <span class="rep-line">지금 앞길을 붙잡는 그림자와 그걸 뒤집어 무기로 쓰는 법</span>
+          <span class="rep-seal">煞</span>
+          <span class="rep-title">발목 잡는 업살(業殺)</span>
+          <span class="rep-sub">업살과 귀인 — 뼈 속까지 파 본 심층풀이</span>
+          <span class="rep-line">지금 목덜미를 붙잡은 업살과 그걸 뒤집어 무기로 쓰는 법</span>
           <span class="rep-cta">장부 펼치기 →</span>
         </button>
         <button type="button" class="rep-card rep-year" data-action="open-menu" data-id="year">
           <span class="rep-badge new">NEW</span>
-          <span class="rep-seal">未</span>
-          <span class="rep-title">2027 정미년 신년 사주</span>
-          <span class="rep-sub">올해 들어오는 복 · 2027 월별 흐름</span>
+          <span class="rep-seal">年</span>
+          <span class="rep-title">정미년 한 해의 파도</span>
+          <span class="rep-sub">2027 정미년 — 들어오는 복 · 월별 흐름</span>
           <span class="rep-line">정미년에 어느 달에 잡고 어느 달에 조심할지</span>
           <span class="rep-cta">장부 펼치기 →</span>
         </button>
@@ -861,7 +1036,7 @@
   // 유료 8개 장부(평생 팔자·그림자·올해의 복·돈복·인연·궁합·장사·사업·10년 대운) 본문을
   // 샘플 5명 원국으로 실제 생성해 HTML 태그·공백을 빼고 세면 29,387~32,960자.
   // A4 한 장 1,500자 기준 → 19.6~22.0장. 그래서 "A4 약 20~22장 분량".
-  const FS_VALUE_ITEMS = ['평생 팔자', '내 앞길의 그림자', '2027 신년 사주', '토정비결', '돈복', '인연 · 궁합', '10년 대운', '장사와 사업', '자식복 · 가족운', '꿈풀이 · 편지함', '독대 질문 +5회', '오늘의 운세'];
+  const FS_VALUE_ITEMS = ['명줄에 새긴 원국', '발목 잡는 업살', '정미년 한 해의 파도', '토정비결', '재물 곳간', '붉은 실과 악연', '10년 대운', '장사와 사업', '자식복 · 가족운', '꿈풀이 · 편지함', '독대 질문 +5회', '오늘의 기척'];
   function fsValueHTML() {
     return `<div class="fs-value" aria-label="열면 펼쳐지는 장부 전체">
       <p class="fs-value-copy">돈 새는 구멍, 조심할 해, 내 옆에 둘 사람까지.<br>한 번만 열어 두면 평생 안 까먹게 싹 다 적어 놨어.</p>
@@ -886,8 +1061,8 @@
     <p class="pr-hint">인쇄 창에서 'PDF로 저장'을 고르면 폰에 평생 보관돼요!</p>
     <div class="pr-page">
       <div class="pr-cover">
-        <div class="pr-brand">청양 수덕할머니</div>
-        <h1 class="pr-title">청양 수덕할머니 · ${esc(name)}의 평생 팔자 장부</h1>
+        <div class="pr-brand">수덕할머니 그림자사주</div>
+        <h1 class="pr-title">수덕할머니 그림자사주 · ${esc(name)}의 평생 팔자 장부</h1>
         <div class="pr-sub">${esc(fmtBirth(p))}</div>
         <table class="pr-saju"><tr><th></th>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr>
           <tr><th>천간</th>${cols.map(c => `<td>${c[1] ? esc(SD.STEMS[c[1].s]) : '--'}</td>`).join('')}</tr>
@@ -986,7 +1161,7 @@
     html += `<div class="fs-free">
       <span class="fs-free-cap">아직 못 믿겠으면 — 공짜로 먼저 봐라</span>
       <div class="fs-free-row">
-        <button type="button" data-action="open-menu" data-id="today">오늘의 운세</button>
+        <button type="button" data-action="open-menu" data-id="today">오늘의 기척</button>
         <button type="button" data-action="open-menu" data-id="family">자식·가족운</button>
         <button type="button" data-action="open-menu" data-id="dream">꿈풀이</button>
         <button type="button" data-action="open-menu" data-id="letters">편지함</button>
@@ -1013,23 +1188,86 @@
     return html;
   }
 
-  // ---------- 결제 후 소반 (열린 장부 목록) ----------
-  function renderBoardUnlocked(ch, p) {
-    let html = `<div class="unlocked-banner">✦ 장부가 활짝 열려 있소 — 이제 뒷장까지 다 볼 수 있다.</div>`;
-    html += pdfSaveBtnHTML();
-    html += repCardsHTML(false);
-    html += storyBannerHTML(false);
-    html += `<div class="sec-title">할매의 풀이 소반</div>
-      <div class="board-menu-tip">궁금한 장부를 펼쳐 보소. <b>오늘의 운세·자식·가족·꿈풀이·편지함</b>은 공짜여.</div>
+  // ---------- 상단 고정 가로 탭 · 장부 갈래 ----------
+  function ledgerTabsHTML(active) {
+    return `<nav class="ledger-tabs" id="ledger-tabs" aria-label="그림자사주 장부 갈래">
+      <div class="ledger-tabs-track">
+        ${LEDGER_TABS.map(t => `<button type="button" class="ltab${t.id === active ? ' on' : ''}" data-action="open-menu" data-id="${t.id}" aria-current="${t.id === active ? 'true' : 'false'}">
+          <span class="ltab-han" aria-hidden="true">${t.han}</span><span class="ltab-label">${esc(t.label)}</span>
+        </button>`).join('')}
+      </div>
+    </nav>`;
+  }
+  function ledgerHeadHTML(t) {
+    return `<div class="ledger-head">
+      <span class="ledger-seal" aria-hidden="true">${t.han}</span>
+      <div class="ledger-head-main">
+        <div class="ledger-kicker">그림자사주 장부 · ${t.han}</div>
+        <h1 class="ledger-title">${esc(t.title)}</h1>
+        <div class="ledger-sub">${esc(t.sub || '')}</div>
+      </div>
+    </div>`;
+  }
+  // 方 개운 — 부족한 기운 채우는 비결 + 센 살을 복으로 돌리는 법 (원국 장부의 개운 블록과 같은 계산)
+  function gaewoonReading(ch) {
+    const gw = R.gaewoon(ch);
+    const blocks = [
+      { h: '부족한 기운 채우는 비결 — 생활 개운법', body: gw.elHtml, accTag: '채울 기운', easy: false },
+      { h: '센 살 이겨내는 팁 — 복으로 돌려 쓰는 법', body: gw.salHtml, accTag: '센 살', easy: false }
+    ];
+    const lineTxt = stripHtml(gw.line || '');
+    return {
+      title: '액운 막는 개운법',
+      sub: '부족한 기운 채우는 비결 · 살을 복으로 돌리는 법',
+      lead: `액운은 막아서 이기는 게 아니라 <b>돌려 세우는</b> 것이여. 네게 모자란 <b>${esc(gw.primary)}</b> 기운을 채우고, 기둥에 붙은 센 살을 복으로 돌려 쓰는 법을 적어 놨다.`,
+      blocks,
+      rx: lineTxt,
+      summary: `[수덕할머니 그림자사주 · 개운법] ${lineTxt}`
+    };
+  }
+  function matchBridgeHTML() {
+    return `<button type="button" class="ledger-bridge" data-action="open-menu" data-id="match">
+      <span class="ledger-bridge-seal">緣</span>
+      <span class="ledger-bridge-main">
+        <span class="ledger-bridge-k">붉은 실 끝 · 두 팔자 궁합</span>
+        <span class="ledger-bridge-t">그 사람과 붉은 실이 닿았는가</span>
+        <span class="ledger-bridge-s">상대의 생년월일시를 일러 주면 여섯 장부로 맞춰 본다</span>
+      </span>
+      <span class="ledger-bridge-arrow" aria-hidden="true">→</span>
+    </button>`;
+  }
+  function ledgerHTML(tabId, ch, p) {
+    const t = LEDGER_TAB_BY_ID[tabId];
+    if (!t) return '';
+    let html = ledgerHeadHTML(t);
+    if (tabId === 'gaewoon') {
+      const gr = gaewoonReading(ch);
+      state.lastSummary = gr.summary || '';
+      html += readingBodyHTML('gaewoon', gr, ch, { inLedger: true });
+      return html;
+    }
+    const r = getReading(tabId, ch);
+    if (!r) return html;
+    state.lastSummary = r.summary || '';
+    state.activeReadingId = tabId;
+    html += readingBodyHTML(tabId, r, ch, { inLedger: true });
+    if (tabId === 'love') html += matchBridgeHTML();
+    return html;
+  }
+  function ledgerMoreHTML(ch, p) {
+    let html = storyBannerHTML(false);
+    html += `<div class="sec-title">그 밖의 장부</div>
+      <div class="more-cap">他 · 수덕할매의 나머지 갈래</div>
       <div class="menu-list">`;
-    MENUS.forEach(m => {
+    ['business', 'daeun', 'family', 'dream', 'letters'].forEach(id => {
+      const m = MENU_BY_ID[id]; if (!m) return;
       let statusCls = 'free', statusTxt = '무료';
       if (m.key) {
         if (isUnlocked(m.key)) { statusCls = 'open'; statusTxt = '열림'; }
         else { statusCls = 'lock'; statusTxt = '잠금'; }
       }
-      const teaser = esc(menuTeaser(m.id, ch));
-      html += `<button type="button" class="menu-card" data-action="open-menu" data-id="${m.id}">
+      const teaser = esc(menuTeaser(id, ch));
+      html += `<button type="button" class="menu-card" data-action="open-menu" data-id="${id}">
         <span class="menu-seal">${m.seal}</span>
         <span class="menu-main">
           <span class="menu-title">${esc(m.title)}</span>
@@ -1060,6 +1298,20 @@
         </span>
         <span class="event-badge">무료</span>
       </button>`;
+    html += `<p class="ledger-foot-note">궁금한 장부는 위쪽 가로 탭을 좌우로 넘겨 보소.</p>`;
+    return html;
+  }
+
+  // ---------- 결제 후 장부 — 상단 고정 가로 탭 + 접이식 아코디언 ----------
+  function renderBoardUnlocked(ch, p) {
+    const tab = LEDGER_TAB_IDS.includes(state.ledgerTab) ? state.ledgerTab : 'today';
+    let html = `<div class="unlocked-banner">✦ 장부가 활짝 열려 있소 — 이제 뒷장까지 다 볼 수 있다.</div>`;
+    html += pdfSaveBtnHTML();
+    html += ledgerTabsHTML(tab);
+    html += `<section class="ledger-body" id="ledger-body">`;
+    if (tab === 'more') html += ledgerMoreHTML(ch, p);
+    else html += ledgerHTML(tab, ch, p);
+    html += `</section>`;
     html += `<p class="notice"><span class="notice-title">안내 — </span>${esc(NOTICE)}</p>`;
     html += footerHTML(false);
     return html;
@@ -1092,7 +1344,7 @@
         <ul class="lock-list">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <button type="button" class="btn-more" data-action="open-paywall" data-item="life">본인 1인 평생 장부 열기 · ${won(LIFE_PRICE)}</button>
         <div class="lock-price">결제한 본인 1인 전용 — 딱 한 번 결제로 전부 열립니다</div>
-        <div class="lock-sub">평생 팔자 · 재물 · 인연 · 사업 · 궁합 · 대운 · 올해의 복 · 무료 독대 질문권 5개 추가</div>
+        <div class="lock-sub">명줄에 새긴 원국 · 재물 곳간 · 붉은 실 · 장사와 사업 · 궁합 · 10년 대운 · 정미년 · 무료 독대 질문권 5개 추가</div>
       </div>
     </div>`;
   }
@@ -1109,48 +1361,42 @@
       case 'family': return R.family(ch);
       case 'daeun': return R.daeun(ch);
       case 'match': return R.match(ch, state.match.chartB, state.match.relUsed || state.match.rel || 'love');
+      case 'gaewoon': return gaewoonReading(ch);
       default: return null;
     }
   }
   const ASK_BY_MENU = {
-    today: '오늘 조심할 게 뭐여?', shadow: '내 앞길 막는 그림자가 뭐여?', lifetime: '내 팔자에서 제일 조심할 점이 뭐여?', year: '올해 조심할 달이 언제여?',
-    money: '내 돈은 왜 자꾸 새는 겨?', love: '내 인연은 언제 들어와?', match: '지금 대운에 뭘 해야 하나?',
-    business: '사업해도 돼?', family: '자식 걱정', daeun: '지금 대운에 뭘 해야 하나?'
+    today: '오늘 조심할 기척이 뭐여?', shadow: '내 앞길을 붙잡은 업살이 뭐여?', lifetime: '내 원국에서 제일 조심할 점이 뭐여?', year: '정미년에 조심할 달이 언제여?',
+    money: '내 곳간은 왜 자꾸 새는 겨?', love: '내 붉은 실은 언제 들어와?', match: '지금 대운에 뭘 해야 하나?',
+    business: '사업해도 돼?', family: '자식 걱정', daeun: '지금 대운에 뭘 해야 하나?', gaewoon: '내게 필요한 개운법이 뭐여?'
   };
 
-  // ---------- 풀이 본문 ----------
-  function renderReading(menuId) {
-    const ch = activeChart();
-    if (menuId === 'match' && !state.match.chartB) return renderMatchForm();
-    const r = getReading(menuId, ch);
-    if (!r) return renderBoard();
-    state.lastSummary = r.summary || '';
-    const key = r.premiumKey;
-    const unlocked = !key || isUnlocked(key);
-    const icon = (MENUS.find(m => m.id === menuId) || {}).seal || '';
-    state.activeReadingId = menuId;
-    let html = detailSticky({ title: r.title, sub: r.sub || '', backLabel: '목록', backAction: 'rd-back', seal: icon });
-    html += `<div class="lead">${r.lead}</div>`;
+  // ---------- 풀이 본문 (장부 탭 · 단독 풀이 화면 공용) ----------
+  function readingBodyHTML(menuId, r, ch, opts) {
+    opts = opts || {};
+    let html = `<div class="lead">${r.lead}</div>`;
 
     if (menuId === 'lifetime') {
-      // 「내 팔자 유형」 — 평생 팔자 장부 맨 상단에만 노출
+      // 「내 팔자 유형」 — 명줄에 새긴 원국 맨 상단에 늘 펼쳐 두는 대표 카드
       const personaB = r.blocks.find(b => b.isPersona);
-      if (personaB) html += blkHTML(personaB, '<span class="open-badge">평생 장부</span>');
+      if (personaB) html += heroBlkHTML(personaB, '<span class="open-badge">평생 장부</span>');
       // 그 아래에 첫눈 진단을 다시 — 무료 후크
       const fs = R.firstSightRecap(ch);
       let fsHtml = `<div class="sec-title">할매가 첫눈에 본 기운 — 귀인과 살 · 타고난 복</div>`;
-      fs.blocks.filter(b => !b.isPersona).forEach(b => { fsHtml += blkHTML(b); });
-      html += fsHtml + `<div class="sec-title">평생 팔자 — 장부 본문</div>`;
+      fs.blocks.filter(b => !b.isPersona).forEach(b => { fsHtml += accHTML(b); });
+      html += fsHtml + `<div class="sec-title">명줄에 새긴 원국 — 장부 본문</div>`;
     }
 
-    // 무료 블록 (평생 팔자는 「내 팔자 유형」을 맨 위에 따로 세웠으니 건너뛴다)
-    r.blocks.filter(b => !b.premium && !(menuId === 'lifetime' && b.isPersona)).forEach(b => { html += blkHTML(b); });
+    // 무료 블록 (명줄에 새긴 원국은 「내 팔자 유형」을 맨 위에 따로 세웠으니 건너뛴다)
+    r.blocks.filter(b => !b.premium && !(menuId === 'lifetime' && b.isPersona)).forEach(b => { html += accHTML(b); });
     // 프리미엄 블록
     const prem = r.blocks.filter(b => b.premium);
     if (prem.length) {
+      const key = r.premiumKey;
+      const unlocked = !key || isUnlocked(key);
       if (unlocked) {
-        html += `<div class="unlocked-banner">✦ 장부 뒷장이 열려 있소 — 끝까지 읽어 봐라.</div>`;
-        prem.forEach(b => { html += blkHTML(b, '<span class="open-badge">열린 장부</span>'); });
+        if (!opts.inLedger) html += `<div class="unlocked-banner">✦ 장부 뒷장이 열려 있소 — 끝까지 읽어 봐라.</div>`;
+        prem.forEach(b => { html += accHTML(b, '<span class="open-badge">열린 장부</span>'); });
       } else {
         html += lockZone(key, menuId === 'shadow' ? 'shadow' : 'menu', ch, menuId);
       }
@@ -1164,6 +1410,20 @@
       <button type="button" class="btn-ghost" data-action="show-summary">요약 보기</button>
       <button type="button" class="btn-ghost btn-wood" data-action="ask-chat" data-q="${esc(ASK_BY_MENU[menuId] || '내 팔자 어때?')}">할매한테 더 묻기</button>
     </div>`;
+    return html;
+  }
+  function renderReading(menuId) {
+    const ch = activeChart();
+    if (menuId === 'match' && !state.match.chartB) return renderMatchForm();
+    const r = getReading(menuId, ch);
+    if (!r) return renderBoard();
+    state.lastSummary = r.summary || '';
+    const key = r.premiumKey;
+    const unlocked = !key || isUnlocked(key);
+    const icon = (MENUS.find(m => m.id === menuId) || {}).seal || '';
+    state.activeReadingId = menuId;
+    let html = detailSticky({ title: r.title, sub: r.sub || '', backLabel: '목록', backAction: 'rd-back', seal: icon });
+    html += readingBodyHTML(menuId, r, ch, {});
     if (menuId === 'match') html += `<button type="button" class="btn-ghost" style="margin-top:8px" data-action="open-match-form">다른 상대와 궁합 보기</button>`;
     if (menuId === 'lifetime' && !unlocked) html += `<p class="muted" style="font-size:11.5px;text-align:center;margin-top:12px">이 장부는 참고와 오락을 위한 전통 명리학 풀이입니다.</p>`;
     html += detailFoot(menuId);
@@ -1181,7 +1441,7 @@
       ? { y: m.newY || '', m: m.newM || '', d: m.newD || '' }
       : (dMatch ? { y: dMatch[1], m: +dMatch[2], d: +dMatch[3] } : { y: '', m: '', d: '' });
     state.activeReadingId = 'match';
-    let html = detailSticky({ title: '둘이 함께 살 팔자인가', sub: '상대의 생년월일시를 일러 주면 여섯 장부로 맞춰 본다', backLabel: '목록', backAction: 'rd-back', seal: '六' });
+    let html = detailSticky({ title: '붉은 실 끝의 두 팔자', sub: '상대의 생년월일시를 일러 주면 여섯 장부로 맞춰 본다', backLabel: '목록', backAction: 'rd-back', seal: '緣' });
     html += `<div class="card">
       <div class="field">
         <div class="field-label">상대 고르기 <small>장부에 적힌 사람이거나 새로 입력</small></div>
@@ -1364,7 +1624,7 @@
           <div class="pl-now-row warn"><div class="pl-now-cap">이승에서 조심할 점</div><p>${r.warn}</p></div>
         </div>
         <div class="pl-basis"><b>할매가 본 근거</b>${r.basis.map(x => `<span>${x}</span>`).join('')}</div>
-        <div class="pl-foot">청양 수덕할머니 · 칠갑산 자락 · 쉰일곱 해 장부${r.friendScore != null ? ` · 이승 인연 ${r.friendScore}점` : ''}</div>
+        <div class="pl-foot">수덕할머니 그림자사주 · 칠갑산 자락 · 쉰일곱 해 장부${r.friendScore != null ? ` · 이승 인연 ${r.friendScore}점` : ''}</div>
       </div>
     </article>
     <div class="pl-actions">
@@ -1702,7 +1962,7 @@
       html += `<div class="ledger-row ${active ? 'active' : ''}">
         <span class="ledger-id">${esc(personLabel(pp).slice(0, 1))}</span>
         <div class="ledger-main">
-          <div class="ledger-name">${esc(personLabel(pp))}${pp.relation !== '나' ? `<span class="rel">${esc(pp.relation)}</span>` : '<span class="rel">나</span>'}${active ? ' <span class="rel" style="background:var(--burgundy);color:#F6EEE0;border-color:var(--burgundy)">보는 중</span>' : ''}${profileUnlocked(pp.id) ? ' <span class="rel" style="background:var(--olive);color:#F4F0E2;border-color:var(--olive)">열림</span>' : ' <span class="rel">🔒 잠금</span>'}</div>
+          <div class="ledger-name">${esc(personLabel(pp))}${pp.relation !== '나' ? `<span class="rel">${esc(pp.relation)}</span>` : '<span class="rel">나</span>'}${active ? ' <span class="rel" style="background:#B83A2D;color:#FBF5EA;border-color:#B83A2D">보는 중</span>' : ''}${profileUnlocked(pp.id) ? ' <span class="rel" style="background:var(--olive);color:#EFF5E6;border-color:var(--olive)">열림</span>' : ' <span class="rel">🔒 잠금</span>'}</div>
           <div class="ledger-meta">${esc(R.gz(pc.saju.d))}일주 · ${SD.ANIMALS[pc.saju.y.b]}띠 · ${pc.prof.strength} · ${pc.curDaeun.age}세 대운</div>
         </div>
         <div class="ledger-btns">
@@ -1757,9 +2017,9 @@
       <div class="premium-card">
         <div class="pc-top">
           <span class="seal">封</span>
-          <div><div class="pc-title">청양 수덕할머니 평생 장부 풀이</div><div class="pc-price">본인 1인 평생 장부 · ${won(LIFE_PRICE)}</div></div>
+          <div><div class="pc-title">수덕할머니 그림자사주 평생 장부 풀이</div><div class="pc-price">본인 1인 평생 장부 · ${won(LIFE_PRICE)}</div></div>
         </div>
-        <p style="font-size:13px;color:var(--ink-2);line-height:1.65">할매가 오십칠 해 장부에 적어 온 것 — 지금 보고 있는 사람 1인의 타고난 기운(귀인·살), 평생 팔자, 재물·인연·사업·궁합·대운·올해의 복을 끝까지 펼쳐 본다.</p>
+        <p style="font-size:13px;color:var(--ink-2);line-height:1.65">할매가 쉰일곱 해 장부에 적어 온 것 — 지금 보고 있는 사람 1인의 타고난 기운(귀인·살), 명줄에 새긴 원국, 재물 곳간·붉은 실·사업·궁합·10년 대운·정미년의 파도를 끝까지 펼쳐 본다.</p>
         <ul class="lock-list">${LOCK_ITEMS.life.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         ${isLife()
         ? `<button type="button" class="btn-more" data-action="open-menu" data-id="lifetime">열린 장부 보기</button>
@@ -1788,7 +2048,7 @@
 
     // 고지
     html += `<p class="notice" style="margin-top:18px"><span class="notice-title">안내 — </span>${NOTICE}</p>
-      <p class="muted" style="font-size:11px;text-align:center;margin-top:10px">청양 수덕할머니 · 칠갑산 자락에서</p>`;
+      <p class="muted" style="font-size:11px;text-align:center;margin-top:10px">수덕할머니 그림자사주 · 칠갑산 자락에서</p>`;
     html += footerHTML(false);
     return html;
   }
@@ -1890,7 +2150,7 @@
         <button type="button" class="btn-sm solid" style="flex:1" data-action="copy-code">초대 코드 복사</button>
         <button type="button" class="btn-sm solid" style="flex:1" data-action="copy-invite-text">초대 링크·문구 복사</button>
       </div>
-      <p class="muted" style="font-size:12px;margin-top:10px;text-align:center">“청양 수덕할머니한테 사주 봤어. ${esc(APP_URL)} 이 링크로 들어가 가입할 때 내 초대 코드 <b>${esc(code)}</b> 넣으면 너도 나도 무료 독대 질문권 5개가 추가된다.”</p>
+      <p class="muted" style="font-size:12px;margin-top:10px;text-align:center">“수덕할머니 그림자사주한테 사주 봤어. ${esc(APP_URL)} 이 링크로 들어가 가입할 때 내 초대 코드 <b>${esc(code)}</b> 넣으면 너도 나도 무료 독대 질문권 5개가 추가된다.”</p>
       <div class="card" style="margin-top:12px">
         <div style="display:flex;justify-content:space-between;font-size:13.5px"><span>지금까지 초대 성공</span><b>${state.invite.count || 0}명</b></div>
         <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-top:4px"><span>무료 독대 질문권</span><b>${state.tickets}개 남음</b></div>
@@ -1996,7 +2256,7 @@
   }
   // ---------- 공유 · 복사 (Web Share API 우선, 안 되면 클립보드 복사) ----------
   function inviteShareText(code) {
-    return `청양 수덕할머니한테 사주 봤어. ${APP_URL} 이 링크로 들어가 가입할 때 내 초대 코드 ${code} 넣으면 너도 나도 무료 독대 질문권 5개가 추가된다.`;
+    return `수덕할머니 그림자사주한테 사주 봤어. ${APP_URL} 이 링크로 들어가 가입할 때 내 초대 코드 ${code} 넣으면 너도 나도 무료 독대 질문권 5개가 추가된다.`;
   }
   function legacyCopyText(text, done, fail) {
     try {
@@ -2026,7 +2286,7 @@
   // 사용자가 시트를 닫은 것(AbortError)은 조용히 넘기며, 그 밖의 실패·미지원은 클립보드 복사로 대신한다.
   function shareTextOrCopy(opts) {
     opts = opts || {};
-    const title = opts.title || '청양 수덕할머니';
+    const title = opts.title || '수덕할머니 그림자사주';
     const text = opts.text || '';
     const url = opts.url || APP_URL;
     const okToast = opts.okToast || '공유 문구를 복사했소. 붙여 넣어 보소.';
@@ -2183,6 +2443,15 @@
     if (a === 'open-menu') { openMenuById(el.dataset.id); return; }
     if (a === 'next-menu') { openMenuById(el.dataset.id); return; }
     if (a === 'rd-back') { goBoard(); return; }
+    // ---- 접이식 아코디언 카드 ----
+    if (a === 'acc-toggle') {
+      const acc = el.closest ? el.closest('.acc') : null;
+      if (acc) {
+        const open = acc.classList.toggle('open');
+        el.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      return;
+    }
 
     // ---- 할매 스토리 ----
     if (a === 'open-story') {
@@ -2307,10 +2576,10 @@
     if (a === 'ev-again') { ensureEv(); state.ev.result = null; state.ev.b = evDefaultSlot(null); state.scrollTop = true; render(); window.scrollTo(0, 0); return; }
     if (a === 'pl-share' || a === 'ev-share') {
       const r = state.ev && state.ev.result;
-      if (r) shareTextOrCopy({ title: `청양 수덕할머니 · 전생 인연 ${r.aName || ''} × ${r.bName || ''}`.trim(), text: r.shareText, url: APP_URL, okToast: '전생 인연 공유 문구를 복사했소. 단톡방에 붙여 넣어 보소.' });
+      if (r) shareTextOrCopy({ title: `수덕할머니 그림자사주 · 전생 인연 ${r.aName || ''} × ${r.bName || ''}`.trim(), text: r.shareText, url: APP_URL, okToast: '전생 인연 공유 문구를 복사했소. 단톡방에 붙여 넣어 보소.' });
       return;
     }
-    if (a === 'share-summary') { if (state.sheet && state.sheet.text) shareTextOrCopy({ title: '청양 수덕할머니 풀이 요약', text: state.sheet.text, url: APP_URL, okToast: '풀이 공유 문구를 복사했소.' }); return; }
+    if (a === 'share-summary') { if (state.sheet && state.sheet.text) shareTextOrCopy({ title: '수덕할머니 그림자사주 풀이 요약', text: state.sheet.text, url: APP_URL, okToast: '풀이 공유 문구를 복사했소.' }); return; }
 
     // ---- 대화 ----
     if (a === 'chat-chip') { chatSend(el.dataset.q); return; }
@@ -2319,7 +2588,7 @@
     if (a === 'invite-success-test') { inviteSuccessTest(); return; }
     if (a === 'share-invite') {
       const c = ensureInvite();
-      shareTextOrCopy({ title: '청양 수덕할머니 — 무료 사주 한 판 보소', text: inviteShareText(c), url: APP_URL, okToast: '초대 링크·문구를 복사했소. 붙여 넣어 보소.' });
+      shareTextOrCopy({ title: '수덕할머니 그림자사주 — 무료 사주 한 판 보소', text: inviteShareText(c), url: APP_URL, okToast: '초대 링크·문구를 복사했소. 붙여 넣어 보소.' });
       return;
     }
     if (a === 'copy-code') { copyText(ensureInvite(), '초대 코드를 복사했소: ' + ensureInvite()); return; }
@@ -2327,7 +2596,7 @@
     if (a === 'apply-invite') { applyInvite(); return; }
 
     // ---- 내 정보 ----
-    if (a === 'set-active') { state.activeId = el.dataset.id; saveIndex(); state.chatMsgs = []; state.chatMsgsKey = null; state.activeReadingId = null; state.fu = { view: 'board' }; closeSheet(); state.scrollTop = true; render(); toast(personLabel(activePerson()) + ' 장부를 폈다.'); return; }
+    if (a === 'set-active') { state.activeId = el.dataset.id; saveIndex(); state.chatMsgs = []; state.chatMsgsKey = null; state.activeReadingId = null; state.ledgerTab = 'today'; state.fu = { view: 'board' }; closeSheet(); state.scrollTop = true; render(); toast(personLabel(activePerson()) + ' 장부를 폈다.'); return; }
     if (a === 'ask-del') { state.delArm = el.dataset.id; renderView(); return; }
     if (a === 'del-person') {
       const id = el.dataset.id;
@@ -2387,7 +2656,7 @@
       state.resetArm = false; state.delArm = null;
       state.activeReadingId = null;
       if (paidPeople.length) {
-        state.tab = 'fu'; state.fu = { view: 'board' };
+        state.tab = 'fu'; state.fu = { view: 'board' }; state.ledgerTab = 'today';
         state.scrollTop = true;
         render();
         window.scrollTo(0, 0);
