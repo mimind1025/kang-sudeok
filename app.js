@@ -188,11 +188,25 @@
     if (r && r.verified_buyer) return '<span class="rev-verified">구매 인증</span>';
     return '';
   }
+  // 후기 사진 목록 — 새 후기는 photos[] 배열(여러 장), 1호 기본 후기는 photo 한 장.
+  function reviewPhotos(r) {
+    if (!r) return [];
+    if (Array.isArray(r.photos) && r.photos.length) {
+      return r.photos.map(function (p) {
+        if (typeof p === 'string') return { src: p, alt: r.photo_alt || '손님이 보낸 후기 사진' };
+        return { src: (p && p.src) || '', alt: (p && p.alt) || r.photo_alt || '손님이 보낸 후기 사진' };
+      }).filter(function (p) { return !!p.src; });
+    }
+    if (r.photo) return [{ src: r.photo, alt: r.photo_alt || '손님이 보낸 후기 사진' }];
+    return [];
+  }
   function reviewCardHTML(r) {
-    const photoHTML = r.photo ? `<button type="button" class="rev-photo-btn" data-action="review-photo" data-src="${esc(r.photo)}" data-alt="${esc(r.photo_alt || '손님이 보낸 후기 사진')}" aria-label="후기 사진 크게 보기">
-        <img class="rev-photo" src="${esc(r.photo)}" alt="${esc(r.photo_alt || '손님이 보낸 후기 사진')}" loading="lazy" decoding="async">
-        <span class="rev-photo-hint">화면 눌러서 크게 보기</span>
-      </button>` : '';
+    const photos = reviewPhotos(r);
+    const multi = photos.length > 1;
+    const photoHTML = photos.length ? `<div class="rev-photos${multi ? ' multi' : ''}">${photos.map((p, i) => `<button type="button" class="rev-photo-btn" data-action="review-photo" data-review="${esc(r.id)}" data-index="${i}" data-src="${esc(p.src)}" data-alt="${esc(p.alt)}" aria-label="${multi ? '후기 사진 ' + (i + 1) + '번째 크게 보기' : '후기 사진 크게 보기'}">
+        <img class="rev-photo" src="${esc(p.src)}" alt="${esc(p.alt)}" loading="lazy" decoding="async">
+        <span class="rev-photo-hint">${multi ? '크게 보기' : '화면 눌러서 크게 보기'}</span>
+      </button>`).join('')}</div>` : '';
     return `<article class="rev-card${r.seeded ? ' rev-card-real' : ''}">
       <div class="rev-card-top">
         <span class="rev-card-stars">${starsHTML(r.rating)}</span>
@@ -212,10 +226,11 @@
     let inner = '';
     if (sum.count && sum.latest) {
       const l = sum.latest;
-      const lphoto = l.photo ? `<button type="button" class="fs-rev-photo-btn" data-action="review-photo" data-src="${esc(l.photo)}" data-alt="${esc(l.photo_alt || '손님이 보낸 후기 사진')}" aria-label="후기 사진 크게 보기">
-            <img class="fs-rev-photo" src="${esc(l.photo)}" alt="${esc(l.photo_alt || '손님이 보낸 후기 사진')}" loading="lazy" decoding="async">
+      const lphotos = reviewPhotos(l);
+      const lphoto = lphotos.length ? `<div class="fs-rev-photos">${lphotos.map((p, i) => `<button type="button" class="fs-rev-photo-btn" data-action="review-photo" data-review="${esc(l.id)}" data-index="${i}" data-src="${esc(p.src)}" data-alt="${esc(p.alt)}" aria-label="${lphotos.length > 1 ? '후기 사진 ' + (i + 1) + '번째 크게 보기' : '후기 사진 크게 보기'}">
+            <img class="fs-rev-photo" src="${esc(p.src)}" alt="${esc(p.alt)}" loading="lazy" decoding="async">
             <span class="fs-rev-photo-hint">크게 보기</span>
-          </button>` : '';
+          </button>`).join('')}</div>` : '';
       inner = `<div class="fs-rev-latest">
           <div class="fs-rev-meta"><span class="rev-card-stars">${starsHTML(l.rating, 'sm')}</span><b>${esc(l.nickname)}</b>${reviewBadgeHTML(l, 'fs')}<span class="fs-rev-date">${esc(reviewDateText(l))}</span></div>
           <div class="fs-rev-main${lphoto ? ' has-photo' : ''}">
@@ -1810,9 +1825,15 @@
     box.innerHTML = html;
   }
   function reviewPhotoSheetHTML(sh) {
-    return `<div class="sheet-title">손님이 보낸 풀이 화면</div>
-      <div class="sheet-sub">이름과 생년월일은 가려 두었다 · 손가락으로 밀어 내려 보시오</div>
-      <img class="rev-photo-full" src="${esc(sh.src)}" alt="${esc(sh.alt || '손님이 보낸 풀이 화면 캡처')}" loading="lazy" decoding="async">
+    const photos = (Array.isArray(sh.photos) && sh.photos.length) ? sh.photos : [{ src: sh.src || 'assets/review-trial-01.jpg', alt: sh.alt || '손님이 보낸 풀이 화면 캡처' }];
+    const idx = Math.max(0, Math.min(photos.length - 1, Number(sh.index) || 0));
+    const cur = photos[idx];
+    const note = sh.note || '이름과 생년월일은 가려 두었다 · 손가락으로 밀어 내려 보시오';
+    const pager = photos.length > 1 ? `<div class="rev-photo-pager" role="group" aria-label="후기 사진 고르기">${photos.map((p, i) => `<button type="button" class="rev-photo-page${i === idx ? ' on' : ''}" data-action="review-photo-go" data-index="${i}" aria-pressed="${i === idx ? 'true' : 'false'}">${i + 1}번째 화면</button>`).join('')}</div>` : '';
+    return `<div class="sheet-title">손님이 보낸 풀이 화면${photos.length > 1 ? ` <span class="rev-photo-count">${idx + 1} / ${photos.length}</span>` : ''}</div>
+      <div class="sheet-sub">${esc(note)}</div>
+      ${pager}
+      <img class="rev-photo-full" src="${esc(cur.src)}" alt="${esc(cur.alt || '손님이 보낸 풀이 화면 캡처')}" loading="lazy" decoding="async">
       <button type="button" class="sheet-x rev-photo-close" data-action="sheet-close">닫기</button>`;
   }
 
@@ -2234,7 +2255,24 @@
       renderView(); return;
     }
     if (a === 'review-submit') { submitReview(); return; }
-    if (a === 'review-photo') { openSheet({ type: 'reviewPhoto', src: el.dataset.src || 'assets/review-trial-01.jpg', alt: el.dataset.alt || '' }); return; }
+    if (a === 'review-photo') {
+      const rid = el.dataset.review || '';
+      const r = rid ? reviewsList().filter(function (x) { return x && x.id === rid; })[0] : null;
+      const photos = reviewPhotos(r);
+      const list = photos.length ? photos : [{ src: el.dataset.src || 'assets/review-trial-01.jpg', alt: el.dataset.alt || '' }];
+      const idx = Math.max(0, Math.min(list.length - 1, Number(el.dataset.index) || 0));
+      openSheet({ type: 'reviewPhoto', photos: list, index: idx, reviewId: rid, note: (r && r.photo_note) || '' });
+      return;
+    }
+    if (a === 'review-photo-go') {
+      const sh = state.sheet;
+      if (sh && sh.type === 'reviewPhoto') {
+        sh.index = Math.max(0, Math.min((sh.photos || []).length - 1, Number(el.dataset.index) || 0));
+        renderSheet();
+        const sb = $('#sheet'); if (sb) sb.scrollTop = 0;
+      }
+      return;
+    }
     if (a === 'legal-open') { openSheet({ type: 'legal', doc: el.dataset.doc || 'terms' }); return; }
 
     // ---- 궁합 ----

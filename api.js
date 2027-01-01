@@ -27,9 +27,10 @@
   const MAX_NICK = 12;
   const CACHE_LIMIT = 100;
 
-  // ---------- 실제 손님이 남긴 후기 (기본 후기 1건) ----------
-  // 2027-01-01 카톡으로 받은 1호 실제 사용 후기. 지어낸 후기가 아니며,
-  // 이름·생년월일을 가린 캡처 사진(assets/review-trial-01.jpg)을 함께 싣는다.
+  // ---------- 실제 손님이 남긴 후기 (기본 후기 2건) ----------
+  // 2027-01-01 카톡으로 받은 실제 사용 후기. 지어낸 후기가 아니며,
+  // 1호는 이름·생년월일을 가린 캡처 사진(assets/review-trial-01.jpg)을,
+  // 2호는 개인정보가 없는 풀이 화면 캡처 2장(assets/review-trial-02a.jpg · 02b.jpg)을 함께 싣는다.
   // 기기 localStorage(`ksd_reviews`)와 무관하게 모든 기기에 늘 보이고,
   // 손님이 새로 남긴 후기(localStorage)는 지우거나 덮어쓰지 않는다.
   const SEED_REVIEWS = [
@@ -46,6 +47,29 @@
       verified_buyer: false,
       seeded: true,
       created_at: '2026-12-31T15:00:00.000Z'
+    },
+    {
+      id: 'real-02',
+      rating: 5,
+      tags: [],
+      nickname: '익명',
+      badge: '실제 사용 후기',
+      body: '내 팔자가 궁금해서 봤는데, 내 팔자를 써먹는 법까지 알려주는 곳은 처음이네요. 부족한 건 채우고 과한 건 다스리는 구체적인 방법까지! 지금껏 봤던 사주 중 가장 실용적이고 돈이 아깝지 않았어요.',
+      photos: [
+        {
+          src: 'assets/review-trial-02a.jpg',
+          alt: '실제 사용 후기 손님이 보낸 부족한 기운 채우는 비결 — 생활 개운법 화면 캡처'
+        },
+        {
+          src: 'assets/review-trial-02b.jpg',
+          alt: '실제 사용 후기 손님이 보낸 센 살 이겨내는 팁 — 복으로 돌려 쓰는 법 화면 캡처'
+        }
+      ],
+      photo_note: '개인정보가 담기지 않은 풀이 화면 그대로다 · 손가락으로 밀어 내려 보시오',
+      date_text: '2027-01-01',
+      verified_buyer: false,
+      seeded: true,
+      created_at: '2026-12-31T16:40:00.000Z'
     }
   ];
 
